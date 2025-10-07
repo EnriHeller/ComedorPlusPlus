@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.config;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.servers.Server;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.tags.Tag;
@@ -16,7 +17,10 @@ import java.util.HashSet;
 import static ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig.PUBLIC_ENDPOINTS;
 
 @OpenAPIDefinition(
-        info = @Info(title = "Simple Product App Backend")
+        info = @Info(title = "Simple Product App Backend"),
+        servers = {
+            @Server(url = "http://localhost:20100/api", description = "Default Server URL")
+        }
 )
 @SecurityScheme(
         name = OpenApiConfiguration.BEARER_AUTH_SCHEME_KEY,
