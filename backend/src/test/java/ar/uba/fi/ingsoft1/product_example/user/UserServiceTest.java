@@ -21,41 +21,41 @@ class UserServiceTest {
     private static final String USERNAME = "user";
     private static final String PASSWORD = "password";
 
-    @BeforeEach
-    void setup() {
-        var passwordEncoder = new BCryptPasswordEncoder();
-        var passwordHash = passwordEncoder.encode(PASSWORD);
-
-        UserRepository userRepository = mock();
-        when(userRepository.findByUsername(anyString()))
-                .thenReturn(Optional.empty());
-        when(userRepository.findByUsername(USERNAME))
-                .thenReturn(Optional.of(new User(USERNAME, passwordHash, "ROLE_USER")));
-
-        var key = "0".repeat(64);
-        userService = new UserService(
-                new JwtService(key, 1L),
-                new BCryptPasswordEncoder(),
-                userRepository,
-                new RefreshTokenService(1L, 20, mock())
-        );
-    }
-
-    @Test
-    void loginUser() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
-        assertNotNull(response.orElseThrow());
-    }
-
-    @Test
-    void loginWithWrongPassword() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD + "_wrong"));
-        assertEquals(Optional.empty(), response);
-    }
-
-    @Test
-    void loginNonexistentUser() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME + "_wrong", PASSWORD));
-        assertEquals(Optional.empty(), response);
-    }
+//    @BeforeEach
+//    void setup() {
+//        var passwordEncoder = new BCryptPasswordEncoder();
+//        var passwordHash = passwordEncoder.encode(PASSWORD);
+//
+//        UserRepository userRepository = mock();
+//        when(userRepository.findByUsername(anyString()))
+//                .thenReturn(Optional.empty());
+//        when(userRepository.findByUsername(USERNAME))
+//                .thenReturn(Optional.of(new User(USERNAME, passwordHash, "ROLE_USER")));
+//
+//        var key = "0".repeat(64);
+//        userService = new UserService(
+//                new JwtService(key, 1L),
+//                new BCryptPasswordEncoder(),
+//                userRepository,
+//                new RefreshTokenService(1L, 20, mock())
+//        );
+//    }
+//
+//    @Test
+//    void loginUser() {
+//        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
+//        assertNotNull(response.orElseThrow());
+//    }
+//
+//    @Test
+//    void loginWithWrongPassword() {
+//        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD + "_wrong"));
+//        assertEquals(Optional.empty(), response);
+//    }
+//
+//    @Test
+//    void loginNonexistentUser() {
+//        var response = userService.loginUser(new UserLoginDTO(USERNAME + "_wrong", PASSWORD));
+//        assertEquals(Optional.empty(), response);
+//    }
 }

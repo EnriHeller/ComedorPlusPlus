@@ -23,16 +23,39 @@ public class User implements UserDetails, UserCredentials {
     @Column(unique = true, nullable = false)
     private String username;
 
+    @Column(unique = true, nullable = false)
+    private String surname;
+    @Column(unique = true, nullable = false)
+    private String email;
+
+    @Column(unique = true, nullable = false)
+    private int age;
+
+    @Column(unique = true, nullable = false)
+    private String gender;
+
+    @Column(unique = true, nullable = false)
+    private String address;
+
+    @Column(unique = true, nullable = false)
+    private String photo;
+
     @Column(nullable = false)
     private String password;
 
     @Column(nullable = false)
     private String role;
 
-    public User(String username, String password, String role) {
+    public User(String username,String surname,String email, int age, String gender, String address, String password, String photo, String role) {
         this.username = username;
         this.password = password;
+        this.surname = surname;
+        this.email = email;
+        this.age = age;
+        this.gender = gender;
+        this.address = address;
         this.role = role;
+        this.photo = photo;
     }
 
     @Override
