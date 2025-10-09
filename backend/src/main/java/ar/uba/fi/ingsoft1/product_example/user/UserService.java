@@ -39,7 +39,7 @@ class UserService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         return userRepository
-                .findByUsername(username)
+                .findByName(username)
                 .orElseThrow(() -> {
                     var msg = String.format("Username '%s' not found", username);
                     return new UsernameNotFoundException(msg);
@@ -47,7 +47,7 @@ class UserService implements UserDetailsService {
     }
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
-        if (userRepository.findByUsername(data.username()).isPresent()) {
+        if (userRepository.findByName(data.name()).isPresent()) {
             return loginUser(data);
         } else {
             var user = data.asUser(passwordEncoder::encode);
@@ -57,7 +57,7 @@ class UserService implements UserDetailsService {
     }
 
     Optional<TokenDTO> loginUser(UserCredentials data) {
-        Optional<User> maybeUser = userRepository.findByUsername(data.username());
+        Optional<User> maybeUser = userRepository.findByEmail(data.username());
         return maybeUser
                 .filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
                 .map(this::generateTokens);

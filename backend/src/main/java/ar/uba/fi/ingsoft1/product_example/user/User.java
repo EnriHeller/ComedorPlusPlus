@@ -1,16 +1,17 @@
 package ar.uba.fi.ingsoft1.product_example.user;
 
+import java.util.Collection;
+import java.util.List;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import lombok.NoArgsConstructor;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
-import java.util.Collection;
-import java.util.List;
 
 @Entity(name = "users")
 @NoArgsConstructor
@@ -21,23 +22,23 @@ public class User implements UserDetails, UserCredentials {
     private Long id;
 
     @Column(unique = true, nullable = false)
-    private String username;
+    private String name;
 
     @Column(unique = true, nullable = false)
     private String surname;
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(unique = true, nullable = false)
-    private int age;
+    @Column(nullable = true)
+    private Integer age;
 
-    @Column(unique = true, nullable = false)
+    @Column(nullable = true)
     private String gender;
 
-    @Column(unique = true, nullable = false)
+    @Column(nullable = true)
     private String address;
 
-    @Column(unique = true, nullable = false)
+    @Column(nullable = true)
     private String photo;
 
     @Column(nullable = false)
@@ -46,21 +47,32 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String role;
 
-    public User(String username,String surname,String email, int age, String gender, String address, String password, String photo, String role) {
-        this.username = username;
+    // Constructor con campos obligatorios solamente
+    public User(String name, String surname, String email, String password) {
+        this.name = name;
+        this.surname = surname;
+        this.email = email;
+        this.password = password;
+        this.role = "ROLE_USER"; // Rol por defecto
+        // Los campos opcionales se quedan como null por defecto
+    }
+
+    // Constructor con todos los campos (para compatibilidad con tests existentes)
+    public User(String name, String surname, String email, Integer age, String gender, String address, String password, String photo) {
+        this.name = name;
         this.password = password;
         this.surname = surname;
         this.email = email;
         this.age = age;
         this.gender = gender;
         this.address = address;
-        this.role = role;
+        this.role = "ROLE_USER"; // Rol por defecto
         this.photo = photo;
     }
 
     @Override
     public String username() {
-        return this.username;
+        return this.name;
     }
 
     @Override
@@ -70,7 +82,7 @@ public class User implements UserDetails, UserCredentials {
 
     @Override
     public String getUsername() {
-        return this.username;
+        return this.name;
     }
 
     @Override
@@ -80,6 +92,34 @@ public class User implements UserDetails, UserCredentials {
 
     public String getRole() {
         return role;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getSurname() {
+        return surname;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public Integer getAge() {
+        return age;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public String getPhoto() {
+        return photo;
     }
 
     @Override
