@@ -21,7 +21,7 @@ public class User implements UserDetails, UserCredentials {
     @GeneratedValue
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(name = "username", unique = true, nullable = false)
     private String username;
 
     @Column(nullable = false)
