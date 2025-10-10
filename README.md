@@ -37,7 +37,7 @@ To run the whole system in docker compose
 
 2. Start the system
    ```bash
-   docker-compose up --build --remove-orphans
+   docker compose up --build --remove-orphans
    ```
 
 ## CI/CD

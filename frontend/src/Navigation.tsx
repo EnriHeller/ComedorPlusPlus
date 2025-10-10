@@ -3,9 +3,8 @@ import { Redirect, Route, Switch } from "wouter";
 import { BrandCreateScreen } from "@/screens/BrandCreateScreen";
 import { BrandDetailScreen } from "@/screens/BrandDetailScreen";
 import { BrandListScreen } from "@/screens/BrandListScreen";
-import { LoginScreen } from "@/screens/LoginScreen";
+import { AuthPage } from "@/screens/AuthPage";
 import { MainScreen } from "@/screens/MainScreen";
-import { SignupScreen } from "@/screens/SignupScreen";
 import { useToken } from "@/services/TokenContext";
 
 export const Navigation = () => {
@@ -33,14 +32,11 @@ export const Navigation = () => {
     case "LOGGED_OUT":
       return (
         <Switch>
-          <Route path="/login">
-            <LoginScreen />
-          </Route>
-          <Route path="/signup">
-            <SignupScreen />
+          <Route path="/auth">
+            <AuthPage />
           </Route>
           <Route>
-            <Redirect href="/signup" />
+            <Redirect href="/auth" />
           </Route>
         </Switch>
       );
