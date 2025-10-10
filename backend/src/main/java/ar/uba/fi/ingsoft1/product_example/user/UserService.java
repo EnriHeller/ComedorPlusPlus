@@ -47,7 +47,7 @@ class UserService implements UserDetailsService {
     }
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
-        if (userRepository.findByUsername(data.username()).isPresent()) {
+        if (userRepository.findByEmail(data.email()).isPresent()) {
             return loginUser(data);
         } else {
             var user = data.asUser(passwordEncoder::encode);
@@ -57,7 +57,7 @@ class UserService implements UserDetailsService {
     }
 
     Optional<TokenDTO> loginUser(UserCredentials data) {
-        Optional<User> maybeUser = userRepository.findByEmail(data.username());
+        Optional<User> maybeUser = userRepository.findByEmail(data.email());
         return maybeUser
                 .filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
                 .map(this::generateTokens);

@@ -18,8 +18,8 @@ public record UserCreateDTO(
 ) implements UserCredentials {
     
     @Override
-    public String username() {
-        return username;  // Retorna el username directamente
+    public String email() {
+        return email;
     }
     
     public User asUser(Function<String, String> encryptPassword) {
