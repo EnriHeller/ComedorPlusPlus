@@ -10,7 +10,7 @@ public record UserCreateDTO(
         @NotBlank String name,
         @NotBlank String surname,
         @NotBlank @Email String email,
-        @NotBlank @Positive int age,
+        @Positive int age,
         @NotBlank String gender,
         @NotBlank String address,
         String photo,
