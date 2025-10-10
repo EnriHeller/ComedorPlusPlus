@@ -53,7 +53,7 @@ public class User implements UserDetails, UserCredentials {
         this.surname = surname;
         this.email = email;
         this.password = password;
-        this.role = "ROLE_USER"; // Rol por defecto
+        this.role = "ROLE_ADMIN"; // Rol por defecto
         // Los campos opcionales se quedan como null por defecto
     }
 
@@ -66,7 +66,7 @@ public class User implements UserDetails, UserCredentials {
         this.age = age;
         this.gender = gender;
         this.address = address;
-        this.role = "ROLE_USER"; // Rol por defecto
+        this.role = "ROLE_ADMIN"; // Rol por defecto
         this.photo = photo;
     }
 
