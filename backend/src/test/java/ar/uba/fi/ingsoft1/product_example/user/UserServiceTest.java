@@ -1,18 +1,18 @@
 package ar.uba.fi.ingsoft1.product_example.user;
 
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
+import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
-import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
-import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 
 class UserServiceTest {
 
@@ -32,8 +32,8 @@ class UserServiceTest {
                 .thenReturn(Optional.empty());
         when(userRepository.findByEmail(EMAIL))
                 .thenReturn(Optional.of(new User(
-                    USERNAME,           // name
-                    "Rodriguez",             // surname
+                    USERNAME,           // username
+                    "Rodriguez",        // surname
                     EMAIL,             // email
                     25,                // age (Integer)
                     "M",               // gender

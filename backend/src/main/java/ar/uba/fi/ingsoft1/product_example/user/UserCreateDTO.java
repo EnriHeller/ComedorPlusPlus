@@ -7,22 +7,22 @@ import jakarta.validation.constraints.Positive;
 import java.util.function.Function;
 
 public record UserCreateDTO(
-        @NotBlank String name,
+        @NotBlank String username,
         @NotBlank String surname,
         @NotBlank @Email String email,
-        @Positive int age,
-        @NotBlank String gender,
-        @NotBlank String address,
-        String photo,
+        Integer age,  // Opcional
+        String gender,  // Opcional
+        String address,  // Opcional
+        String photo,  // Opcional
         @NotBlank String password
 ) implements UserCredentials {
     
     @Override
     public String username() {
-        return name;  // Mapea name a username para compatibilidad con UserCredentials
+        return username;  // Retorna el username directamente
     }
     
     public User asUser(Function<String, String> encryptPassword) {
-        return new User(name, surname, email, age, gender, address, encryptPassword.apply(password), photo);
+        return new User(username, surname, email, age, gender, address, encryptPassword.apply(password), photo);
     }
 }

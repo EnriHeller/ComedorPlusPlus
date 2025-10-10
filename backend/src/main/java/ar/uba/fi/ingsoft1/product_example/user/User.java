@@ -22,7 +22,7 @@ public class User implements UserDetails, UserCredentials {
     private Long id;
 
     @Column(unique = true, nullable = false)
-    private String name;
+    private String username;
 
     @Column(nullable = false)
     private String surname;
@@ -48,8 +48,8 @@ public class User implements UserDetails, UserCredentials {
     private String role;
 
     // Constructor con campos obligatorios solamente
-    public User(String name, String surname, String email, String password) {
-        this.name = name;
+    public User(String username, String surname, String email, String password) {
+        this.username = username;
         this.surname = surname;
         this.email = email;
         this.password = password;
@@ -58,8 +58,8 @@ public class User implements UserDetails, UserCredentials {
     }
 
     // Constructor con todos los campos (para compatibilidad con tests existentes)
-    public User(String name, String surname, String email, Integer age, String gender, String address, String password, String photo) {
-        this.name = name;
+    public User(String username, String surname, String email, Integer age, String gender, String address, String password, String photo) {
+        this.username = username;
         this.password = password;
         this.surname = surname;
         this.email = email;
@@ -72,7 +72,7 @@ public class User implements UserDetails, UserCredentials {
 
     @Override
     public String username() {
-        return this.name;
+        return this.username;
     }
 
     @Override
@@ -82,7 +82,7 @@ public class User implements UserDetails, UserCredentials {
 
     @Override
     public String getUsername() {
-        return this.name;
+        return this.username;
     }
 
     @Override
@@ -95,7 +95,7 @@ public class User implements UserDetails, UserCredentials {
     }
 
     public String getName() {
-        return name;
+        return username;
     }
 
     public String getSurname() {
