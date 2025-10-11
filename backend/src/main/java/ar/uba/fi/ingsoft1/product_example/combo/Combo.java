@@ -1,11 +1,13 @@
 package ar.uba.fi.ingsoft1.product_example.combo;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Data
@@ -17,17 +19,16 @@ public class Combo {
     private Long id;
 
     private String name;
-
     private String description;
-
     private Integer price;
 
+    @OneToMany(mappedBy = "combo", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ComboProduct> comboProducts = new HashSet<>();
 
     public Combo(String name, String description, Integer price) {
         this.name = name;
         this.description = description;
         this.price = price;
-
     }
 }
 
