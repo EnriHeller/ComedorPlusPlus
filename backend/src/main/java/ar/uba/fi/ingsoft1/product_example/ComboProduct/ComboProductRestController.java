@@ -17,11 +17,6 @@ import java.util.List;
 class ComboProductRestController {
     private final ComboProductService comboProductService;
 
-    @GetMapping("/by-combo-name")
-    public List<ComboProductDTO> getCombos(ComboProductSearchDTO filter) {
-        return comboProductService.getComboProductsByComboName(filter);
-    }
-
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

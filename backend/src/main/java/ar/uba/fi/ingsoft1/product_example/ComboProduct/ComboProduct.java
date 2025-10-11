@@ -12,33 +12,30 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"combo_id", "product_id"}))
 public class ComboProduct {
 
-    @Id
-    @GeneratedValue
-    private Long id;
+    @EmbeddedId
+    private ComboProductPK id;
 
     @ManyToOne
-    @JoinColumn(nullable = false,
-            foreignKey = @ForeignKey(
-                    foreignKeyDefinition = "FOREIGN KEY (combo_id) REFERENCES combo(id) ON DELETE CASCADE"
-            )
-    )
+    @MapsId("comboId")
+    @JoinColumn(name = "combo_id")
     private Combo combo;
+
     @ManyToOne
-    @JoinColumn(nullable = false,
-            foreignKey = @ForeignKey(
-                    foreignKeyDefinition = "FOREIGN KEY (product_id) REFERENCES product(id) ON DELETE CASCADE"
-            )
-    )
+    @MapsId("productId")
+    @JoinColumn(name = "product_id")
     private Product product;
+
     private Integer quantity;
+
     public ComboProduct(Combo combo, Product product, Integer quantity) {
         this.combo = combo;
         this.product = product;
+        this.id = new ComboProductPK(combo.getId(), product.getId());
         this.quantity = quantity;
     }
 }
+
 
 

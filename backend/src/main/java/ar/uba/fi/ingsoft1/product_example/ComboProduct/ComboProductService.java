@@ -20,13 +20,5 @@ class ComboProductService {
         var product = data.asComboProduct(comboRepository::getReferenceById, productRepository::getReferenceById);
         return new ComboProductDTO(comboProductRepository.save(product));
     }
-    public List<ComboProductDTO> getComboProductsByComboName(ComboProductSearchDTO filter) {
-        return comboProductRepository.
-                findByCombo_name(filter.name().get())
-                .stream()
-                .map(ComboProductDTO::new)
-                .toList();
-
-    }
 
 }
