@@ -44,4 +44,4 @@ To run the whole system in docker compose
 
 This project is designed to deploy to a server we have in the cloud
 
-![Server layout, showing how all the containers nest](docs/server.png)
+![Server layout, showing how all the containers nest](docs/Sprint1/server.png)
