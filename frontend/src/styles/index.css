@@ -5,6 +5,7 @@
   --color-light: #EFDCD1;       /* Beige claro - Fondos */
   --color-neutral: #686963;     /* Gris - Textos */
   --color-accent: #81717A;      /* Gris-púrpura - Acentos */
+  --color-cream: #FFF7EE;
   
   /* Gradientes */
   --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
