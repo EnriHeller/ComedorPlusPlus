@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { Dispatch, useCallback, useContext, useState } from "react";
 
-import { AuthResponse, AuthResponseSchema } from "@/models/Login";
+import {AuthResponseWithRole, AuthRoleSchema} from "@/models/Login";
 import { useRefresh } from "@/services/UserServices";
 
 const TOKEN_STORAGE_KEY = "tokens";
@@ -12,11 +12,11 @@ type TokenContextData =
     }
   | {
       state: "REFRESHING";
-      tokenPromise: Promise<AuthResponse>;
+      tokenPromise: Promise<AuthResponseWithRole>;
     }
   | {
       state: "LOGGED_IN";
-      tokens: AuthResponse;
+      tokens: AuthResponseWithRole;
     };
 
 const TokenContext = React.createContext<[TokenContextData, Dispatch<TokenContextData>] | null>(null);
@@ -82,8 +82,8 @@ const getInitialTokenState = (): TokenContextData => {
   const storedData = localStorage.getItem(TOKEN_STORAGE_KEY);
   if (storedData) {
     try {
-      const tokens = AuthResponseSchema.parse(JSON.parse(storedData));
-      return { state: "LOGGED_IN", tokens };
+      const tokens = AuthRoleSchema.parse(JSON.parse(storedData));
+        return { state: "LOGGED_IN", tokens };
     } catch (err) {
       console.error(err);
     }
