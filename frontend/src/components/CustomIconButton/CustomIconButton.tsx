@@ -1,7 +1,7 @@
 import {IconButton} from "@mui/material";
 import {FC} from "react";
 import Icon from "@/components/Icon/Icon.tsx";
-import {IconButtonProps} from "@/utils/interfaces/IconButtonProps.ts";
+import {IconButtonProps} from "@/utils/interfaces/components/IconButtonProps.ts";
 
 const CustomIconButton: FC<IconButtonProps> = ({
     iconName, iconSize=24, iconColor, styles, disabled=false, onClick
