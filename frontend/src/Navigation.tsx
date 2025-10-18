@@ -27,6 +27,15 @@ export const Navigation = () => {
           <Route>
             <Redirect href="/" />
           </Route>
+          {/*<Route path="/dashboard">*/}
+          {/*    <Dashboard />*/}
+          {/*</Route>*/}
+          {/*<Route path="/my-user">*/}
+          {/*    <MyUser />*/}
+          {/*</Route>*/}
+          {/*<Route path="/my-order">*/}
+          {/*    <MyOrder />*/}
+          {/*</Route>*/}
         </Switch>
       );
     case "LOGGED_OUT":

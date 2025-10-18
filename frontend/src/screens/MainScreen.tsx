@@ -1,10 +1,7 @@
-import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
-import { UnderConstruction } from "@/components/UnderConstruction/UnderConstruction";
+import AsideBar from "@/components/AsideBar/AsideBar.tsx";
 
 export const MainScreen = () => {
   return (
-    <CommonLayout>
-      <UnderConstruction />
-    </CommonLayout>
+      <AsideBar />
   );
 };
