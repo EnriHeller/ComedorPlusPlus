@@ -51,11 +51,13 @@ const AsideBar = () => {
                 )}
             </Stack>
 
-            <CustomIconButton
-                iconName={'LogOut' as IconName}
-                iconColor={'var(--color-light)'}
-                onClick={handleLogOut}
-            />
+            <Stack marginTop={'5rem'}>
+                <CustomIconButton
+                    iconName={'LogOut' as IconName}
+                    iconColor={'var(--color-light)'}
+                    onClick={handleLogOut}
+                />
+            </Stack>
         </Stack>
     );
 }
