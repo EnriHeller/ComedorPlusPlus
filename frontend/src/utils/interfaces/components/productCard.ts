@@ -1,7 +1,10 @@
-export interface ProductCardProps {
+export interface Product {
     id: string;
     name: string;
     price: string;
+}
+
+export interface ProductCardProps extends Product {
     setOpenModal: (open: boolean) => void;
 }
 
