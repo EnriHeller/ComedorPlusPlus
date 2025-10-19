@@ -8,7 +8,7 @@ import {IconName} from "@/components/Icon/Icon.tsx";
 const AsideButton: FC<AsideButtonProps> = ({iconName, route, label}) => {
     const [currentPath, setPath] = useLocation();
 
-    const isSelected = (route == currentPath || currentPath.startsWith(route))
+    const isSelected = route == currentPath;
 
     return(
         <Stack

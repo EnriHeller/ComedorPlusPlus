@@ -5,6 +5,12 @@ import { useToken } from "@/services/TokenContext";
 import { Dashboard } from "./screens/Dashboard";
 import {OrderPage} from "@/screens/OrderPage.tsx";
 import {UserPage} from "@/screens/UserPage.tsx";
+import {ProductsPage} from "@/screens/ProductsPage.tsx";
+import {IngredientsPage} from "@/screens/IngredientsPage.tsx";
+import {EmployeesPage} from "@/screens/EmployeesPage.tsx";
+import {PromotionsPage} from "@/screens/PromotionsPage.tsx";
+import {CombosPage} from "@/screens/CombosPage.tsx";
+import {OrdersGestorPage} from "@/screens/OrdersGestorPage.tsx";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -21,6 +27,24 @@ export const Navigation = () => {
               </Route>
               <Route path="/user">
                   <UserPage />
+              </Route>
+              <Route path="/products">
+                  <ProductsPage />
+              </Route>
+              <Route path="/ingredients">
+                  <IngredientsPage />
+              </Route>
+              <Route path="/employees">
+                  <EmployeesPage />
+              </Route>
+              <Route path="/sales">
+                  <PromotionsPage />
+              </Route>
+              <Route path="/combs">
+                  <CombosPage />
+              </Route>
+              <Route path="/gestorOrders">
+                  <OrdersGestorPage />
               </Route>
               <Route path="/">
                   <MainScreen />

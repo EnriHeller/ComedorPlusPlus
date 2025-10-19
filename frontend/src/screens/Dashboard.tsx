@@ -1,5 +1,6 @@
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
 import {Stack} from "@mui/material";
+import DashboardModule from "@/components/DashboardModule/DashboardModule.tsx";
 
 export const Dashboard = () => {
     return (
@@ -9,6 +10,7 @@ export const Dashboard = () => {
             height={"100%"}
         >
             <AsideBar />
+            <DashboardModule />
         </Stack>
     );
 };
