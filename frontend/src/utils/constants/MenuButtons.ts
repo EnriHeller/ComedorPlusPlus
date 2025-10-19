@@ -4,7 +4,7 @@ export const MENU_BUTTONS = [
     {
         iconName: 'User',
         label: 'Mi Usuario',
-        route: '/my-user',
+        route: '/user',
         roles: [USER_ROLES.CHEF.key, USER_ROLES.ADMIN.key, USER_ROLES.USER.key].map( (role) => role as UserRoleKey) ,
     },
     {
@@ -16,7 +16,7 @@ export const MENU_BUTTONS = [
     {
         iconName: 'ShoppingCart',
         label: 'Mi Pedido',
-        route: '/my-order',
+        route: '/order',
         roles: [USER_ROLES.CHEF.key, USER_ROLES.ADMIN.key, USER_ROLES.USER.key].map( (role) => role as UserRoleKey),
     },
     {
