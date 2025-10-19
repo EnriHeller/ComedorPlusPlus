@@ -25,4 +25,14 @@ export const AuthResponseSchema = z.object({
   refreshToken: z.string().min(1),
 });
 
-export type AuthResponse = z.infer<typeof AuthResponseSchema>;
+export interface AuthResponseWithRole {
+    accessToken: string;
+    refreshToken: string;
+    role: string;
+}
+
+export const AuthRoleSchema = z.object({
+    accessToken: z.string().min(1),
+    refreshToken: z.string().min(1),
+    role: z.string().min(1),
+});
