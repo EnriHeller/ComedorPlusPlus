@@ -13,7 +13,7 @@ export const ProductsGestorModule: FC<ProductTableProps<any>> = ({ data, columns
             {data.length > 0 ? (
                 <DataTable data={data} columns={columns} />
             ) : (
-                <EmptyList iconName="User" title="Aún no hay productos" />
+                <EmptyList iconName="X" title="Aún no hay productos" />
             )}
         </Stack>
     );
