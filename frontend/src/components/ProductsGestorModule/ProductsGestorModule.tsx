@@ -1,11 +1,11 @@
-import {ProductTableProps} from "@/utils/interfaces/components/tables.ts";
+import {GestorModuleProps} from "@/utils/interfaces/components/tables.ts";
 import {FC} from "react";
 import {Box, Button, Stack, Typography} from "@mui/material";
 import DataTable from "@/components/DataTable/DataTable.tsx";
 import EmptyList from "@/components/EmptyList/EmptyList.tsx";
 import Icon from "@/components/Icon/Icon.tsx";
 
-export const GestorModule: FC<ProductTableProps<any>> = ({ data, columns, name }) => {
+export const GestorModule: FC<GestorModuleProps> = ({ data, columns, name, setOpenModal }) => {
     return (
         <Stack className="tableContainer" height="100%" gap="2rem" marginTop="2rem">
             <Box justifyContent='center' alignContent='center' alignSelf='center' marginTop='1rem'>
@@ -15,7 +15,7 @@ export const GestorModule: FC<ProductTableProps<any>> = ({ data, columns, name }
                 <Button
                     variant="contained"
                     startIcon={<Icon name="Plus" size={24}/>}
-                    onClick={() => console.log('crear nuevo')}
+                    onClick={() => setOpenModal(true)}
                     sx={{ textTransform: 'none', fontWeight: 600, fontFamily: 'var(--font-family)'}}
                 >
                     Agregar nuevo

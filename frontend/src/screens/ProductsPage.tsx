@@ -2,6 +2,9 @@ import { ColumnDef } from "@tanstack/react-table";
 import {Stack} from "@mui/material";
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
 import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
+import {useState} from "react";
+import {CreateProductModal} from "@/components/ProductModal/CreateProductModal.tsx";
 
 export const ProductsPage = () => {
 
@@ -30,10 +33,15 @@ export const ProductsPage = () => {
         { accessorKey: "actions", header: "Acciones"},
     ];
 
+    const [openModal, setOpenModal] = useState<boolean>(false);
+    const  { Modals } = ModalConfigs()
+
     return (
         <Stack flexDirection="row" height="100%">
+            <Modals />
             <AsideBar />
-            <GestorModule data={data} columns={columns} name={'productos'}/>
+            <GestorModule data={data} columns={columns} name={'productos'} setOpenModal={setOpenModal}/>
+            <CreateProductModal open={openModal} setOpenModal={setOpenModal} />
         </Stack>
     );
 };
