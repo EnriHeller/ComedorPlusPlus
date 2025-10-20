@@ -1,12 +1,31 @@
 import {FC, useState} from "react";
-import {Button, Dialog, DialogContent, Stack, TextField, Typography} from "@mui/material";
+import {Button, Dialog, DialogContent, Stack, Typography} from "@mui/material";
 import Icon from "@/components/Icon/Icon.tsx";
 import {CustomModalProps} from "@/utils/interfaces/components/ModalProps.ts";
+import {CustomTextField} from "@/components/CustomTextField/CustomTextField.tsx";
+import {productsService} from "@/services/ProductService.ts";
+import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
 
 export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open }) => {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [price, setPrice] = useState("");
+    const getToken = useAccessTokenGetter();
+
+    const handleOnClick = async () => {
+        try {
+            const token = await getToken();
+            const product = {
+                id: "123",
+                name: name,
+                description: description,
+            }
+            await productsService.createProduct(token, product)
+
+        } catch (e) {
+            //
+        }
+    }
 
     return (
         <Dialog open={open} onClose={() => {setOpenModal(false);}}>
@@ -41,37 +60,21 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open })
                 >
                     <Typography variant="h6">Crear nuevo producto</Typography>
 
-                    <TextField
-                        label="Nombre"
-                        variant="outlined"
-                        fullWidth
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                    />
+                    <CustomTextField label={"Nombre"} value={name} onChange={setName} multiline={false} required={true} />
+                    <CustomTextField label={"Precio"} value={price} onChange={setPrice} multiline={false} required={true}/>
+                    <CustomTextField label={"Descripción"} value={description} onChange={setDescription} multiline={true} required={false}/>
 
-                    <TextField
-                        label="Descripción"
-                        variant="outlined"
-                        fullWidth
-                        multiline
-                        rows={4}
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                    />
 
-                    <TextField
-                        label="Precio"
-                        variant="outlined"
-                        fullWidth
-                        type="number"
-                        inputProps={{ min: 0, step: 0.01 }}
-                        value={price}
-                        onChange={(e) => setPrice(e.target.value)}
-                        required
-                    />
-
-                    <Button type="submit" variant="contained" color="primary">
+                    <Button type="submit" variant="contained" color="primary" sx={{
+                        borderRadius: '5rem',
+                        padding: '0.75rem 2rem',
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        fontSize: '1rem',
+                        fontFamily: 'var(--font-family)'
+                    }}
+                    onClick={handleOnClick}
+                    >
                         Crear Producto
                     </Button>
                 </Stack>
