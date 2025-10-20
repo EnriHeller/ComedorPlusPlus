@@ -13,8 +13,10 @@ import { combosService } from "@/services/CombosService.ts";
 
 const MenuModule = () => {
   const [products, setProducts] = useState<ProductsResponse[] | undefined>(undefined);
-
   const getToken = useAccessTokenGetter();
+  const [openProductModal, setOpenProductModal] = useState<boolean>(false);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const { Modals } = ModalConfigs();
 
   const fetchData = async () => {
       try {
@@ -31,9 +33,6 @@ const MenuModule = () => {
   useEffect(() => {
       fetchData();
   }, []);
-  const [openProductModal, setOpenProductModal] = useState<boolean>(false);
-  const [selectedProduct, setSelectedProduct] = useState<any>(null);
-  const { Modals } = ModalConfigs();
 
   return (
     <Stack marginTop="1rem" marginX="1rem" width="100%" gap="1.5rem">

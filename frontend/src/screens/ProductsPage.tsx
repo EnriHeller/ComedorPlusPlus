@@ -33,7 +33,7 @@ export const ProductsPage = () => {
     return (
         <Stack flexDirection="row" height="100%">
             <AsideBar />
-            <GestorModule data={data} columns={columns} name={'products'}/>
+            <GestorModule data={data} columns={columns} name={'productos'}/>
         </Stack>
     );
 };
