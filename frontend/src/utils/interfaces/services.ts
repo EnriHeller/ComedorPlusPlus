@@ -7,5 +7,6 @@ export interface ProductsResponse {
 export interface IngredientsResponse {
     id: string,
     name: string,
-    description: string,
+    quantity: number | null,
+    price: number,
 }

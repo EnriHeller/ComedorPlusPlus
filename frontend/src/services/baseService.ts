@@ -29,16 +29,16 @@ class Service {
 
         const response = await fetch(url, requestOptions);
 
-        if (!response.ok) {
-            const errorBody = await response.text();
-            const error = new Error(`HTTP Error: ${response.status}`);
+        //if (!response.ok) {
+        //    const errorBody = await response.text();
+        //    const error = new Error(`HTTP Error: ${response.status}`);
 
-            (error as any).status = response.status;
-            (error as any).body = errorBody;
-            throw error;
-        }
+        //    (error as any).status = response.status;
+        //    (error as any).body = errorBody;
+        //    throw error;
+        //}
 
-        return response.json();
+        return response;
     }
 }
 

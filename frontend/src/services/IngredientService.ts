@@ -1,6 +1,5 @@
 import Service from "@/services/baseService.ts";
 import {BASE_API_URL} from "@/config/app-query-client.ts";
-import {IngredientsResponse} from "@/utils/interfaces/services.ts";
 
 class IngredientService extends Service {
 
@@ -8,7 +7,7 @@ class IngredientService extends Service {
         super(BASE_API_URL || '', {})
     }
 
-    async getIngredients(token: string): Promise<IngredientsResponse[]> {
+    async getIngredients(token: string): Promise<Response> {
         return this.request("GET", "/ingredients", token);
     }
 }
