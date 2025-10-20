@@ -1,6 +1,6 @@
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
-import {Stack, Typography} from "@mui/material";
-import EmptyList from "@/components/EmptyList/EmptyList.tsx";
+import {Stack} from "@mui/material";
+import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 
 export const EmployeesPage = () => {
     return (
@@ -10,8 +10,7 @@ export const EmployeesPage = () => {
             height={"100%"}
         >
             <AsideBar />
-            <Typography> Empleados </Typography>
-            <EmptyList iconName="X" title="Aún no hay empleados" />
+            <GestorModule data={[]} columns={[]} name='empleados'/>
         </Stack>
     );
 };

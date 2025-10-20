@@ -1,7 +1,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import {Stack} from "@mui/material";
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
-import {ProductsGestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 
 export const ProductsPage = () => {
 
@@ -33,7 +33,7 @@ export const ProductsPage = () => {
     return (
         <Stack flexDirection="row" height="100%">
             <AsideBar />
-            <ProductsGestorModule data={data} columns={columns} />
+            <GestorModule data={data} columns={columns} name={'products'}/>
         </Stack>
     );
 };

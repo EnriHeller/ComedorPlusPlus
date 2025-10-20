@@ -1,6 +1,6 @@
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
-import {Stack, Typography} from "@mui/material";
-import EmptyList from "@/components/EmptyList/EmptyList.tsx";
+import {Stack} from "@mui/material";
+import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 
 export const CombosPage = () => {
     return (
@@ -10,8 +10,8 @@ export const CombosPage = () => {
             height={"100%"}
         >
             <AsideBar />
-            <Typography> Gestionar combos </Typography>
-            <EmptyList iconName="X" title="Aún no hay combos" />
+            <GestorModule data={[]} columns={[]} name='combos'/>
+
         </Stack>
     );
 };

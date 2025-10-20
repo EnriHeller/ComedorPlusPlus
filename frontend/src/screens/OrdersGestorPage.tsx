@@ -1,6 +1,6 @@
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
-import {Stack, Typography} from "@mui/material";
-import EmptyList from "@/components/EmptyList/EmptyList.tsx";
+import {Stack} from "@mui/material";
+import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 
 export const OrdersGestorPage = () => {
     return (
@@ -10,8 +10,7 @@ export const OrdersGestorPage = () => {
             height={"100%"}
         >
             <AsideBar />
-            <Typography> Gestionar pedidos </Typography>
-            <EmptyList iconName="X" title="Aún no hay pedidos" />
+            <GestorModule data={[]} columns={[]} name='pedidos'/>
         </Stack>
     );
 };

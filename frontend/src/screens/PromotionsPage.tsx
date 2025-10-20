@@ -1,6 +1,6 @@
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
-import {Stack, Typography} from "@mui/material";
-import EmptyList from "@/components/EmptyList/EmptyList.tsx";
+import {Stack} from "@mui/material";
+import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 
 export const PromotionsPage = () => {
     return (
@@ -10,9 +10,7 @@ export const PromotionsPage = () => {
             height={"100%"}
         >
             <AsideBar />
-            <Typography> Gestionar promociones </Typography>
-            <EmptyList iconName="X" title="Aún no hay Promociones" />
-
+            <GestorModule data={[]} columns={[]} name='promociones'/>
         </Stack>
     );
 };

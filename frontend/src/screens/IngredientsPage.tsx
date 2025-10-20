@@ -1,6 +1,6 @@
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
-import {Stack, Typography} from "@mui/material";
-import EmptyList from "@/components/EmptyList/EmptyList.tsx";
+import {Stack} from "@mui/material";
+import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 
 export const IngredientsPage = () => {
     return (
@@ -10,8 +10,7 @@ export const IngredientsPage = () => {
             height={"100%"}
         >
             <AsideBar />
-            <Typography> Gestionar ingredientes </Typography>
-            <EmptyList iconName="X" title="Aún no hay ingredientes" />
+            <GestorModule data={[]} columns={[]} name='ingredientes'/>
         </Stack>
     );
 };
