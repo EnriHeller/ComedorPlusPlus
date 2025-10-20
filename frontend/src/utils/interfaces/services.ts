@@ -3,3 +3,9 @@ export interface ProductsResponse {
     name: string,
     description: string,
 }
+
+export interface IngredientsResponse {
+    id: string,
+    name: string,
+    description: string,
+}

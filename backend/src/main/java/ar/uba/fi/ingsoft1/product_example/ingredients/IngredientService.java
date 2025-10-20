@@ -17,7 +17,7 @@ class IngredientService {
 
     public List<IngredientDTO> getIngredientsByName(IngredientSearchDTO filter) {
         return ingredientRepository
-                .findByName(filter.name().orElse(""))
+                .findByNameContaining(filter.name().orElse(""))
                 .stream()
                 .map(IngredientDTO::new)
                 .toList();
