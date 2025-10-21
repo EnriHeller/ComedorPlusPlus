@@ -1,6 +1,6 @@
 import Service from "@/services/baseService.ts";
 import {BASE_API_URL} from "@/config/app-query-client.ts";
-import {ProductsResponse} from "@/utils/interfaces/services.ts";
+import {ProductsReq} from "@/utils/interfaces/services.ts";
 
 class ProductService extends Service {
 
@@ -12,13 +12,16 @@ class ProductService extends Service {
         return this.request("GET", "/products", token);
     }
 
-    async createProduct(token: string, product: ProductsResponse) {
-        const body = {
-            id: product.id,
-            name: product.name,
-            description: product.description,
-        }
+    async createProduct(token: string, body: ProductsReq) {
         return this.request("POST", "/products", token, body)
+    }
+
+    async deleteProduct(token: string, id: number) {
+        return this.request("DELETE", `/products/${id}` , token)
+    }
+
+    async editProduct(token: string, id: number, product: ProductsReq) {
+        return this.request("PATCH", `/products/${id}` , token, product)
     }
 }
 
