@@ -6,7 +6,7 @@ import {CustomTextField} from "@/components/CustomTextField/CustomTextField.tsx"
 import {productsService} from "@/services/ProductService.ts";
 import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
 
-export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open }) => {
+export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, id }) => {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [price, setPrice] = useState("");
@@ -16,11 +16,12 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open })
         try {
             const token = await getToken();
             const product = {
-                id: "123",
-                name: name,
-                description: description,
+                "name": name,
+                "description": description,
+                "brandId": 1,
             }
-            await productsService.createProduct(token, product)
+            id ? await productsService.editProduct(token, id, product) : await productsService.createProduct(token, product)
+            setOpenModal(false);
 
         } catch (e) {
             //
@@ -58,10 +59,12 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open })
                         paddingRight: "0.3rem",
                     }}
                 >
-                    <Typography variant="h6">Crear nuevo producto</Typography>
+                    <Typography variant="h6" fontWeight={600} fontFamily={'var(--font-family)'}>
+                        {id ? "Editar producto" : "Crear nuevo producto"}
+                    </Typography>
 
-                    <CustomTextField label={"Nombre"} value={name} onChange={setName} multiline={false} required={true} />
-                    <CustomTextField label={"Precio"} value={price} onChange={setPrice} multiline={false} required={true}/>
+                    <CustomTextField label={"Nombre"} value={name} onChange={setName} multiline={false} required={id ? false : true} />
+                    <CustomTextField label={"Precio"} value={price} onChange={setPrice} multiline={false} required={ id ? false : true}/>
                     <CustomTextField label={"Descripción"} value={description} onChange={setDescription} multiline={true} required={false}/>
 
 
@@ -75,7 +78,7 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open })
                     }}
                     onClick={handleOnClick}
                     >
-                        Crear Producto
+                        {id ? "Guardar cambios" : "Crear producto"}
                     </Button>
                 </Stack>
 

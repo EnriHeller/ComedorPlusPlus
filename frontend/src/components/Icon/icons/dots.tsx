@@ -14,7 +14,7 @@ export default function Dots(props: CustomIconProps) {
                 <path
                     stroke={props.customColor || "currentColor"}
                     strokeLinecap="round"
-                    strokeWidth="2" d="M6 12h.01m6 0h.01m5.99 0h.01"/>
+                    strokeWidth="4" d="M6 12h.01m6 0h.01m5.99 0h.01"/>
             </svg>
         </SvgIcon>
     )

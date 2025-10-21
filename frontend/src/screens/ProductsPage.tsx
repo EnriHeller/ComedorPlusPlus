@@ -7,9 +7,12 @@ import {useEffect, useState} from "react";
 import {CreateProductModal} from "@/components/ProductModal/CreateProductModal.tsx";
 import {productsService} from "@/services/ProductService.ts";
 import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
+import {ActionsCell} from "@/components/ActionsCell.tsx";
+import {Product} from "@/utils/interfaces/components/productCard.ts";
 
 export const ProductsPage = () => {
     const [data, setData] = useState<any>([]);
+    const [selectedProduct, setSelectedProduct] = useState<Product>();
     const getToken = useAccessTokenGetter();
 
     const fetchData = async () => {
@@ -27,11 +30,32 @@ export const ProductsPage = () => {
         fetchData();
     }, []);
 
+    const handleDelete = async () => {
+        if (!selectedProduct?.id) return;
+
+        try {
+            const token = await getToken();
+            await productsService.deleteProduct(token, selectedProduct.id);
+        } catch (_e) {
+            //
+        }
+    };
+
     const columns: ColumnDef<any>[] = [
         { accessorKey: "name", header: "Nombre" },
         { accessorKey: "price", header: "Precio" },
         { accessorKey: "stock", header: "Stock" },
-        { accessorKey: "actions", header: "Acciones"},
+        {
+            accessorKey: "actions",
+            header: "Acciones",
+            cell: ({ row }) =>
+                <ActionsCell
+                    row={row}
+                    handleDelete={handleDelete}
+                    setSelectedProduct={setSelectedProduct}
+                    setOpenModal={setOpenModal}
+                />,
+        },
     ];
 
     const [openModal, setOpenModal] = useState<boolean>(false);
@@ -42,7 +66,11 @@ export const ProductsPage = () => {
             <Modals />
             <AsideBar />
             <GestorModule data={data} columns={columns} name={'productos'} setOpenModal={setOpenModal}/>
-            <CreateProductModal open={openModal} setOpenModal={setOpenModal} />
+            <CreateProductModal
+                open={openModal}
+                setOpenModal={setOpenModal}
+                id={selectedProduct?.id || undefined}
+            />
         </Stack>
     );
 };

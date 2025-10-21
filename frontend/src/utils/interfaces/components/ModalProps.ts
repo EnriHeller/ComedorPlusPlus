@@ -25,4 +25,5 @@ export interface ModalProps {
 export interface CustomModalProps {
     open: boolean;
     setOpenModal: (open: boolean) => void;
+    id?: number;
 }

@@ -8,7 +8,7 @@ class Service {
     }
 
     async request(
-        method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+        method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH',
         endpoint: string,
         token: string,
         body?: any,
