@@ -59,7 +59,7 @@ const MenuModule = () => {
             <ProductCard
               id={product.id}
               name={product.name}
-              price={product.price}
+              price={String(product.price)}
               setOpenModal={() => {
                 setSelectedProduct(product);
                 setOpenProductModal(true);
