@@ -6,10 +6,12 @@ import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModu
 import { IngredientsResponse } from "@/utils/interfaces/services";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
 import { ingredientsService } from "@/services/IngredientService";
+import ModalConfigs from "@/components/CustomModal/ModalConfigs";
+import { CreateIngredientModal } from "@/components/IngredientModal/CreateIngredientModal";
 
 export const IngredientsPage = () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [_openModal, setOpenModal] = useState<boolean>(false);
+    const [openModal, setOpenModal] = useState<boolean>(false);
     const [data, setData] = useState<IngredientsResponse[]>([]);
     const getAccessToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();
@@ -36,14 +38,19 @@ export const IngredientsPage = () => {
         { accessorKey: "quantity", header: "Stock" },
     ];
 
+    const  { Modals } = ModalConfigs()
+
+
     return (
         <Stack
             flexDirection={'row'}
             margin={0}
             height={"100%"}
-        >
+        >   
+            <Modals />
             <AsideBar />
             <GestorModule data={data} columns={columns} name='ingredientes' setOpenModal={setOpenModal}/>
+            <CreateIngredientModal open={openModal} setOpenModal={setOpenModal} />
         </Stack>
     );
 };
