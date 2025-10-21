@@ -26,6 +26,27 @@ class ProductService {
         return productRepository.findById(id).map(ProductDTO::new);
     }
 
+    public List<ProductDTO> getProductsByPriceGreaterThan(Integer price) {
+        return productRepository
+                .findByPriceGreaterThan(price)
+                .stream()
+                .map(ProductDTO::new)
+                .toList();
+    }
+    public List<ProductDTO> getProductsByPriceLessThan(Integer price) {
+        return productRepository
+                .findByPriceLessThan(price)
+                .stream()
+                .map(ProductDTO::new)
+                .toList();
+    }
+    public  List<ProductDTO> getProductsByPriceBetween(Integer minPrice, Integer maxPrice) {
+        return productRepository
+                .findByPriceBetween(minPrice, maxPrice)
+                .stream()
+                .map(ProductDTO::new)
+                .toList();
+    }
     public ProductDTO createProduct(ProductCreateDTO data) {
         var product = data.asProduct();
         return new ProductDTO(productRepository.save(product));
