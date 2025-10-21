@@ -6,20 +6,23 @@ import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import {useEffect, useState} from "react";
 import {CreateProductModal} from "@/components/ProductModal/CreateProductModal.tsx";
 import {productsService} from "@/services/ProductService.ts";
-import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
+import {useAccessTokenGetter, useHandleResponse} from "@/services/TokenContext.tsx";
+import { ProductsResponse } from "@/utils/interfaces/services";
 
 export const ProductsPage = () => {
-    const [data, setData] = useState<any>([]);
+    const [data, setData] = useState<ProductsResponse[]>([]);
     const getToken = useAccessTokenGetter();
-
+    const handleResponse = useHandleResponse();
     const fetchData = async () => {
         try {
             const token = await getToken();
             const response = await productsService.getProducts(token);
-            setData(response);
 
-        } catch (error) {
-            //
+            const products = await handleResponse(response, (json) => json as ProductsResponse[]);
+            setData(products);
+
+        } catch (err) {
+            console.error("Error al cargar productos:", err);
         }
     };
 

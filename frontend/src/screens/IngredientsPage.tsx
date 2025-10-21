@@ -8,7 +8,8 @@ import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext
 import { ingredientsService } from "@/services/IngredientService";
 
 export const IngredientsPage = () => {
-
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [_openModal, setOpenModal] = useState<boolean>(false);
     const [data, setData] = useState<IngredientsResponse[]>([]);
     const getAccessToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();
@@ -42,7 +43,7 @@ export const IngredientsPage = () => {
             height={"100%"}
         >
             <AsideBar />
-            <GestorModule data={data} columns={columns} name='ingredientes'/>
+            <GestorModule data={data} columns={columns} name='ingredientes' setOpenModal={setOpenModal}/>
         </Stack>
     );
 };

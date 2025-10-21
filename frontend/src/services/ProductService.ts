@@ -8,7 +8,7 @@ class ProductService extends Service {
         super(BASE_API_URL || '', {})
     }
 
-    async getProducts(token: string): Promise<ProductsResponse[]> {
+    async getProducts(token: string): Promise<Response> {
         return this.request("GET", "/products", token);
     }
 
