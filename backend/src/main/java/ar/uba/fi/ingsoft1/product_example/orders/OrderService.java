@@ -30,7 +30,6 @@ class OrderService {
     }
 
     public OrderDTO createOrder(OrderCreateDTO data) {
-        System.out.println("Datos recibidos: " + data);
         var order = data.asOrder();
         return new OrderDTO(orderRepository.save(order));
     }
