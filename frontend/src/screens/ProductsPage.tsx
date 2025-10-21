@@ -2,26 +2,30 @@ import { ColumnDef } from "@tanstack/react-table";
 import {Stack} from "@mui/material";
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
 import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
+import {useEffect, useState} from "react";
+import {CreateProductModal} from "@/components/ProductModal/CreateProductModal.tsx";
+import {productsService} from "@/services/ProductService.ts";
+import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
 
 export const ProductsPage = () => {
+    const [data, setData] = useState<any>([]);
+    const getToken = useAccessTokenGetter();
 
-    const data = [
-        { id: 1, name: "Yerba Mate", price: 2500, stock: 40, actions: "..." },
-        { id: 2, name: "Pan Casero", price: 1800, stock: 25, actions: "..." },
-        { id: 3, name: "Jugo Natural", price: 1500, stock: 60, actions: "..." },
-        { id: 1, name: "Yerba Mate", price: 2500, stock: 40, actions: "..." },
-        { id: 2, name: "Pan Casero", price: 1800, stock: 25, actions: "..." },
-        { id: 3, name: "Jugo Natural", price: 1500, stock: 60, actions: "..." },
-        { id: 1, name: "Yerba Mate", price: 2500, stock: 40, actions: "..." },
-        { id: 2, name: "Pan Casero", price: 1800, stock: 25, actions: "..." },
-        { id: 3, name: "Jugo Natural", price: 1500, stock: 60, actions: "..." },
-        { id: 1, name: "Yerba Mate", price: 2500, stock: 40, actions: "..." },
-        { id: 2, name: "Pan Casero", price: 1800, stock: 25, actions: "..." },
-        { id: 3, name: "Jugo Natural", price: 1500, stock: 60, actions: "..." },
-        { id: 1, name: "Yerba Mate", price: 2500, stock: 40, actions: "..." },
-        { id: 2, name: "Pan Casero", price: 1800, stock: 25, actions: "..." },
-        { id: 3, name: "Jugo Natural", price: 1500, stock: 60, actions: "..." }
-    ];
+    const fetchData = async () => {
+        try {
+            const token = await getToken();
+            const response = await productsService.getProducts(token);
+            setData(response);
+
+        } catch (error) {
+            //
+        }
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
 
     const columns: ColumnDef<any>[] = [
         { accessorKey: "name", header: "Nombre" },
@@ -30,10 +34,15 @@ export const ProductsPage = () => {
         { accessorKey: "actions", header: "Acciones"},
     ];
 
+    const [openModal, setOpenModal] = useState<boolean>(false);
+    const  { Modals } = ModalConfigs()
+
     return (
         <Stack flexDirection="row" height="100%">
+            <Modals />
             <AsideBar />
-            <GestorModule data={data} columns={columns} name={'products'}/>
+            <GestorModule data={data} columns={columns} name={'productos'} setOpenModal={setOpenModal}/>
+            <CreateProductModal open={openModal} setOpenModal={setOpenModal} />
         </Stack>
     );
 };

@@ -5,3 +5,7 @@ export interface ProductTableProps<T> {
     columns: ColumnDef<T, any>[];
     name?: string,
 }
+
+export interface GestorModuleProps extends ProductTableProps<any> {
+    setOpenModal: (open: boolean) => void;
+}
