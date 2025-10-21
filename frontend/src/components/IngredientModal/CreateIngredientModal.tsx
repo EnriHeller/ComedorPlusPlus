@@ -6,7 +6,7 @@ import {CustomTextField} from "@/components/CustomTextField/CustomTextField.tsx"
 import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
 import { ingredientsService } from "@/services/IngredientService";
 
-export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open }) => {
+export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open , id }) => {
     const [name, setName] = useState("");
     const [quantity, setQuantity] = useState("");
     const getToken = useAccessTokenGetter();
@@ -14,13 +14,15 @@ export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open
     const handleOnClick = async () => {
         try {
             const token = await getToken();
-            const ingredient = {
-                id: "123",
-                name: name,
-                quantity: Number(quantity),
-            }
-            await ingredientsService.createIngredient(token, ingredient)
+            const body: any = {};
 
+            if (name) body.name = name;
+            if (quantity) body.quantity = quantity;
+
+            id ? await ingredientsService.editIngredient(token, id, body) : 
+            await ingredientsService.createIngredient(token, body);
+
+            setOpenModal(false);
         } catch (e) {
             //
         }
@@ -57,10 +59,13 @@ export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open
                         paddingRight: "0.3rem",
                     }}
                 >
-                    <Typography variant="h6">Crear nuevo producto</Typography>
+                    <Typography variant="h6" fontWeight={600} fontFamily={"var(--font-family)"}>
+                        {" "}
+                        {id ? `Editar ingrediente` : `Crear nuevo ingrediente`}{" "}
+                    </Typography>{" "}
 
-                    <CustomTextField label={"Nombre"} value={name} onChange={setName} multiline={false} required={true} />
-                    <CustomTextField label={"Stock"} value={quantity} onChange={setQuantity} multiline={false} required={true}/>
+                    <CustomTextField label={"Nombre"} value={name} onChange={setName} multiline={false} required={id ? false : true} />
+                    <CustomTextField label={"Stock"} value={quantity} onChange={setQuantity} multiline={false} required={id ? false : true}/>
 
                     <Button type="submit" variant="contained" color="primary" sx={{
                         borderRadius: '5rem',
@@ -72,10 +77,10 @@ export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open
                     }}
                     onClick={handleOnClick}
                     >
-                        Crear Producto
+                        {" "}
+                        {id ? "Guardar cambios" : `Crear Ingrediente`}{" "}
                     </Button>
                 </Stack>
-
             </DialogContent>
         </Dialog>
     );

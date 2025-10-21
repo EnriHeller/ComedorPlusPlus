@@ -16,3 +16,8 @@ export interface IngredientsResponse {
     name: string,
     quantity: number | null,
 }
+
+export interface IngredientsReq {
+    name: string,
+    quantity: number | null,
+}

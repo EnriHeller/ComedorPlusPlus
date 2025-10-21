@@ -1,6 +1,6 @@
 import Service from "@/services/baseService.ts";
 import {BASE_API_URL} from "@/config/app-query-client.ts";
-import { IngredientsResponse } from "@/utils/interfaces/services";
+import { IngredientsReq, IngredientsResponse } from "@/utils/interfaces/services";
 
 class IngredientService extends Service {
 
@@ -18,6 +18,14 @@ class IngredientService extends Service {
             quantity: ingredient.quantity,
         }
         return this.request("POST", "/ingredients", token, body)
+    }
+
+    async deleteIngredient(token: string, id: number) {
+        return this.request("DELETE", `/ingredients/${id}` , token)
+    }
+    
+    async editIngredient(token: string, id: number, ingredient: IngredientsReq) {
+        return this.request("PATCH", `/ingredients/${id}` , token, ingredient)
     }
 }
 

@@ -8,17 +8,20 @@ import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext
 import { ingredientsService } from "@/services/IngredientService";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs";
 import { CreateIngredientModal } from "@/components/IngredientModal/CreateIngredientModal";
+import { Ingredient } from "@/utils/interfaces/components/ingredientCard";
+import { ActionsCell } from "@/components/ActionsCell";
 
 export const IngredientsPage = () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [openModal, setOpenModal] = useState<boolean>(false);
+    const [selectedIngredient, setSelectedIngredient] = useState<Ingredient>();
     const [data, setData] = useState<IngredientsResponse[]>([]);
-    const getAccessToken = useAccessTokenGetter();
+    const getToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();
 
     const fetchIngredients = async () => {
         try {
-            const token = await getAccessToken();
+            const token = await getToken();
             const response = await ingredientsService.getIngredients(token);
             const ingredients = await handleResponse(response, (json) => json as IngredientsResponse[]);
             setData(ingredients);
@@ -32,14 +35,36 @@ export const IngredientsPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const handleDelete = async () => {
+        if (!selectedIngredient?.id) return;
+
+        try {
+            const token = await getToken();
+            await ingredientsService.deleteIngredient(token, selectedIngredient.id);
+        } catch (_e) {
+        //
+        }
+    };
+
     const columns: ColumnDef<IngredientsResponse>[] = [
         { accessorKey: "name", header: "Nombre" },
         { accessorKey: "price", header: "Precio" },
         { accessorKey: "quantity", header: "Stock" },
+        {
+          accessorKey: "actions",
+          header: "Acciones",
+          cell: ({ row }) => (
+            <ActionsCell
+              row={row}
+              handleDelete={handleDelete}
+              setSelectedProduct={setSelectedIngredient}
+              setOpenModal={setOpenModal}
+            />
+          ),
+        },
     ];
 
     const  { Modals } = ModalConfigs()
-
 
     return (
         <Stack
@@ -50,7 +75,7 @@ export const IngredientsPage = () => {
             <Modals />
             <AsideBar />
             <GestorModule data={data} columns={columns} name='ingredientes' setOpenModal={setOpenModal}/>
-            <CreateIngredientModal open={openModal} setOpenModal={setOpenModal} />
+            <CreateIngredientModal open={openModal} setOpenModal={setOpenModal} id={selectedIngredient?.id || undefined} type={"ingredient"}/>
         </Stack>
     );
 };
