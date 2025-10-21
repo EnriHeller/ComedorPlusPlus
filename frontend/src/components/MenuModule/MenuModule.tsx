@@ -25,7 +25,9 @@ const MenuModule = () => {
           const response = await productsService.getProducts(token);
           const products = await handleResponse(response, (json) => json as ProductsResponse[]);
           const combosRes = await combosService.getCombos(token);
-          setProducts([ ...(products ?? []), ...(combosRes ?? []) ]);
+          const combos = await handleResponse(combosRes, (json) => json as ProductsResponse[]);
+
+          setProducts([ ...(products ?? []), ...(combos ?? []) ]);
 
       } catch (error) {
           console.error("Error fetching products:", error);
@@ -57,7 +59,7 @@ const MenuModule = () => {
             <ProductCard
               id={product.id}
               name={product.name}
-              price="1200"
+              price={product.price}
               setOpenModal={() => {
                 setSelectedProduct(product);
                 setOpenProductModal(true);

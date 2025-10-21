@@ -1,6 +1,6 @@
 import Service from "@/services/baseService.ts";
 import {BASE_API_URL} from "@/config/app-query-client.ts";
-import {ProductsResponse} from "@/utils/interfaces/services.ts";
+import {ProductsReq} from "@/utils/interfaces/services.ts";
 
 class CombosService extends Service {
 
@@ -8,8 +8,20 @@ class CombosService extends Service {
         super(BASE_API_URL || '', {})
     }
 
-    async getCombos(token: string): Promise<ProductsResponse[]> {
+    async getCombos(token: string): Promise<Response> {
         return this.request("GET", "/combos", token);
+    }
+
+    async createCombo(token: string, body: ProductsReq) {
+        return this.request("POST", "/combos", token, body)
+    }
+
+    async deleteCombo(token: string, id: number) {
+        return this.request("DELETE", `/combos/${id}` , token)
+    }
+
+    async editCombo(token: string, id: number, product: ProductsReq) {
+        return this.request("PATCH", `/combos/${id}` , token, product)
     }
 }
 

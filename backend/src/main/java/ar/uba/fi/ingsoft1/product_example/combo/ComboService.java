@@ -17,7 +17,7 @@ class ComboService {
 
     public List<ComboDTO> getCombosByName(ComboSearchDTO filter) {
         return comboRepository
-                .findByName(filter.name().orElse(""))
+                .findByNameContaining(filter.name().orElse(""))
                 .stream()
                 .map(ComboDTO::new)
                 .toList();

@@ -25,7 +25,7 @@ export const ProductsPage = () => {
       const products = await handleResponse(response, (json) => json as ProductsResponse[]);
       setData(products);
     } catch (err) {
-      console.error("Error al cargar productos:", err);
+      // console.error("Error al cargar productos:", err);
     }
   };
 
@@ -45,9 +45,11 @@ export const ProductsPage = () => {
   };
 
   const columns: ColumnDef<any>[] = [
+    { accessorKey: "id", header: "ID" },
     { accessorKey: "name", header: "Nombre" },
     { accessorKey: "price", header: "Precio" },
     { accessorKey: "stock", header: "Stock" },
+    { accessorKey: "description", header: "Descripción" },
     {
       accessorKey: "actions",
       header: "Acciones",
@@ -70,7 +72,7 @@ export const ProductsPage = () => {
       <Modals />
       <AsideBar />
       <GestorModule data={data} columns={columns} name={"productos"} setOpenModal={setOpenModal} />
-      <CreateProductModal open={openModal} setOpenModal={setOpenModal} id={selectedProduct?.id || undefined} />
+      <CreateProductModal open={openModal} setOpenModal={setOpenModal} id={selectedProduct?.id || undefined} type={"product"}/>
     </Stack>
   );
 };

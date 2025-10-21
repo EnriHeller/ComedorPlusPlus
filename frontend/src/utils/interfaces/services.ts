@@ -1,8 +1,8 @@
 export interface ProductsResponse {
-    id: string,
+    id: number,
     name: string,
     description: string,
-    brandId?: number,
+    price: number;
 }
 
 export interface ProductsReq {
