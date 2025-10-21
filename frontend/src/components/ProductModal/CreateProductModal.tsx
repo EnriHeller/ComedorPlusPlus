@@ -15,12 +15,14 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, i
     const handleOnClick = async () => {
         try {
             const token = await getToken();
-            const product = {
-                "name": name,
-                "description": description,
-                "brandId": 1,
-            }
+            const product: any = {};
+            if (name) product.name = name;
+            if (description) product.description = description;
+            if (price) product.price = price;
             id ? await productsService.editProduct(token, id, product) : await productsService.createProduct(token, product)
+            setName("");
+            setDescription("");
+            setPrice("");
             setOpenModal(false);
 
         } catch (e) {

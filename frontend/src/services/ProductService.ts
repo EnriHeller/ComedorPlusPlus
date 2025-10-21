@@ -1,6 +1,6 @@
 import Service from "@/services/baseService.ts";
 import {BASE_API_URL} from "@/config/app-query-client.ts";
-import {ProductsReq, ProductsResponse} from "@/utils/interfaces/services.ts";
+import {ProductsReq} from "@/utils/interfaces/services.ts";
 
 class ProductService extends Service {
 
