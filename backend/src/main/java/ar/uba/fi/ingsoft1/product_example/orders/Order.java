@@ -18,13 +18,15 @@ public class Order {
 
     private String name;
 
+    private Integer price;
 
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
-    public Order(String name) {
+    public Order(String name, Integer price) {
         this.name = name;
         this.status = OrderStatus.PENDING;
+        this.price = price;
     }
 }
 
