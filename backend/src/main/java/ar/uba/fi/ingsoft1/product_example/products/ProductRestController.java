@@ -31,6 +31,19 @@ class ProductRestController {
         return productService.getProducts(filter);
     }
 
+    @GetMapping("/by-less-price/{price}")
+    public List<ProductDTO> getProductsLessPriceThan(@PathVariable Integer price) {
+        return productService.getProductsByPriceLessThan(price);
+    }
+    @GetMapping("/by-greater-price/{price}")
+    public List<ProductDTO> getProductsGreaterPriceThan(@PathVariable Integer price) {
+        return productService.getProductsByPriceGreaterThan(price);
+    }
+    @GetMapping("/by-between-price/{minPrice}/{maxPrice}")
+    public List<ProductDTO> getProductsBetweenPrice(@PathVariable Integer minPrice, @PathVariable Integer maxPrice) {
+        return productService.getProductsByPriceBetween(minPrice, maxPrice);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable long id) {
         return productService.getProductById(id)

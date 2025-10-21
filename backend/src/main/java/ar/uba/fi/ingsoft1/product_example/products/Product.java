@@ -24,14 +24,17 @@ public class Product {
 
         private String description;
 
+        private Integer price;
+
         @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
         private Set<ComboProduct> comboProducts = new HashSet<>();
 
         @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
         private Set<ProductIngredient> productIngredients = new HashSet<>();
 
-        public Product(String name, String description) {
+        public Product(String name, String description, Integer price) {
                 this.name = name;
                 this.description = description;
+                this.price = price;
         }
 }
