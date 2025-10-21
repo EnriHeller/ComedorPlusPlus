@@ -3,36 +3,37 @@ import { ColumnDef } from "@tanstack/react-table";
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
 import {Stack} from "@mui/material";
 import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
-import { ProductsResponse } from "@/utils/interfaces/services";
+import { IngredientsResponse } from "@/utils/interfaces/services";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
 import { ingredientsService } from "@/services/IngredientService";
 
 export const IngredientsPage = () => {
-
-    const [data, setData] = useState<ProductsResponse[]>([]);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [_openModal, setOpenModal] = useState<boolean>(false);
+    const [data, setData] = useState<IngredientsResponse[]>([]);
     const getAccessToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();
 
-    useEffect(() => {
-        const fetchIngredients = async () => {
+    const fetchIngredients = async () => {
         try {
             const token = await getAccessToken();
-            const ingredients = await ingredientsService.getIngredients(token);
-
+            const response = await ingredientsService.getIngredients(token);
+            const ingredients = await handleResponse(response, (json) => json as IngredientsResponse[]);
             setData(ingredients);
         } catch (err) {
             console.error("Error al cargar ingredientes:", err);
         }
-        };
+    };
 
+    useEffect(() => {
         fetchIngredients();
-    }, [getAccessToken, handleResponse]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
-    const columns: ColumnDef<any>[] = [
+    const columns: ColumnDef<IngredientsResponse>[] = [
         { accessorKey: "name", header: "Nombre" },
         { accessorKey: "price", header: "Precio" },
-        { accessorKey: "stock", header: "Stock" },
-        { accessorKey: "actions", header: "Acciones"},
+        { accessorKey: "quantity", header: "Stock" },
     ];
 
     return (
@@ -42,7 +43,7 @@ export const IngredientsPage = () => {
             height={"100%"}
         >
             <AsideBar />
-            <GestorModule data={data} columns={columns} name='ingredientes'/>
+            <GestorModule data={data} columns={columns} name='ingredientes' setOpenModal={setOpenModal}/>
         </Stack>
     );
 };

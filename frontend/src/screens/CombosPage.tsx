@@ -1,9 +1,10 @@
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
 import {Stack} from "@mui/material";
 import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
-import {useState} from "react";
+import { useState } from "react";
 
 export const CombosPage = () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [_openModal, setOpenModal] = useState<boolean>(false);
     return (
         <Stack

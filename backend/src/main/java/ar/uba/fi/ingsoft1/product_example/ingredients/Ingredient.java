@@ -23,15 +23,12 @@ public class Ingredient {
 
     private Integer quantity;
 
-    private Integer price;
-
     @OneToMany(mappedBy = "ingredient", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductIngredient> productIngredients = new HashSet<>();
 
-    public Ingredient(String name, Integer quantity, Integer price) {
+    public Ingredient(String name, Integer quantity) {
         this.name = name;
         this.quantity = quantity;
-        this.price = price;
         this.productIngredients = new HashSet<>();
     }
 }

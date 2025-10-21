@@ -3,7 +3,7 @@ import PromoCarousel from "@/components/Carousel/PromoCarousel.tsx";
 import {productsService} from "@/services/ProductService.ts";
 import {ProductsResponse} from "@/utils/interfaces/services.ts";
 import {useEffect, useState} from "react";
-import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
+import {useAccessTokenGetter, useHandleResponse} from "@/services/TokenContext.tsx";
 import ProductCard from "@/components/ProductCard/ProductCard.tsx";
 import SearchBar from "@/components/SearchBar/SearchBar.tsx";
 
@@ -17,13 +17,15 @@ const MenuModule = () => {
   const [openProductModal, setOpenProductModal] = useState<boolean>(false);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const { Modals } = ModalConfigs();
+  const handleResponse = useHandleResponse();
 
   const fetchData = async () => {
       try {
           const token = await getToken();
           const response = await productsService.getProducts(token);
+          const products = await handleResponse(response, (json) => json as ProductsResponse[]);
           const combosRes = await combosService.getCombos(token);
-          setProducts([ ...(response ?? []), ...(combosRes ?? []) ]);
+          setProducts([ ...(products ?? []), ...(combosRes ?? []) ]);
 
       } catch (error) {
           console.error("Error fetching products:", error);

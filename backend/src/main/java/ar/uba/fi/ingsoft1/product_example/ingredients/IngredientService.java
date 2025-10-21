@@ -29,30 +29,6 @@ class IngredientService {
                 .map(IngredientDTO::new);
     }
 
-    public List<IngredientDTO> getIngredientsByPriceGreaterThan(Integer price) {
-        return ingredientRepository
-                .findByPriceGreaterThan(price)
-                .stream()
-                .map(IngredientDTO::new)
-                .toList();
-    }
-
-    public List<IngredientDTO> getIngredientsByPriceLessThan(Integer price) {
-        return ingredientRepository
-                .findByPriceLessThan(price)
-                .stream()
-                .map(IngredientDTO::new)
-                .toList();
-    }
-
-    public List<IngredientDTO> getIngredientsByPriceBetween(Integer minPrice, Integer maxPrice) {
-        return ingredientRepository
-                .findByPriceBetween(minPrice, maxPrice)
-                .stream()
-                .map(IngredientDTO::new)
-                .toList();
-    }
-
     public IngredientDTO createIngredient(IngredientCreateDTO data) {
         var ingredient = data.asIngredient();
         return new IngredientDTO(ingredientRepository.save(ingredient));
