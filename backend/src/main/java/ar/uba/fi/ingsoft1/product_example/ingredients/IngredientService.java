@@ -17,7 +17,7 @@ class IngredientService {
 
     public List<IngredientDTO> getIngredientsByName(IngredientSearchDTO filter) {
         return ingredientRepository
-                .findByName(filter.name().orElse(""))
+                .findByNameContaining(filter.name().orElse(""))
                 .stream()
                 .map(IngredientDTO::new)
                 .toList();
@@ -27,30 +27,6 @@ class IngredientService {
         return ingredientRepository
                 .findById(id)
                 .map(IngredientDTO::new);
-    }
-
-    public List<IngredientDTO> getIngredientsByPriceGreaterThan(Integer price) {
-        return ingredientRepository
-                .findByPriceGreaterThan(price)
-                .stream()
-                .map(IngredientDTO::new)
-                .toList();
-    }
-
-    public List<IngredientDTO> getIngredientsByPriceLessThan(Integer price) {
-        return ingredientRepository
-                .findByPriceLessThan(price)
-                .stream()
-                .map(IngredientDTO::new)
-                .toList();
-    }
-
-    public List<IngredientDTO> getIngredientsByPriceBetween(Integer minPrice, Integer maxPrice) {
-        return ingredientRepository
-                .findByPriceBetween(minPrice, maxPrice)
-                .stream()
-                .map(IngredientDTO::new)
-                .toList();
     }
 
     public IngredientDTO createIngredient(IngredientCreateDTO data) {

@@ -26,21 +26,6 @@ class IngredientRestController {
         return ingredientService.getIngredientsByName(filter);
     }
 
-    @GetMapping("/by-less-price/{price}")
-    public List<IngredientDTO> getIngredientsLessPriceThan(@PathVariable Integer price) {
-        return ingredientService.getIngredientsByPriceLessThan(price);
-    }
-
-    @GetMapping("/by-greater-price/{price}")
-    public List<IngredientDTO> getIngredientsGreaterPriceThan(@PathVariable Integer price) {
-        return ingredientService.getIngredientsByPriceGreaterThan(price);
-    }
-
-    @GetMapping("/by-between-price/{minPrice}/{maxPrice}")
-    public List<IngredientDTO> getIngredientsBetweenPrice(@PathVariable Integer minPrice, @PathVariable Integer maxPrice) {
-        return ingredientService.getIngredientsByPriceBetween(minPrice, maxPrice);
-    }
-
     @GetMapping("/{id}")
     public ResponseEntity<IngredientDTO> getIngredientById(@PathVariable long id) {
         return ingredientService.getIngredientById(id)

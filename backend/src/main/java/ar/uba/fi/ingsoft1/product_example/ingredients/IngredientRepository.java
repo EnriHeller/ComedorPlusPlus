@@ -7,8 +7,5 @@ import java.util.Optional;
 
 public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
     Optional<Ingredient> findById(Long id);
-    List<Ingredient> findByName(String name);
-    List<Ingredient> findByPriceGreaterThan(Integer price);
-    List<Ingredient> findByPriceLessThan(Integer price);
-    List<Ingredient> findByPriceBetween(Integer minPrice, Integer maxPrice);
+    List<Ingredient> findByNameContaining(String namePart);
 }

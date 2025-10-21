@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
-import ar.uba.fi.ingsoft1.product_example.brands.BrandRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +13,6 @@ import java.util.Optional;
 class ProductService {
 
     private final ProductRepository productRepository;
-    private final BrandRepository brandRepository;
 
     public List<ProductDTO> getProducts(ProductSearchDTO filter) {
         return productRepository
@@ -28,8 +26,29 @@ class ProductService {
         return productRepository.findById(id).map(ProductDTO::new);
     }
 
+    public List<ProductDTO> getProductsByPriceGreaterThan(Integer price) {
+        return productRepository
+                .findByPriceGreaterThan(price)
+                .stream()
+                .map(ProductDTO::new)
+                .toList();
+    }
+    public List<ProductDTO> getProductsByPriceLessThan(Integer price) {
+        return productRepository
+                .findByPriceLessThan(price)
+                .stream()
+                .map(ProductDTO::new)
+                .toList();
+    }
+    public  List<ProductDTO> getProductsByPriceBetween(Integer minPrice, Integer maxPrice) {
+        return productRepository
+                .findByPriceBetween(minPrice, maxPrice)
+                .stream()
+                .map(ProductDTO::new)
+                .toList();
+    }
     public ProductDTO createProduct(ProductCreateDTO data) {
-        var product = data.asProduct(brandRepository::getReferenceById);
+        var product = data.asProduct();
         return new ProductDTO(productRepository.save(product));
     }
 

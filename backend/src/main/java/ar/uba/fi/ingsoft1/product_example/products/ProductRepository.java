@@ -8,4 +8,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     // Stringly-typed generated query, see
     // https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
     List<Product> findByNameContaining(String namePart);
+    List<Product> findByPriceGreaterThan(Integer price);
+    List<Product> findByPriceLessThan(Integer price);
+    List<Product> findByPriceBetween(Integer minPrice, Integer maxPrice2);
 }

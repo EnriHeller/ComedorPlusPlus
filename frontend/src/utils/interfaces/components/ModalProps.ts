@@ -21,3 +21,10 @@ export interface ModalProps {
     handleClose: () => void;
     handleSubmit: () => void;
 }
+
+export interface CustomModalProps {
+    open: boolean;
+    setOpenModal: (open: boolean) => void;
+    type: "product" | "combo";
+    id?: number;
+}
