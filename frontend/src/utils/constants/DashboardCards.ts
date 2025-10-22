@@ -3,7 +3,7 @@ import products from '../../media/pictures/dashboard/products.jpg';
 import ingredients from '../../media/pictures/dashboard/ingredients.jpg';
 import employees from '../../media/pictures/dashboard/employees.jpg';
 import promotions from '../../media/pictures/dashboard/promotions.jpg';
-import combs from '../../media/pictures/dashboard/combs.jpg';
+import combos from '../../media/pictures/dashboard/combos.jpg';
 import orders from '../../media/pictures/dashboard/orders.jpeg';
 
 export const DASHBOARD_CARDS = [
@@ -33,9 +33,9 @@ export const DASHBOARD_CARDS = [
     },
     {
         label: 'Gestionar Combos',
-        route: '/combs',
+        route: '/combos',
         roles: [USER_ROLES.ADMIN.key as UserRoleKey],
-        image: combs
+        image: combos
     },
     {
         label: 'Gestionar Pedidos',
