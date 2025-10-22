@@ -40,7 +40,7 @@ export const Navigation = () => {
               <Route path="/sales">
                   <PromotionsPage />
               </Route>
-              <Route path="/combs">
+              <Route path="/combos">
                   <CombosPage />
               </Route>
               <Route path="/gestorOrders">

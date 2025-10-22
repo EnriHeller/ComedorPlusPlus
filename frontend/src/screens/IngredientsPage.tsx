@@ -48,7 +48,6 @@ export const IngredientsPage = () => {
 
     const columns: ColumnDef<IngredientsResponse>[] = [
         { accessorKey: "name", header: "Nombre" },
-        { accessorKey: "price", header: "Precio" },
         { accessorKey: "quantity", header: "Stock" },
         {
           accessorKey: "actions",
