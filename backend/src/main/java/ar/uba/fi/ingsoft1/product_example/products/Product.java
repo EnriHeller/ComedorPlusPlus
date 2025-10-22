@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
 import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
+import ar.uba.fi.ingsoft1.product_example.OrderProduct.OrderProduct;
 import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -31,6 +32,9 @@ public class Product {
 
         @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
         private Set<ProductIngredient> productIngredients = new HashSet<>();
+
+        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+        private Set<OrderProduct> orderProduct = new HashSet<>();
 
         public Product(String name, String description, Integer price) {
                 this.name = name;

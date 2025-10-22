@@ -1,9 +1,13 @@
 package ar.uba.fi.ingsoft1.product_example.orders;
 
+import ar.uba.fi.ingsoft1.product_example.OrderProduct.OrderProduct;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.HashSet;
+import java.util.Set;
 
 
 @Entity
@@ -19,6 +23,9 @@ public class Order {
     private String name;
 
     private Integer price;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<OrderProduct> orderProducts = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
