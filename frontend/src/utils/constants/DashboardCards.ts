@@ -40,7 +40,7 @@ export const DASHBOARD_CARDS = [
     {
         label: 'Gestionar Pedidos',
         route: '/gestorOrders',
-        roles: [USER_ROLES.CHEF.key as UserRoleKey],
+        roles: [USER_ROLES.CHEF.key as UserRoleKey, USER_ROLES.ADMIN.key as UserRoleKey],
         image: orders
     },
 ] as const;
