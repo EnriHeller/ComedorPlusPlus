@@ -78,4 +78,17 @@ class IngredientServiceTest {
         when(ingredientRepository.existsById(1L)).thenReturn(false);
         assertThrows(ItemNotFoundException.class, () -> ingredientService.deleteIngredient(1L));
     }
+
+    @Test
+    void getIngredientsByNameReturnsFilteredResults() {
+        var ing1 = new Ingredient(1L, "Tomate", 10, Set.of());
+        var ing2 = new Ingredient(2L, "Queso", 5, Set.of());
+        when(ingredientRepository.findByNameContaining("Tom")).thenReturn(List.of(ing1));
+
+        var result = ingredientService.getIngredientsByName(new IngredientSearchDTO(Optional.of("Tom")));
+
+        assertEquals(1, result.size());
+        assertEquals("Tomate", result.get(0).name());
+    }
+
 }
