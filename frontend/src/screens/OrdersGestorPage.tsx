@@ -1,10 +1,96 @@
+import { ColumnDef } from "@tanstack/react-table";
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
 import {Stack} from "@mui/material";
 import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ordersService } from "@/services/OrderService";
+import { OrdersResponse } from "@/utils/interfaces/services";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
+import { OptionsCell } from "@/components/OptionsCell/OptionsCell";
+import { CreateOrderModal } from "@/components/OrderModal/CreateOrderModal";
+import { ActionsCell } from "@/components/ActionsCell";
 
 export const OrdersGestorPage = () => {
-    const [_openModal, setOpenModal] = useState<boolean>(false);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [openModal, setOpenModal] = useState<boolean>(false);
+    const [data, setData] = useState<OrdersResponse[]>([]);
+    const [selectedOrder, setSelectedOrder] = useState<any>();
+    const getToken = useAccessTokenGetter();
+    const handleResponse = useHandleResponse();
+
+    const fetchOrders = async () => {
+        try {
+            const token = await getToken();
+            const response = await ordersService.getOrders(token);
+            const orders = await handleResponse(response, (json) => json as OrdersResponse[]);
+            setData(orders);
+        } catch (err) {
+            console.error("Error al cargar pedidos:", err);
+        }
+    };
+
+    useEffect(() => {
+        fetchOrders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+
+    const handleStatusChange = async (id: string, status: string) => {
+        try {
+            const body: any = {};
+
+            if (status) body.status = status;
+            const token = await getToken();
+            const response = await ordersService.editOrder(token, Number(id), body);
+            await handleResponse(response, (json) => json);
+
+            setData((prev) =>
+                prev.map((item) => (item.id === id ? { ...item, status: status } : item))
+            );
+        } catch (err) {
+            console.error("Error al actualizar estado:", err);
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!selectedOrder?.id) return;
+
+
+        try {
+            const token = await getToken();
+            await ordersService.deleteOrder(token, selectedOrder.id);
+        } catch (_e) {
+        //
+        }
+    };
+
+    const columns: ColumnDef<OrdersResponse>[] = [
+        { accessorKey: "name", header: "Nombre" },
+        { accessorKey: "price", header: "Precio" },
+        {   
+            accessorKey: "status",
+            header: "Estado",
+            cell: ({ row }) => (
+            <OptionsCell
+                row={row}
+                onChangeStatus={handleStatusChange}
+            />
+            ),
+        },
+        {
+          accessorKey: "actions",
+          header: "Acciones",
+          cell: ({ row }) => (
+            <ActionsCell
+              row={row}
+              handleDelete={handleDelete}
+              setSelectedProduct={setSelectedOrder}
+              setOpenModal={setOpenModal}
+            />
+          ),
+        },
+    ];
+
     return (
         <Stack
             flexDirection={'row'}
@@ -12,7 +98,8 @@ export const OrdersGestorPage = () => {
             height={"100%"}
         >
             <AsideBar />
-            <GestorModule data={[]} columns={[]} name='pedidos' setOpenModal={setOpenModal}/>
+            <GestorModule data={data} columns={columns} name='pedidos' setOpenModal={setOpenModal}/>
+            <CreateOrderModal open={openModal} setOpenModal={setOpenModal} id={selectedOrder?.id || undefined} type={"order"}/>
         </Stack>
     );
 };
