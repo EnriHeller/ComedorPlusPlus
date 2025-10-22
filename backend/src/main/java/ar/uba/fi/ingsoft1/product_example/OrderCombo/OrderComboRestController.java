@@ -1,0 +1,63 @@
+package ar.uba.fi.ingsoft1.product_example.OrderCombo;
+
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/orders-combos")
+@Validated
+@RequiredArgsConstructor
+@Tag(name = "OrderCombo")
+class OrderComboRestController {
+
+    private final OrderComboService orderComboService;
+
+    @GetMapping("/by-order/{orderId}")
+    public List<OrderComboDTO> getByOrderId(@PathVariable Long orderId) {
+        return orderComboService.getByOrderId(orderId);
+    }
+
+    @GetMapping("/by-order-name")
+    public List<OrderComboDTO> getByOrderName(@RequestParam String name) {
+        return orderComboService.getByOrderName(name);
+    }
+
+    @GetMapping("/{orderId}/{comboId}")
+    public OrderComboDTO getByIds(
+            @PathVariable Long orderId,
+            @PathVariable Long comboId
+    ) throws ItemNotFoundException {
+        return orderComboService.getByIds(orderId, comboId);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderComboDTO create(@NonNull @RequestBody OrderComboCreateDTO data) {
+        return orderComboService.createOrderCombo(data);
+    }
+
+    @PatchMapping("/{orderId}/{comboId}")
+    public OrderComboDTO update(
+            @PathVariable Long orderId,
+            @PathVariable Long comboId,
+            @RequestBody OrderComboUpdateDTO data
+    ) throws ItemNotFoundException {
+        return orderComboService.update(orderId, comboId, data);
+    }
+
+    @DeleteMapping("/{orderId}/{comboId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(
+            @PathVariable Long orderId,
+            @PathVariable Long comboId
+    ) throws ItemNotFoundException {
+        orderComboService.delete(orderId, comboId);
+    }
+}
