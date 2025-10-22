@@ -103,6 +103,56 @@ class IngredientRestControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void deleteIngredientReturnsNoContent() throws Exception {
         mockMvc.perform(delete("/ingredients/1"))
-                .andExpect(status().isOk()); // o NoContent si configurás así
+                .andExpect(status().isOk());
     }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void createIngredientWithEmptyNameReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/ingredients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                          "name": "",
+                          "quantity": 5
+                        }
+                    """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void createIngredientWithNegativeQuantityReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/ingredients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                          "name": "Sal",
+                          "quantity": -3
+                        }
+                    """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser
+    void getIngredientsByNameReturnsMatchingResults() throws Exception {
+        var dto = new IngredientDTO(1L, "Tomate", 10);
+        when(ingredientService.getIngredientsByName(any())).thenReturn(List.of(dto));
+
+        mockMvc.perform(get("/ingredients?name=Tom"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Tomate"));
+    }
+
+    @Test
+    @WithMockUser
+    void getIngredientsByNameReturnsEmptyListIfNoMatches() throws Exception {
+        when(ingredientService.getIngredientsByName(any())).thenReturn(List.of());
+
+        mockMvc.perform(get("/ingredients?name=XYZ"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
 }
