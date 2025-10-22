@@ -21,3 +21,15 @@ export interface IngredientsReq {
     name: string,
     quantity: number | null,
 }
+
+export interface OrdersResponse {
+    id: string,
+    name: string,
+    price: number | null,
+}
+
+export interface OrdersReq {
+    name: string,
+    status: string,
+    price: number | null,
+}
