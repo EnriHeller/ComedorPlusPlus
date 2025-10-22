@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.combo;
 
 import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
+import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderCombo;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -24,6 +25,9 @@ public class Combo {
 
     @OneToMany(mappedBy = "combo", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ComboProduct> comboProducts = new HashSet<>();
+
+    @OneToMany(mappedBy = "combo", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<OrderCombo> orderCombo = new HashSet<>();
 
     public Combo(String name, String description, Integer price) {
         this.name = name;

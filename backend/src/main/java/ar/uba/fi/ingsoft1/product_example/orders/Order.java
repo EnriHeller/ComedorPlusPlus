@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.orders;
 
+import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderCombo;
 import ar.uba.fi.ingsoft1.product_example.OrderProduct.OrderProduct;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -27,6 +28,9 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OrderProduct> orderProducts = new HashSet<>();
 
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<OrderCombo> orderCombos = new HashSet<>();
+
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
@@ -36,20 +40,6 @@ public class Order {
         this.price = price;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

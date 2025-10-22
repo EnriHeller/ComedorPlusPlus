@@ -7,4 +7,6 @@ import java.util.List;
 public interface OrderProductRepository extends JpaRepository<OrderProduct, OrderProductPK> {
     List<OrderProduct> findByOrder_Id(Long orderId);
     List<OrderProduct> findByProduct_Id(Long productId);
+    List<OrderProduct> findByOrder_Name(String name);
+
 }

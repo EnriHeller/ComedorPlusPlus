@@ -24,6 +24,11 @@ class OrderProductRestController {
         return orderProductService.getByOrderId(orderId);
     }
 
+    @GetMapping("/by-order-name")
+    public List<OrderProductDTO> getByOrderName(@RequestParam String name) {
+        return orderProductService.getByOrderName(name);
+    }
+
     @GetMapping("/{orderId}/{productId}")
     public OrderProductDTO getByIds(
             @PathVariable Long orderId,
