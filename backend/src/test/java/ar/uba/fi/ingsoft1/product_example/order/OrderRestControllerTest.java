@@ -79,4 +79,34 @@ class OrderRestControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PROCESSING"));
     }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"}) // Con privilegios de Admin
+    void updateOrderStatusSuccessfully() throws Exception {
+        long id = 1L;
+        var updated = new OrderDTO(id, "Pedido 1", 100, OrderStatus.PROCESSING);
+        when(orderService.updateOrder(eq(id), any(OrderUpdateDTO.class))).thenReturn(Optional.of(updated));
+
+        var request = patch("/orders/" + id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"PROCESSING\"}");
+
+        mockMvc.perform(request)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PROCESSING"));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"}) // Con privilegios de Admin
+    void updateOrderStatusNotFound() throws Exception {
+        when(orderService.updateOrder(eq(99L), any(OrderUpdateDTO.class))).thenReturn(Optional.empty());
+
+        var request = patch("/orders/99")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"PROCESSING\"}");
+
+        mockMvc.perform(request)
+                .andExpect(status().isNotFound());
+    }
+
 }
