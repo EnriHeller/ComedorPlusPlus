@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -90,4 +91,18 @@ class OrderServiceTest {
         assertThrows(ItemNotFoundException.class,
                 () -> orderService.deleteOrder(1L));
     }
+
+    @Test
+    void updateOrderChangesStatus() {
+        var order = new Order(1L, "Pedido", 100, Set.of(), Set.of(), OrderStatus.PENDING);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var dto = new OrderUpdateDTO(Optional.of(OrderStatus.PROCESSING), Optional.empty());
+        var result = orderService.updateOrder(1L, dto);
+
+        assertTrue(result.isPresent());
+        assertEquals(OrderStatus.PROCESSING, result.get().status());
+    }
+
 }
