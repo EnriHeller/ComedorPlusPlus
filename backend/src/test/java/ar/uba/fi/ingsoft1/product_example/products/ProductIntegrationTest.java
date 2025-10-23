@@ -1,78 +1,74 @@
- package ar.uba.fi.ingsoft1.product_example.products;
+package ar.uba.fi.ingsoft1.product_example.products;
 
- import ar.uba.fi.ingsoft1.product_example.brands.Brand;
- import ar.uba.fi.ingsoft1.product_example.brands.BrandRepository;
- import org.junit.jupiter.api.AfterEach;
- import org.junit.jupiter.api.BeforeEach;
- import org.junit.jupiter.api.Test;
- import org.springframework.beans.factory.annotation.Autowired;
- import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
- import org.springframework.boot.test.context.SpringBootTest;
- import org.springframework.http.MediaType;
- import org.springframework.security.test.context.support.WithMockUser;
- import org.springframework.test.web.servlet.MockMvc;
- import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
- import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
 
- import java.util.List;
- import java.util.Optional;
+import java.util.Optional;
 
- import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
- @SpringBootTest
- @AutoConfigureMockMvc
- class ProductIntegrationTest {
+@SpringBootTest
+@AutoConfigureMockMvc
+class ProductIntegrationTest {
 
-     @Autowired
-     private BrandRepository brandRepository;
+    @Autowired
+    private ProductService productService;
 
-     @Autowired
-     private ProductService productService;
+    @Autowired
+    private MockMvc mockMvc;
 
-     @Autowired
-     private MockMvc mockMvc;
+    @BeforeEach
+    void setup() {
+        // No necesita datos previos, cada test crea lo que usa
+    }
 
-     Brand brand;
+    @Test
+    @WithMockUser(username = "user")
+    void getAllReturnsCreatedProduct() throws Exception {
+        var name = "Name";
+        var description = "Description";
+        var price = 100;
 
-     @BeforeEach
-     void setup() {
-         brand = brandRepository.save(new Brand(null, "Brand", List.of()));
-     }
+        productService.createProduct(new ProductCreateDTO(name, description, price));
 
-     @Test
-     @WithMockUser(username = "user")
-     void getAllReturnsCreatedProduct() throws Exception {
-         var name1 = "Name";
-         var description = "Description";
+        var request = get("/products").contentType(MediaType.APPLICATION_JSON);
+        mockMvc.perform(request).andExpectAll(
+                status().isOk(),
+                jsonPath("$[0].id").isNumber(),
+                jsonPath("$[0].name").value(name),
+                jsonPath("$[0].description").value(description),
+                jsonPath("$[0].price").value(price)
+        );
+    }
 
-         productService.createProduct(
-                 new ProductCreateDTO(name1, description, brand.getId())
-         );
-         var request = get("/products").contentType(MediaType.APPLICATION_JSON);
-         mockMvc.perform(request).andExpectAll(
-                 status().isOk(),
-                 jsonPath("$[0].id").isNumber(),
-                 jsonPath("$[0].name").value("Name"),
-                 jsonPath("$[0].description").value("Description")
-         );
-     }
+    @Test
+    void getReturnsLatestUpdate() {
+        var name1 = "First Name";
+        var name2 = "Second Name";
+        var description = "Description";
+        var price = 150;
 
-     @Test
-     void getReturnsLatestUpdate() {
-         var name1 = "First Name";
-         var name2 = "Second Name";
-         var description = "Description";
+        var id = productService.createProduct(
+                new ProductCreateDTO(name1, description, price)
+        ).id();
 
-         var id = productService.createProduct(
-                 new ProductCreateDTO(name1, description, brand.getId())
-         ).id();
-         productService.updateProduct(
-                 id,
-                 new ProductUpdateDTO(Optional.of(name2), Optional.empty())
-         );
-         var response = productService.getProductById(id);
+        productService.updateProduct(
+                id,
+                new ProductUpdateDTO(Optional.of(name2), Optional.empty(), Optional.of(price))
+        );
 
-         assertEquals(name2, response.orElseThrow().name());
-         assertEquals(description, response.orElseThrow().description());
-     }
- }
+        var response = productService.getProductById(id);
+
+        assertEquals(name2, response.orElseThrow().name());
+        assertEquals(description, response.orElseThrow().description());
+        assertEquals(price, response.orElseThrow().price());
+    }
+}

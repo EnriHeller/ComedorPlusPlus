@@ -1,34 +1,49 @@
- package ar.uba.fi.ingsoft1.product_example.products;
+package ar.uba.fi.ingsoft1.product_example.products;
 
- import ar.uba.fi.ingsoft1.product_example.brands.Brand;
- import ar.uba.fi.ingsoft1.product_example.brands.BrandRepository;
- import org.junit.jupiter.api.Test;
- import org.springframework.beans.factory.annotation.Autowired;
- import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
- import java.util.List;
+import java.util.List;
 
- import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.*;
 
- @DataJpaTest
- class ProductRepositoryTest {
+@DataJpaTest
+class ProductRepositoryTest {
 
-     @Autowired
-     private ProductRepository productRepository;
+    @Autowired
+    private ProductRepository productRepository;
 
-     @Autowired
-     private BrandRepository brandRepository;
+    @Test
+    void findByNameContaining() {
+        var product1 = productRepository.save(new Product("Product 1", "Description 1", 100));
+        productRepository.save(new Product("Product 2", "Description 2", 200));
 
-     @Test
-     void findByNameContaining() {
-         var brand = brandRepository.save(new Brand(null, "Brand Name", List.of()));
+        var result = productRepository.findByNameContaining("t 1");
 
-         var product1 = new Product("Product 1", "Description 1", brand);
+        assertEquals(List.of(product1), result);
+    }
 
-         productRepository.save(product1);
-         productRepository.save(new Product("Product 2", "Description 2", brand));
-         var result = productRepository.findByNameContaining("t 1");
+    @Test
+    void findByPriceGreaterThan() {
+        productRepository.save(new Product("Cheap", "Low price", 50));
+        var expensive = productRepository.save(new Product("Expensive", "High price", 200));
 
-         assertEquals(List.of(product1), result);
-     }
- }
+        var result = productRepository.findByPriceGreaterThan(100);
+
+        assertEquals(1, result.size());
+        assertEquals(expensive.getName(), result.get(0).getName());
+    }
+
+    @Test
+    void findByPriceBetween() {
+        var p1 = productRepository.save(new Product("Mid", "Between range", 150));
+        productRepository.save(new Product("Low", "Too low", 50));
+        productRepository.save(new Product("High", "Too high", 400));
+
+        var result = productRepository.findByPriceBetween(100, 200);
+
+        assertEquals(1, result.size());
+        assertEquals(p1.getName(), result.get(0).getName());
+    }
+}
