@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.ingredients;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,7 +37,7 @@ class IngredientRestController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public IngredientDTO createIngredient(
-            @NonNull @RequestBody IngredientCreateDTO data
+            @Valid @RequestBody IngredientCreateDTO data
     ) {
         return ingredientService.createIngredient(data);
     }
