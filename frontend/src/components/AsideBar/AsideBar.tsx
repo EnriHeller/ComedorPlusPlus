@@ -6,8 +6,10 @@ import {useToken} from "@/services/TokenContext.tsx";
 import {USER_ROLES, UserRoleKey} from "@/utils/constants/UserRoles.ts";
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
 import {IconName} from "@/components/Icon/Icon.tsx";
+import {useLocation} from "wouter";
 
 const AsideBar = () => {
+    const [, setPath] = useLocation();
     const [tokenState, setTokenState] = useToken();
     const roleKey = tokenState.state === 'LOGGED_IN' ? tokenState.tokens.role : USER_ROLES.NONE.key;
     const roleLabel = Object.values(USER_ROLES).find(r => r.key === roleKey)?.label ?? 'Sin Rol';
@@ -31,18 +33,19 @@ const AsideBar = () => {
                 gap: '3rem'
             }}
         >
-            {/*logo y rol*/}
             <Stack gap={'2rem'}>
                 <img
                     src={logo}
                     alt="Logo"
-                    style={{ filter: 'drop-shadow(0px 4px 8px rgba(0, 0, 0, 0.25))', maxWidth: '7.5rem', marginRight: '0.75rem' }}
+                    style={{ filter: 'drop-shadow(0px 4px 8px rgba(0, 0, 0, 0.25))', maxWidth: '7.5rem', marginRight: '0.75rem', cursor: 'pointer'}}
+                    onClick={()=>{
+                        setPath('/')
+                    }}
                 />
 
                 <Typography color='var(--color-neutral)' fontSize={16} textAlign='center' fontFamily='var(--font-family)'> {roleLabel}</Typography>
             </Stack>
 
-            {/*Botones*/}
             <Stack gap={'1rem'}>
                 {MENU_BUTTONS.filter((button) => button.roles.includes(roleKey as UserRoleKey) || !button.roles)
                     .map((button, _) =>
