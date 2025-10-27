@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.product_example.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
 
 import java.util.function.Function;
 
