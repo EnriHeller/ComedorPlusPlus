@@ -11,6 +11,7 @@ import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import {combosService} from "@/services/CombosService.ts";
 import {CreateProductModal} from "@/components/ProductModal/CreateProductModal.tsx";
 import {EditProductModal} from "@/components/ProductModal/EditProductModal.tsx";
+import {shortName} from "@/utils/helpers/shortName.ts";
 
 export const CombosPage = () => {
     const [selectedCombo, setSelectedCombo] = useState<Product>();
@@ -50,7 +51,13 @@ export const CombosPage = () => {
     };
 
     const columns: ColumnDef<any>[] = [
-        { accessorKey: "name", header: "Nombre" },
+        {
+            accessorKey: "name",
+            header: "Nombre",
+            cell: ({ row }) => (
+                <>{shortName(row.original.name, 11)}</>
+            ),
+        },
         { accessorKey: "price", header: "Precio" },
         { accessorKey: "description", header: "Descripción" },
         {

@@ -12,6 +12,7 @@ import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext
 import { Product } from "@/utils/interfaces/components/productCard.ts";
 import { ProductsResponse } from "@/utils/interfaces/services";
 import {EditProductModal} from "@/components/ProductModal/EditProductModal.tsx";
+import {shortName} from "@/utils/helpers/shortName.ts";
 
 export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product>();
@@ -51,7 +52,12 @@ export const ProductsPage = () => {
 
   const columns: ColumnDef<any>[] = [
     { accessorKey: "id", header: "ID" },
-    { accessorKey: "name", header: "Nombre" },
+    {   accessorKey: "name",
+        header: "Nombre",
+        cell: ({ row }) => (
+            <>{shortName(row.original.name, 11)}</>
+        ),
+    },
     { accessorKey: "price", header: "Precio" },
     { accessorKey: "stock", header: "Stock" },
     { accessorKey: "description", header: "Descripción" },

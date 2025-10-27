@@ -11,6 +11,7 @@ import { CreateIngredientModal } from "@/components/IngredientModal/CreateIngred
 import { Ingredient } from "@/utils/interfaces/components/ingredientCard";
 import { ActionsCell } from "@/components/ActionsCell";
 import {EditIngredientModal} from "@/components/IngredientModal/EditIngredientModal.tsx";
+import {shortName} from "@/utils/helpers/shortName.ts";
 
 export const IngredientsPage = () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -50,7 +51,12 @@ export const IngredientsPage = () => {
     };
 
     const columns: ColumnDef<IngredientsResponse>[] = [
-        { accessorKey: "name", header: "Nombre" },
+        {   accessorKey: "name",
+            header: "Nombre",
+            cell: ({ row }) => (
+                <>{shortName(row.original.name, 11)}</>
+            ),
+        },
         { accessorKey: "quantity", header: "Stock" },
         {
           accessorKey: "actions",

@@ -4,9 +4,11 @@ import { images } from "@/utils/constants/products.ts";
 import { ProductCardProps } from "@/utils/interfaces/components/productCard.ts";
 
 import Icon from "../Icon/Icon";
+import {shortName} from "@/utils/helpers/shortName.ts";
 
 const ProductCard = ({ id, name, price, setOpenModal }: ProductCardProps) => {
-  return (
+    const shortenedName = shortName(name, 11);
+    return (
     <Stack
       onClick={() => {
         setOpenModal(true);
@@ -27,7 +29,7 @@ const ProductCard = ({ id, name, price, setOpenModal }: ProductCardProps) => {
           <Stack display="flex" flexDirection="row" justifyContent="space-between">
             <Stack>
               <Typography variant="h6" fontWeight={600} fontFamily={"var(--font-family)"}>
-                {name}
+                {shortenedName}
               </Typography>
               <Typography variant="body1" color="var(--color-neutral)" fontFamily={"var(--font-family)"}>
                 ${price}

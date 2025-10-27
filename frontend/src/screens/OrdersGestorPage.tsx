@@ -10,6 +10,7 @@ import { OptionsCell } from "@/components/OptionsCell/OptionsCell";
 import { CreateOrderModal } from "@/components/OrderModal/CreateOrderModal";
 import { ActionsCell } from "@/components/ActionsCell";
 import {EditOrderModal} from "@/components/OrderModal/EditOrderModal.tsx";
+import {shortName} from "@/utils/helpers/shortName.ts";
 
 export const OrdersGestorPage = () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -66,7 +67,12 @@ export const OrdersGestorPage = () => {
     };
 
     const columns: ColumnDef<OrdersResponse>[] = [
-        { accessorKey: "name", header: "Nombre" },
+        {   accessorKey: "name",
+            header: "Nombre",
+            cell: ({ row }) => (
+                <>{shortName(row.original.name, 11)}</>
+            ),
+        },
         { accessorKey: "price", header: "Precio" },
         {   
             accessorKey: "status",
