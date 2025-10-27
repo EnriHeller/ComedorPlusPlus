@@ -66,6 +66,7 @@ export const CombosPage = () => {
         try {
             const token = await getToken();
             await combosService.deleteCombo(token, selectedCombo.id);
+            await fetchData();
         } catch (_e) {
             setSnackBarProps({
                 open: true,
