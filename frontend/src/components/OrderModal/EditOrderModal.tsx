@@ -92,11 +92,11 @@ export const EditOrderModal: FC<EditProductModalProps> = ({ setOpenModal, open, 
             },
           }}
         >
-          <ModalTitle title={`Crear nuevo ingrediente`} />
+          <ModalTitle title={`Editar pedido`} />
 
           <FieldsInput fields={fields} />
 
-          <FinalButton handleOnClick={handleOnClick} text={"Editar Pedido"} />
+          <FinalButton handleOnClick={handleOnClick} text={"Guardar Cambios"} />
         </Stack>
       </DialogContent>
     </Dialog>
