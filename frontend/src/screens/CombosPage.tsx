@@ -12,6 +12,7 @@ import {combosService} from "@/services/CombosService.ts";
 import {CreateProductModal} from "@/components/ProductModal/CreateProductModal.tsx";
 import {EditProductModal} from "@/components/ProductModal/EditProductModal.tsx";
 import {shortName} from "@/utils/helpers/shortName.ts";
+import {AddProductComboModal} from "@/components/ProductModal/AddProductComboModal.tsx";
 
 export const CombosPage = () => {
     const [selectedCombo, setSelectedCombo] = useState<Product>();
@@ -20,6 +21,7 @@ export const CombosPage = () => {
     const handleResponse = useHandleResponse();
     const [openCModal, setOpenCModal] = useState<boolean>(false);
     const [openEModal, setOpenEModal] = useState<boolean>(false);
+    const [openAModal, setOpenAModal] = useState<boolean>(false);
 
     const { Modals } = ModalConfigs();
 
@@ -70,11 +72,13 @@ export const CombosPage = () => {
                     setSelectedProduct={setSelectedCombo}
                     setOpenEModal={setOpenEModal}
                     openEModal={openEModal}
+                    setOpenAModal={setOpenAModal}
+                    openAModal={openAModal}
+                    aggProducts={true}
                 />
             ),
         },
     ];
-
 
     return (
         <Stack
@@ -93,6 +97,7 @@ export const CombosPage = () => {
                 type={"combo"}
                 onSuccess={fetchData}
             />
+            <AddProductComboModal open={openAModal} setOpenModal={setOpenAModal} type={"combo"} id={selectedCombo?.id}/>
         </Stack>
     );
 };

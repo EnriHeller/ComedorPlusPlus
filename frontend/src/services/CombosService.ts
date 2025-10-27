@@ -23,6 +23,10 @@ class CombosService extends Service {
     async editCombo(token: string, id: number, product: ProductsReq) {
         return this.request("PATCH", `/combos/${id}` , token, product)
     }
+
+    async addProduct(token: string, id: string, comboId: number) {
+        return this.request("POST", `/combos-products/${comboId}/${id}`, token);
+    } // HAY QUE PROBAR CON BACKEND POR QUE NO ANDA
 }
 
 export const combosService = new CombosService();

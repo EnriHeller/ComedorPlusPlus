@@ -3,7 +3,7 @@ import { useState } from "react";
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
 import {IconName} from "@/components/Icon/Icon.tsx";
 
-export const ActionsCell = ({ row, handleDelete, setSelectedProduct, setOpenEModal, openEModal }: any) => {
+export const ActionsCell = ({ row, handleDelete, setSelectedProduct, setOpenEModal, openEModal, setOpenAModal, openAModal, aggProducts }: any) => {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
 
@@ -26,6 +26,10 @@ export const ActionsCell = ({ row, handleDelete, setSelectedProduct, setOpenEMod
         setAnchorEl(null);
     };
 
+    const handleAddProduct = () => {
+        setOpenAModal(!openAModal);
+    }
+
     return (
         <>
             <CustomIconButton iconName={"Dots" as IconName} iconColor={'var(--color-light)'} onClick={handleClick} />
@@ -38,6 +42,7 @@ export const ActionsCell = ({ row, handleDelete, setSelectedProduct, setOpenEMod
             >
                 <MenuItem onClick={handleEdit}>Editar</MenuItem>
                 <MenuItem onClick={handleRemove}>Eliminar</MenuItem>
+                { aggProducts && (<MenuItem onClick={handleAddProduct}>Agregar producto</MenuItem>)}
             </Menu>
         </>
     );
