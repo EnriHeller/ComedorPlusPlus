@@ -1,20 +1,31 @@
-import AsideBar from "@/components/AsideBar/AsideBar.tsx";
-import {Stack} from "@mui/material";
-import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { Box, Stack } from "@mui/material";
 import { useState } from "react";
 
-export const EmployeesPage = () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [_openModal, setOpenModal] = useState<boolean>(false);
+import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
+import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 
-    return (
-        <Stack
-            flexDirection={'row'}
-            margin={0}
-            height={"100%"}
-        >
-            <AsideBar />
-            <GestorModule data={[]} columns={[]} name='empleados' setOpenModal={setOpenModal}/>
-        </Stack>
-    );
+export const EmployeesPage = () => {
+  const [_openModal, setOpenModal] = useState<boolean>(false);
+
+  return (
+    <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
+      <ResponsiveAside />
+      <Box
+        sx={{
+          flex: 1,
+          width: "100%",
+          overflow: "auto",
+          minWidth: 0,
+        }}
+      >
+        <GestorModule
+          data={[]}
+          columns={[]}
+          name="empleados"
+          setOpenCreateModal={setOpenModal}
+          openCreateModal={_openModal}
+        />
+      </Box>
+    </Stack>
+  );
 };

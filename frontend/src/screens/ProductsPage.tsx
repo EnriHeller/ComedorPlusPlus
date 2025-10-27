@@ -1,20 +1,20 @@
-import { Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
-import AsideBar from "@/components/AsideBar/AsideBar.tsx";
+import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import { CreateProductModal } from "@/components/ProductModal/CreateProductModal.tsx";
+import { EditProductModal } from "@/components/ProductModal/EditProductModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { productsService } from "@/services/ProductService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { shortName } from "@/utils/helpers/shortName.ts";
+import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/productCard.ts";
 import { ProductsResponse } from "@/utils/interfaces/services";
-import {EditProductModal} from "@/components/ProductModal/EditProductModal.tsx";
-import {shortName} from "@/utils/helpers/shortName.ts";
-import {useSnackbar} from "@/utils/helpers/snackbarHelper.ts";
-import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 
 export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product>();
@@ -34,11 +34,11 @@ export const ProductsPage = () => {
       const products = await handleResponse(response, (json) => json as ProductsResponse[]);
       setData(products);
     } catch (err) {
-        showSnackbar(
-            "No se pudieron obtener los productos",
-            "error",
-            "Por favor, verifique los datos e intente nuevamente más tarde."
-        );
+      showSnackbar(
+        "No se pudieron obtener los productos",
+        "error",
+        "Por favor, verifique los datos e intente nuevamente más tarde.",
+      );
     }
   };
 
@@ -53,22 +53,17 @@ export const ProductsPage = () => {
       const token = await getToken();
       await productsService.deleteProduct(token, selectedProduct.id);
     } catch (_e) {
-        showSnackbar(
-            "No se pudo eliminar el producto",
-            "error",
-            "Por favor, verifique los datos e intente nuevamente más tarde."
-        );
+      showSnackbar(
+        "No se pudo eliminar el producto",
+        "error",
+        "Por favor, verifique los datos e intente nuevamente más tarde.",
+      );
     }
   };
 
   const columns: ColumnDef<any>[] = [
     { accessorKey: "id", header: "ID" },
-    {   accessorKey: "name",
-        header: "Nombre",
-        cell: ({ row }) => (
-            <>{shortName(row.original.name, 11)}</>
-        ),
-    },
+    { accessorKey: "name", header: "Nombre", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
     { accessorKey: "price", header: "Precio" },
     { accessorKey: "stock", header: "Stock" },
     { accessorKey: "description", header: "Descripción" },
@@ -88,34 +83,49 @@ export const ProductsPage = () => {
   ];
 
   return (
-    <Stack flexDirection="row" height="100%">
-        <CustomSnackbar
-            description={snackBarProps.description}
-            horizontal="center"
-            message={snackBarProps.message}
-            open={snackBarProps.open}
-            type={snackBarProps.type}
-            vertical="top"
-            onClose={closeSnackbar}
-        />
+    <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
+      <CustomSnackbar
+        description={snackBarProps.description}
+        horizontal="center"
+        message={snackBarProps.message}
+        open={snackBarProps.open}
+        type={snackBarProps.type}
+        vertical="top"
+        onClose={closeSnackbar}
+      />
       <Modals />
-      <AsideBar />
-        <GestorModule data={data} columns={columns} name='productos' setOpenCreateModal={setOpenCModal} openCreateModal={openCModal}/>
-        <CreateProductModal
-            open={openCModal}
-            setOpenModal={setOpenCModal}
-            type={"product"}
-            onSuccess={fetchData}
-            showSnackbar={showSnackbar}
+      <ResponsiveAside />
+      <Box
+        sx={{
+          flex: 1,
+          width: "100%",
+          overflow: "auto",
+          minWidth: 0,
+        }}
+      >
+        <GestorModule
+          data={data}
+          columns={columns}
+          name="productos"
+          setOpenCreateModal={setOpenCModal}
+          openCreateModal={openCModal}
         />
-        <EditProductModal
-            id={selectedProduct?.id}
-            open={openEModal}
-            setOpenModal={setOpenEModal}
-            type={"product"}
-            onSuccess={fetchData}
-            showSnackbar={showSnackbar}
-        />
+      </Box>
+      <CreateProductModal
+        open={openCModal}
+        setOpenModal={setOpenCModal}
+        type={"product"}
+        onSuccess={fetchData}
+        showSnackbar={showSnackbar}
+      />
+      <EditProductModal
+        id={selectedProduct?.id}
+        open={openEModal}
+        setOpenModal={setOpenEModal}
+        type={"product"}
+        onSuccess={fetchData}
+        showSnackbar={showSnackbar}
+      />
     </Stack>
   );
 };
