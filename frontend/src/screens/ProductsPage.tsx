@@ -11,12 +11,18 @@ import { productsService } from "@/services/ProductService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { Product } from "@/utils/interfaces/components/productCard.ts";
 import { ProductsResponse } from "@/utils/interfaces/services";
+import {EditProductModal} from "@/components/ProductModal/EditProductModal.tsx";
 
 export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product>();
   const [data, setData] = useState<ProductsResponse[]>([]);
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
+  const [openCModal, setOpenCModal] = useState<boolean>(false);
+  const [openEModal, setOpenEModal] = useState<boolean>(false);
+
+  const { Modals } = ModalConfigs();
+
   const fetchData = async () => {
     try {
       const token = await getToken();
@@ -25,7 +31,6 @@ export const ProductsPage = () => {
       const products = await handleResponse(response, (json) => json as ProductsResponse[]);
       setData(products);
     } catch (err) {
-      // console.error("Error al cargar productos:", err);
     }
   };
 
@@ -58,21 +63,26 @@ export const ProductsPage = () => {
           row={row}
           handleDelete={handleDelete}
           setSelectedProduct={setSelectedProduct}
-          setOpenModal={setOpenModal}
+          setOpenEModal={setOpenEModal}
+          openEModal={openEModal}
         />
       ),
     },
   ];
 
-  const [openModal, setOpenModal] = useState<boolean>(false);
-  const { Modals } = ModalConfigs();
-
   return (
     <Stack flexDirection="row" height="100%">
       <Modals />
       <AsideBar />
-      <GestorModule data={data} columns={columns} name={"productos"} setOpenModal={setOpenModal} />
-      <CreateProductModal open={openModal} setOpenModal={setOpenModal} id={selectedProduct?.id || undefined} type={"product"}/>
+        <GestorModule data={data} columns={columns} name='productos' setOpenCreateModal={setOpenCModal} openCreateModal={openCModal}/>
+        <CreateProductModal open={openCModal} setOpenModal={setOpenCModal} type={"product"} onSuccess={fetchData} />
+        <EditProductModal
+            id={selectedProduct?.id}
+            open={openEModal}
+            setOpenModal={setOpenEModal}
+            type={"product"}
+            onSuccess={fetchData}
+        />
     </Stack>
   );
 };

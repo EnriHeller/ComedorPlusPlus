@@ -5,7 +5,7 @@ import DataTable from "@/components/DataTable/DataTable.tsx";
 import EmptyList from "@/components/EmptyList/EmptyList.tsx";
 import Icon from "@/components/Icon/Icon.tsx";
 
-export const GestorModule: FC<GestorModuleProps> = ({ data, columns, name, setOpenModal }) => {
+export const GestorModule: FC<GestorModuleProps> = ({ data, columns, name, setOpenCreateModal, openCreateModal }) => {
     return (
         <Stack className="tableContainer" height="100%" gap="2rem" marginTop="2rem">
             <Box justifyContent='center' alignContent='center' alignSelf='center' marginTop='1rem'>
@@ -15,7 +15,7 @@ export const GestorModule: FC<GestorModuleProps> = ({ data, columns, name, setOp
                 <Button
                     variant="contained"
                     startIcon={<Icon name="Plus" size={24}/>}
-                    onClick={() => setOpenModal(true)}
+                    onClick={() => setOpenCreateModal(!openCreateModal)}
                     sx={{ textTransform: 'none', fontWeight: 600, fontFamily: 'var(--font-family)'}}
                 >
                     Agregar nuevo

@@ -6,7 +6,7 @@ import {CustomTextField} from "@/components/CustomTextField/CustomTextField.tsx"
 import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
 import { ingredientsService } from "@/services/IngredientService";
 
-export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open , id }) => {
+export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open, onSuccess }) => {
     const [name, setName] = useState("");
     const [quantity, setQuantity] = useState("");
     const getToken = useAccessTokenGetter();
@@ -19,17 +19,20 @@ export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open
             if (name) body.name = name;
             if (quantity) body.quantity = quantity;
 
-            id ? await ingredientsService.editIngredient(token, id, body) : 
             await ingredientsService.createIngredient(token, body);
 
-            setOpenModal(false);
+            onSuccess?.()
+            setName("");
+            setQuantity("");
+
+            setOpenModal(!open);
         } catch (e) {
             //
         }
     }
 
     return (
-        <Dialog open={open} onClose={() => {setOpenModal(false);}}>
+        <Dialog open={open} onClose={() => {setOpenModal(!open);}}>
             <DialogContent
                 sx={{
                     padding: "1.5rem",
@@ -43,15 +46,13 @@ export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open
                     gap: 2
                 }}
             >
-                {/* BOTÓN CERRAR */}
                 <Button
                     sx={{ position: "absolute", top: "0.25rem", right: "0.25rem", minWidth: "2.5rem" }}
-                    onClick={() => setOpenModal(false)}
+                    onClick={() => setOpenModal(!open)}
                 >
                     <Icon customColor="var(--color-cream)" name="X" size={24} />
                 </Button>
 
-                {/* CONTENIDO SCROLLEABLE */}
                 <Stack
                     gap={2}
                     sx={{
@@ -60,12 +61,11 @@ export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open
                     }}
                 >
                     <Typography variant="h6" fontWeight={600} fontFamily={"var(--font-family)"}>
-                        {" "}
-                        {id ? `Editar ingrediente` : `Crear nuevo ingrediente`}{" "}
-                    </Typography>{" "}
+                        Crear nuevo ingrediente
+                    </Typography>
 
-                    <CustomTextField label={"Nombre"} value={name} onChange={setName} multiline={false} required={id ? false : true} />
-                    <CustomTextField label={"Stock"} value={quantity} onChange={setQuantity} multiline={false} required={id ? false : true}/>
+                    <CustomTextField label={"Nombre"} value={name} onChange={setName} multiline={false} required={true} />
+                    <CustomTextField label={"Stock"} value={quantity} onChange={setQuantity} multiline={false} required={true}/>
 
                     <Button type="submit" variant="contained" color="primary" sx={{
                         borderRadius: '5rem',
@@ -77,8 +77,7 @@ export const CreateIngredientModal: FC<CustomModalProps> = ({ setOpenModal, open
                     }}
                     onClick={handleOnClick}
                     >
-                        {" "}
-                        {id ? "Guardar cambios" : `Crear Ingrediente`}{" "}
+                        Crear Ingrediente
                     </Button>
                 </Stack>
             </DialogContent>

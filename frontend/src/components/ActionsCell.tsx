@@ -3,7 +3,7 @@ import { useState } from "react";
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
 import {IconName} from "@/components/Icon/Icon.tsx";
 
-export const ActionsCell = ({ row, handleDelete, setSelectedProduct, setOpenModal }: any) => {
+export const ActionsCell = ({ row, handleDelete, setSelectedProduct, setOpenEModal, openEModal }: any) => {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
 
@@ -13,7 +13,7 @@ export const ActionsCell = ({ row, handleDelete, setSelectedProduct, setOpenModa
     };
 
     const handleEdit = () => {
-        setOpenModal(true);
+        setOpenEModal(!openEModal);
         handleClose();
     };
 

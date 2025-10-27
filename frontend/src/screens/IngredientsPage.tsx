@@ -10,14 +10,17 @@ import ModalConfigs from "@/components/CustomModal/ModalConfigs";
 import { CreateIngredientModal } from "@/components/IngredientModal/CreateIngredientModal";
 import { Ingredient } from "@/utils/interfaces/components/ingredientCard";
 import { ActionsCell } from "@/components/ActionsCell";
+import {EditIngredientModal} from "@/components/IngredientModal/EditIngredientModal.tsx";
 
 export const IngredientsPage = () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [openModal, setOpenModal] = useState<boolean>(false);
     const [selectedIngredient, setSelectedIngredient] = useState<Ingredient>();
     const [data, setData] = useState<IngredientsResponse[]>([]);
     const getToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();
+    const [openCModal, setOpenCModal] = useState<boolean>(false);
+    const [openEModal, setOpenEModal] = useState<boolean>(false);
+    const  { Modals } = ModalConfigs()
 
     const fetchIngredients = async () => {
         try {
@@ -26,7 +29,7 @@ export const IngredientsPage = () => {
             const ingredients = await handleResponse(response, (json) => json as IngredientsResponse[]);
             setData(ingredients);
         } catch (err) {
-            console.error("Error al cargar ingredientes:", err);
+            //console.error("Error al cargar ingredientes:", err);
         }
     };
 
@@ -57,13 +60,13 @@ export const IngredientsPage = () => {
               row={row}
               handleDelete={handleDelete}
               setSelectedProduct={setSelectedIngredient}
-              setOpenModal={setOpenModal}
+              setOpenEModal={setOpenEModal}
+              openEModal={openEModal}
             />
           ),
         },
     ];
 
-    const  { Modals } = ModalConfigs()
 
     return (
         <Stack
@@ -73,8 +76,15 @@ export const IngredientsPage = () => {
         >   
             <Modals />
             <AsideBar />
-            <GestorModule data={data} columns={columns} name='ingredientes' setOpenModal={setOpenModal}/>
-            <CreateIngredientModal open={openModal} setOpenModal={setOpenModal} id={selectedIngredient?.id || undefined} type={"ingredient"}/>
+            <GestorModule data={data} columns={columns} name='ingredientes' setOpenCreateModal={setOpenCModal} openCreateModal={openCModal}/>
+            <CreateIngredientModal open={openCModal} setOpenModal={setOpenCModal} type={"ingredient"} onSuccess={fetchIngredients} />
+            <EditIngredientModal
+                id={selectedIngredient?.id}
+                open={openEModal}
+                setOpenModal={setOpenEModal}
+                type={"ingredient"}
+                onSuccess={fetchIngredients}
+            />
         </Stack>
     );
 };

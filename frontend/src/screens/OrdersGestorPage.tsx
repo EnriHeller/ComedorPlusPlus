@@ -9,12 +9,14 @@ import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext
 import { OptionsCell } from "@/components/OptionsCell/OptionsCell";
 import { CreateOrderModal } from "@/components/OrderModal/CreateOrderModal";
 import { ActionsCell } from "@/components/ActionsCell";
+import {EditOrderModal} from "@/components/OrderModal/EditOrderModal.tsx";
 
 export const OrdersGestorPage = () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [openModal, setOpenModal] = useState<boolean>(false);
     const [data, setData] = useState<OrdersResponse[]>([]);
     const [selectedOrder, setSelectedOrder] = useState<any>();
+    const [openCModal, setOpenCModal] = useState<boolean>(false);
     const getToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();
 
@@ -25,7 +27,6 @@ export const OrdersGestorPage = () => {
             const orders = await handleResponse(response, (json) => json as OrdersResponse[]);
             setData(orders);
         } catch (err) {
-            console.error("Error al cargar pedidos:", err);
         }
     };
 
@@ -85,7 +86,8 @@ export const OrdersGestorPage = () => {
               row={row}
               handleDelete={handleDelete}
               setSelectedProduct={setSelectedOrder}
-              setOpenModal={setOpenModal}
+              setOpenEModal={setOpenModal}
+              openEModal={openModal}
             />
           ),
         },
@@ -98,8 +100,15 @@ export const OrdersGestorPage = () => {
             height={"100%"}
         >
             <AsideBar />
-            <GestorModule data={data} columns={columns} name='pedidos' setOpenModal={setOpenModal}/>
-            <CreateOrderModal open={openModal} setOpenModal={setOpenModal} id={selectedOrder?.id || undefined} type={"order"}/>
+            <GestorModule data={data} columns={columns} name='pedidos' setOpenCreateModal={setOpenCModal} openCreateModal={openCModal}/>
+            <CreateOrderModal open={openCModal} setOpenModal={setOpenCModal} type={"order"} onSuccess={fetchOrders} />
+            <EditOrderModal
+                id={selectedOrder?.id}
+                open={openModal}
+                setOpenModal={setOpenModal}
+                type={"order"}
+                onSuccess={fetchOrders}
+            />b
         </Stack>
     );
 };

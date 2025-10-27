@@ -6,7 +6,7 @@ import {CustomTextField} from "@/components/CustomTextField/CustomTextField.tsx"
 import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
 import { ordersService } from "@/services/OrderService";
 
-export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, id }) => {
+export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, onSuccess }) => {
     const [name, setName] = useState("");
     const [price, setPrice] = useState("");
     const getToken = useAccessTokenGetter();
@@ -19,17 +19,18 @@ export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, id 
             if (name) body.name = name;
             if (price) body.price = price;
 
-            id ? await ordersService.editOrder(token, id, body) : 
             await ordersService.createOrder(token, body);
-
-            setOpenModal(false);
+            onSuccess?.()
+            setName("");
+            setPrice("");
+            setOpenModal(!open);
         } catch (e) {
             //
         }
     }
 
     return (
-        <Dialog open={open} onClose={() => {setOpenModal(false);}}>
+        <Dialog open={open} onClose={() => {setOpenModal(!open);}}>
             <DialogContent
                 sx={{
                     padding: "1.5rem",
@@ -43,15 +44,13 @@ export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, id 
                     gap: 2
                 }}
             >
-                {/* BOTÓN CERRAR */}
                 <Button
                     sx={{ position: "absolute", top: "0.25rem", right: "0.25rem", minWidth: "2.5rem" }}
-                    onClick={() => setOpenModal(false)}
+                    onClick={() => setOpenModal(!open)}
                 >
                     <Icon customColor="var(--color-cream)" name="X" size={24} />
                 </Button>
 
-                {/* CONTENIDO SCROLLEABLE */}
                 <Stack
                     gap={2}
                     sx={{
@@ -60,12 +59,9 @@ export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, id 
                     }}
                 >
                     <Typography variant="h6" fontWeight={600} fontFamily={"var(--font-family)"}>
-                        {" "}
-                        {id ? `Editar pedido` : `Agregar nuevo pedido`}
-                        {" "}
-                    </Typography>{" "}
+                        Agregar nuevo pedido
+                    </Typography>
 
-                    {!id && (
                     <CustomTextField
                         label="Nombre"
                         value={name}
@@ -73,8 +69,7 @@ export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, id 
                         multiline={false}
                         required
                     />
-                    )}
-                    
+
                     <CustomTextField label={"Pago"} value={price} onChange={setPrice} multiline={false} required={true}/>
 
                     <Button type="submit" variant="contained" color="primary" sx={{
@@ -87,8 +82,7 @@ export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, id 
                     }}
                     onClick={handleOnClick}
                     >
-                        {" "}
-                        {id ? "Guardar cambios" : `Agregar Pedido`}{" "}
+                        Agregar Pedido
                     </Button>
                 </Stack>
             </DialogContent>

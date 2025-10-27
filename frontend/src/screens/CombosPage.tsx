@@ -10,13 +10,16 @@ import {ActionsCell} from "@/components/ActionsCell.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import {combosService} from "@/services/CombosService.ts";
 import {CreateProductModal} from "@/components/ProductModal/CreateProductModal.tsx";
+import {EditProductModal} from "@/components/ProductModal/EditProductModal.tsx";
 
 export const CombosPage = () => {
     const [selectedCombo, setSelectedCombo] = useState<Product>();
     const [data, setData] = useState<ProductsResponse[]>([]);
     const getToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();
-    const [openModal, setOpenModal] = useState<boolean>(false);
+    const [openCModal, setOpenCModal] = useState<boolean>(false);
+    const [openEModal, setOpenEModal] = useState<boolean>(false);
+
     const { Modals } = ModalConfigs();
 
     const fetchData = async () => {
@@ -49,7 +52,6 @@ export const CombosPage = () => {
     const columns: ColumnDef<any>[] = [
         { accessorKey: "name", header: "Nombre" },
         { accessorKey: "price", header: "Precio" },
-        { accessorKey: "stock", header: "Stock" },
         { accessorKey: "description", header: "Descripción" },
         {
             accessorKey: "actions",
@@ -59,7 +61,8 @@ export const CombosPage = () => {
                     row={row}
                     handleDelete={handleDelete}
                     setSelectedProduct={setSelectedCombo}
-                    setOpenModal={setOpenModal}
+                    setOpenEModal={setOpenEModal}
+                    openEModal={openEModal}
                 />
             ),
         },
@@ -74,8 +77,15 @@ export const CombosPage = () => {
         >
             <Modals />
             <AsideBar />
-            <GestorModule data={data} columns={columns} name='combos' setOpenModal={setOpenModal}/>
-            <CreateProductModal open={openModal} setOpenModal={setOpenModal} type={"combo"} id={selectedCombo?.id || undefined}/>
+            <GestorModule data={data} columns={columns} name='combos' setOpenCreateModal={setOpenCModal} openCreateModal={openCModal}/>
+            <CreateProductModal open={openCModal} setOpenModal={setOpenCModal} type={"combo"} onSuccess={fetchData} />
+            <EditProductModal
+                id={selectedCombo?.id}
+                open={openEModal}
+                setOpenModal={setOpenEModal}
+                type={"combo"}
+                onSuccess={fetchData}
+            />
         </Stack>
     );
 };

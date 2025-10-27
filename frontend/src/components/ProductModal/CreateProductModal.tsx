@@ -8,7 +8,7 @@ import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
 import { CustomModalProps } from "@/utils/interfaces/components/ModalProps.ts";
 import { combosService } from "@/services/CombosService.ts";
 
-export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, id, type }) => {
+export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, type, onSuccess }) => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
@@ -25,17 +25,19 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, i
       if (price) body.price = price;
 
       if (type === "product") {
-        id ? await productsService.editProduct(token, id, body) : await productsService.createProduct(token, body);
+        await productsService.createProduct(token, body);
       } else {
-        id ? await combosService.editCombo(token, id, body) : await combosService.createCombo(token, body);
+        await combosService.createCombo(token, body);
       }
+
+      onSuccess?.()
 
       setName("");
       setDescription("");
       setPrice("");
-      setOpenModal(false);
+      setOpenModal(!open);
     } catch (e) {
-      console.log(e);
+      //
     }
   };
 
@@ -43,10 +45,9 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, i
     <Dialog
       open={open}
       onClose={() => {
-        setOpenModal(false);
+        setOpenModal(!open);
       }}
     >
-      {" "}
       <DialogContent
         sx={{
           padding: "1.5rem",
@@ -60,42 +61,36 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, i
           gap: 2,
         }}
       >
-        {" "}
-        {/* BOTÓN CERRAR */}{" "}
         <Button
           sx={{ position: "absolute", top: "0.25rem", right: "0.25rem", minWidth: "2.5rem" }}
-          onClick={() => setOpenModal(false)}
+          onClick={() => setOpenModal(!open)}
         >
-          {" "}
-          <Icon customColor="var(--color-cream)" name="X" size={24} />{" "}
-        </Button>{" "}
-        {/* CONTENIDO SCROLLEABLE */}{" "}
+          <Icon customColor="var(--color-cream)" name="X" size={24} />
+        </Button>
         <Stack gap={2} sx={{ overflowY: "auto", paddingRight: "0.3rem" }}>
-          {" "}
           <Typography variant="h6" fontWeight={600} fontFamily={"var(--font-family)"}>
-            {" "}
-            {id ? `Editar ${text}` : `Crear nuevo ${text}`}{" "}
-          </Typography>{" "}
+            {`Crear nuevo ${text}`}
+          </Typography>
           <CustomTextField
             label={"Nombre"}
             value={name}
             onChange={setName}
             multiline={false}
-            required={id ? false : true}
+            required={true}
           />{" "}
           <CustomTextField
             label={"Precio"}
             value={price}
             onChange={setPrice}
             multiline={false}
-            required={id ? false : true}
+            required={true}
           />{" "}
           <CustomTextField
             label={"Descripción"}
             value={description}
             onChange={setDescription}
             multiline={true}
-            required={id ? false : true}
+            required={true}
           />{" "}
           <Button
             type="submit"
@@ -111,11 +106,10 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, i
             }}
             onClick={handleOnClick}
           >
-            {" "}
-            {id ? "Guardar cambios" : `Crear ${text}`}{" "}
-          </Button>{" "}
-        </Stack>{" "}
-      </DialogContent>{" "}
+            {`Crear ${text}`}
+          </Button>
+        </Stack>
+      </DialogContent>
     </Dialog>
   );
 };

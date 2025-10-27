@@ -26,5 +26,9 @@ export interface CustomModalProps {
     open: boolean;
     setOpenModal: (open: boolean) => void;
     type: "product" | "combo" | "ingredient" | "order";
+    onSuccess?: () => void;
+}
+
+export interface EditProductModalProps extends CustomModalProps {
     id?: number;
 }
