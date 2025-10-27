@@ -2,7 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.orders;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.NonNull;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,7 +36,7 @@ class OrderRestController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderDTO createOrder(
-            @NonNull @RequestBody OrderCreateDTO data
+            @Valid @RequestBody OrderCreateDTO data
     ) {
         return orderService.createOrder(data);
     }
@@ -44,7 +44,7 @@ class OrderRestController {
     @PatchMapping("/{id}")
     public Optional<OrderDTO> updateOrder(
             @PathVariable Long id,
-            @NonNull @RequestBody OrderUpdateDTO data
+            @Valid @RequestBody OrderUpdateDTO data
     ) {
         return orderService.updateOrder(id, data);
     }

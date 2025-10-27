@@ -4,11 +4,13 @@ import ar.uba.fi.ingsoft1.product_example.ingredients.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import lombok.NonNull;
 import org.springframework.validation.annotation.Validated;
+import jakarta.validation.constraints.Positive;
 
 import java.util.function.LongFunction;
 
+@Validated
 public record ProductIngredientCreateDTO(
-        @Validated @NonNull Double quantity,
+        @Positive @NonNull Double quantity,
         long productId,
         long ingredientId
 ) {

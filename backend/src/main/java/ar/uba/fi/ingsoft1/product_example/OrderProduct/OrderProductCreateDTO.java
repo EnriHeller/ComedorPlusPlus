@@ -2,13 +2,15 @@ package ar.uba.fi.ingsoft1.product_example.OrderProduct;
 
 import ar.uba.fi.ingsoft1.product_example.orders.Order;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
+import jakarta.validation.constraints.Positive;
 import lombok.NonNull;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.function.LongFunction;
 
+@Validated
 record OrderProductCreateDTO(
-        @Validated @NonNull Integer quantity,
+        @Positive @NonNull Integer quantity,
         long orderId,
         long productId
 ) {

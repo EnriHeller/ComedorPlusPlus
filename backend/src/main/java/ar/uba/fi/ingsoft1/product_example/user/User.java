@@ -11,9 +11,11 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity(name = "users")
+@Getter
 @NoArgsConstructor
 public class User implements UserDetails, UserCredentials {
 
@@ -21,7 +23,7 @@ public class User implements UserDetails, UserCredentials {
     @GeneratedValue
     private Long id;
 
-    @Column(name = "username", unique = true, nullable = false)
+    @Column(unique = true, nullable = false)
     private String username;
 
     @Column(nullable = false)
@@ -31,14 +33,8 @@ public class User implements UserDetails, UserCredentials {
 
     @Column(nullable = true)
     private Integer age;
-
-    @Column(nullable = true)
     private String gender;
-
-    @Column(nullable = true)
     private String address;
-
-    @Column(nullable = true)
     private String photo;
 
     @Column(nullable = false)
@@ -78,48 +74,6 @@ public class User implements UserDetails, UserCredentials {
     @Override
     public String password() {
         return this.password;
-    }
-
-    @Override
-    public String getUsername() {
-        return this.username;
-    }
-
-    @Override
-    public String getPassword() {
-        return this.password;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public String getName() {
-        return username;
-    }
-
-    public String getSurname() {
-        return surname;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public Integer getAge() {
-        return age;
-    }
-
-    public String getGender() {
-        return gender;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public String getPhoto() {
-        return photo;
     }
 
     @Override

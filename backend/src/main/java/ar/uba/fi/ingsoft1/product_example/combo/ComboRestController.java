@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.combo;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -45,14 +46,14 @@ class ComboRestController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ComboDTO createProduct(
-            @NonNull @RequestBody ComboCreateDTO data
+            @Valid @RequestBody ComboCreateDTO data
     ) {
         return comboService.createCombo(data);
     }
     @PatchMapping("/{id}")
     public Optional<ComboDTO> updateProduct(
             @PathVariable Long id,
-            @NonNull @RequestBody ComboUpdateDTO data
+            @Valid @RequestBody ComboUpdateDTO data
     ) {
         return comboService.updateCombo(id, data);
     }
