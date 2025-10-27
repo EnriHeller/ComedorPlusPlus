@@ -13,8 +13,8 @@ import {CreateProductModal} from "@/components/ProductModal/CreateProductModal.t
 import {EditProductModal} from "@/components/ProductModal/EditProductModal.tsx";
 import {shortName} from "@/utils/helpers/shortName.ts";
 import {AddProductComboModal} from "@/components/ProductModal/AddProductComboModal.tsx";
-import {SnackbarShortProps, SnackType} from "@/utils/interfaces/components/SnackbarProps.ts";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
+import {useSnackbar} from "@/utils/helpers/snackbarHelper.ts";
 
 export const CombosPage = () => {
     const [selectedCombo, setSelectedCombo] = useState<Product>();
@@ -24,19 +24,7 @@ export const CombosPage = () => {
     const [openCModal, setOpenCModal] = useState<boolean>(false);
     const [openEModal, setOpenEModal] = useState<boolean>(false);
     const [openAModal, setOpenAModal] = useState<boolean>(false);
-    const [snackBarProps, setSnackBarProps] = useState<SnackbarShortProps>({
-        open: false,
-        message: '',
-        type: '',
-        description: '',
-    });
-
-    const showSnackbar = (message: string, type: SnackType, description = "") => {
-        setSnackBarProps(prev => ({ ...prev, open: false }));
-        setTimeout(() => {
-            setSnackBarProps({ open: true, message, type, description });
-        }, 50);
-    };
+    const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
 
     const { Modals } = ModalConfigs();
 
@@ -49,9 +37,9 @@ export const CombosPage = () => {
             setData(combos);
         } catch (err: any) {
             showSnackbar(
-                'No se pudieron obtener los combos',
-                'error',
-                'Por favor, verifique los datos e intente nuevamente más tarde.'
+                "No se pudieron obtener los combos",
+                "error",
+                "Por favor, verifique los datos e intente nuevamente más tarde."
             );
         }
     };
@@ -68,12 +56,11 @@ export const CombosPage = () => {
             await combosService.deleteCombo(token, selectedCombo.id);
             await fetchData();
         } catch (_e) {
-            setSnackBarProps({
-                open: true,
-                message: 'No se pudo eliminar el producto',
-                type: 'error',
-                description: 'Por favor, verifique los datos e intente nuevamente más tarde.',
-            });
+            showSnackbar(
+                "No se pudo eliminar el combo",
+                "error",
+                "Por favor, verifique los datos e intente nuevamente más tarde."
+            );
         }
     };
 
@@ -118,7 +105,7 @@ export const CombosPage = () => {
                 open={snackBarProps.open}
                 type={snackBarProps.type}
                 vertical="top"
-                onClose={() => setSnackBarProps(prev => ({ ...prev, open: false }))}
+                onClose={closeSnackbar}
             />
             <Modals />
             <AsideBar />

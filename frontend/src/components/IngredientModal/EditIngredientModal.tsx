@@ -6,10 +6,16 @@ import {CustomTextField} from "@/components/CustomTextField/CustomTextField.tsx"
 import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
 import { ingredientsService } from "@/services/IngredientService";
 
-export const EditIngredientModal: FC<EditProductModalProps> = ({ setOpenModal, open, id, onSuccess }) => {
+export const EditIngredientModal: FC<EditProductModalProps> = ({ setOpenModal, open, id, onSuccess, showSnackbar }) => {
     const [name, setName] = useState("");
     const [quantity, setQuantity] = useState("");
     const getToken = useAccessTokenGetter();
+
+    const handleClose = () => {
+        setName("");
+        setQuantity("");
+        setOpenModal(!open);
+    }
 
     const handleOnClick = async () => {
         if (!id) {
@@ -22,20 +28,24 @@ export const EditIngredientModal: FC<EditProductModalProps> = ({ setOpenModal, o
             if (name) body.name = name;
             if (quantity) body.quantity = quantity;
 
-            await ingredientsService.editIngredient(token, id, body);
-
+            let res = await ingredientsService.editIngredient(token, id, body);
+            if (!res.ok) {
+                throw new Error("Error desconocido");
+            }
             onSuccess?.()
-
-            setName("");
-            setQuantity("");
-            setOpenModal(!open);
+            handleClose()
         } catch (e) {
-            //
+            showSnackbar(
+                'No se pudo editar el ingrediente',
+                'error',
+                'Por favor, verifique los datos e intente nuevamente más tarde.'
+            );
+            handleClose()
         }
     }
 
     return (
-        <Dialog open={open} onClose={() => {setOpenModal(!open);}}>
+        <Dialog open={open} onClose={() => {handleClose()}}>
             <DialogContent
                 sx={{
                     padding: "1.5rem",

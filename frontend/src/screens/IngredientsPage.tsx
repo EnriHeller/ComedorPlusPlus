@@ -12,6 +12,8 @@ import { Ingredient } from "@/utils/interfaces/components/ingredientCard";
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import {EditIngredientModal} from "@/components/IngredientModal/EditIngredientModal.tsx";
 import {shortName} from "@/utils/helpers/shortName.ts";
+import {useSnackbar} from "@/utils/helpers/snackbarHelper.ts";
+import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 
 export const IngredientsPage = () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -22,6 +24,7 @@ export const IngredientsPage = () => {
     const [openCModal, setOpenCModal] = useState<boolean>(false);
     const [openEModal, setOpenEModal] = useState<boolean>(false);
     const  { Modals } = ModalConfigs()
+    const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
 
     const fetchIngredients = async () => {
         try {
@@ -30,13 +33,16 @@ export const IngredientsPage = () => {
             const ingredients = await handleResponse(response, (json) => json as IngredientsResponse[]);
             setData(ingredients);
         } catch (err) {
-            //console.error("Error al cargar ingredientes:", err);
+            showSnackbar(
+                "No se pudieron obtener los ingredientes",
+                "error",
+                "Por favor, verifique los datos e intente nuevamente más tarde."
+            );
         }
     };
 
     useEffect(() => {
         fetchIngredients();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleDelete = async () => {
@@ -45,8 +51,13 @@ export const IngredientsPage = () => {
         try {
             const token = await getToken();
             await ingredientsService.deleteIngredient(token, selectedIngredient.id);
+            await fetchIngredients();
         } catch (_e) {
-        //
+            showSnackbar(
+                "No se pudo eliminar el ingrediente",
+                "error",
+                "Por favor, verifique los datos e intente nuevamente más tarde."
+            );
         }
     };
 
@@ -79,17 +90,33 @@ export const IngredientsPage = () => {
             flexDirection={'row'}
             margin={0}
             height={"100%"}
-        >   
+        >
+            <CustomSnackbar
+                description={snackBarProps.description}
+                horizontal="center"
+                message={snackBarProps.message}
+                open={snackBarProps.open}
+                type={snackBarProps.type}
+                vertical="top"
+                onClose={closeSnackbar}
+            />
             <Modals />
             <AsideBar />
             <GestorModule data={data} columns={columns} name='ingredientes' setOpenCreateModal={setOpenCModal} openCreateModal={openCModal}/>
-            <CreateIngredientModal open={openCModal} setOpenModal={setOpenCModal} type={"ingredient"} onSuccess={fetchIngredients} />
+            <CreateIngredientModal
+                open={openCModal}
+                setOpenModal={setOpenCModal}
+                type={"ingredient"}
+                onSuccess={fetchIngredients}
+                showSnackbar={showSnackbar}
+            />
             <EditIngredientModal
                 id={selectedIngredient?.id}
                 open={openEModal}
                 setOpenModal={setOpenEModal}
                 type={"ingredient"}
                 onSuccess={fetchIngredients}
+                showSnackbar={showSnackbar}
             />
         </Stack>
     );

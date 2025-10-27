@@ -7,8 +7,7 @@ import { productsService } from "@/services/ProductService.ts";
 import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
 import { CustomModalProps } from "@/utils/interfaces/components/ModalProps.ts";
 import { combosService } from "@/services/CombosService.ts";
-
-
+import {toBase64} from "@/utils/helpers/toBase64.ts";
 
 export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, type, onSuccess, showSnackbar }) => {
   const [name, setName] = useState("");
@@ -16,11 +15,15 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
   const [price, setPrice] = useState("");
   const getToken = useAccessTokenGetter();
   const text = (type  === "product") ? "producto" : "combo";
+  const [image, setImage] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
 
   const handleClose = () => {
       setName("");
       setDescription("");
       setPrice("");
+      setImage(null);
+      setPreview(null);
       setOpenModal(!open);
   }
   const handleOnClick = async () => {
@@ -31,6 +34,11 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
       if (name) body.name = name;
       if (description) body.description = description;
       if (price) body.price = price;
+        if (image) {
+            const base64 = await toBase64(image);
+            body.image = base64;
+            body.imageName = image.name;
+        }
 
       let res;
       if (type === "product") {
@@ -46,7 +54,7 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
       handleClose();
     } catch (err: any) {
         showSnackbar(
-            'No se pudo crear el combo',
+            'No se pudo crear el producto',
             'error',
             'Por favor, verifique los datos e intente nuevamente más tarde.'
         );
@@ -82,6 +90,54 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
           <Typography variant="h6" fontWeight={600} fontFamily={"var(--font-family)"}>
             {`Crear nuevo ${text}`}
           </Typography>
+            <Stack gap={1}>
+                <Typography variant="body1" fontWeight={500} fontFamily={'var(--font-family)'}>
+                    Cargar Imagen
+                </Typography>
+                <Button
+                    variant="outlined"
+                    component="label"
+                    sx={{
+                        borderRadius: "1rem",
+                        textTransform: "none",
+                        fontFamily: "var(--font-family)",
+                        borderColor: 'var(--color-secondary)',
+                        color: 'var(--color-secondary)',
+                        "&:hover": {
+                            backgroundColor: "transparent",
+                            boxShadow: "0 1px 15px rgba(36, 16, 35, 0.3)",
+                        },
+                    }}
+                >
+                    Seleccionar archivo
+                    <input
+                        hidden
+                        accept="image/*"
+                        type="file"
+                        onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                                setImage(file);
+                                setPreview(URL.createObjectURL(file));
+                            }
+                        }}
+                    />
+                </Button>
+
+                {preview && (
+                    <img
+                        src={preview}
+                        alt="Vista previa"
+                        style={{
+                            marginTop: "0.5rem",
+                            maxWidth: "100%",
+                            height: "auto",
+                            borderRadius: "0.5rem",
+                            border: "1px solid #ccc",
+                        }}
+                    />
+                )}
+            </Stack>
           <CustomTextField
             label={"Nombre"}
             value={name}

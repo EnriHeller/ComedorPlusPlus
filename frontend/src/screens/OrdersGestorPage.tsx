@@ -11,15 +11,17 @@ import { CreateOrderModal } from "@/components/OrderModal/CreateOrderModal";
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import {EditOrderModal} from "@/components/OrderModal/EditOrderModal.tsx";
 import {shortName} from "@/utils/helpers/shortName.ts";
+import {useSnackbar} from "@/utils/helpers/snackbarHelper.ts";
+import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 
 export const OrdersGestorPage = () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [openModal, setOpenModal] = useState<boolean>(false);
     const [data, setData] = useState<OrdersResponse[]>([]);
     const [selectedOrder, setSelectedOrder] = useState<any>();
     const [openCModal, setOpenCModal] = useState<boolean>(false);
     const getToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();
+    const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
 
     const fetchOrders = async () => {
         try {
@@ -27,13 +29,17 @@ export const OrdersGestorPage = () => {
             const response = await ordersService.getOrders(token);
             const orders = await handleResponse(response, (json) => json as OrdersResponse[]);
             setData(orders);
-        } catch (err) {
+        } catch (err: any) {
+            showSnackbar(
+                "No se pudieron obtener los pedidos",
+                "error",
+                "Por favor, verifique los datos e intente nuevamente más tarde."
+            );
         }
     };
 
     useEffect(() => {
         fetchOrders();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
 
@@ -50,7 +56,11 @@ export const OrdersGestorPage = () => {
                 prev.map((item) => (item.id === id ? { ...item, status: status } : item))
             );
         } catch (err) {
-            console.error("Error al actualizar estado:", err);
+            showSnackbar(
+                "No se pudo cambiar el estado del pedido",
+                "error",
+                "Por favor, verifique los datos e intente nuevamente más tarde."
+            );
         }
     };
 
@@ -61,8 +71,13 @@ export const OrdersGestorPage = () => {
         try {
             const token = await getToken();
             await ordersService.deleteOrder(token, selectedOrder.id);
+            await fetchOrders();
         } catch (_e) {
-        //
+            showSnackbar(
+                "No se pudo eliminar el pedido",
+                "error",
+                "Por favor, verifique los datos e intente nuevamente más tarde."
+            );
         }
     };
 
@@ -105,16 +120,32 @@ export const OrdersGestorPage = () => {
             margin={0}
             height={"100%"}
         >
+            <CustomSnackbar
+                description={snackBarProps.description}
+                horizontal="center"
+                message={snackBarProps.message}
+                open={snackBarProps.open}
+                type={snackBarProps.type}
+                vertical="top"
+                onClose={closeSnackbar}
+            />
             <AsideBar />
             <GestorModule data={data} columns={columns} name='pedidos' setOpenCreateModal={setOpenCModal} openCreateModal={openCModal}/>
-            <CreateOrderModal open={openCModal} setOpenModal={setOpenCModal} type={"order"} onSuccess={fetchOrders} />
+            <CreateOrderModal
+                open={openCModal}
+                setOpenModal={setOpenCModal}
+                type={"order"}
+                onSuccess={fetchOrders}
+                showSnackbar={showSnackbar}
+            />
             <EditOrderModal
                 id={selectedOrder?.id}
                 open={openModal}
                 setOpenModal={setOpenModal}
                 type={"order"}
                 onSuccess={fetchOrders}
-            />b
+                showSnackbar={showSnackbar}
+            />
         </Stack>
     );
 };

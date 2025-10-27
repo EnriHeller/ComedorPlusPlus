@@ -6,10 +6,16 @@ import {CustomTextField} from "@/components/CustomTextField/CustomTextField.tsx"
 import {useAccessTokenGetter} from "@/services/TokenContext.tsx";
 import { ordersService } from "@/services/OrderService";
 
-export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, onSuccess }) => {
+export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, onSuccess, showSnackbar }) => {
     const [name, setName] = useState("");
     const [price, setPrice] = useState("");
     const getToken = useAccessTokenGetter();
+
+    const handleClose = () => {
+        setName("");
+        setPrice("");
+        setOpenModal(!open);
+    }
 
     const handleOnClick = async () => {
         try {
@@ -19,18 +25,24 @@ export const CreateOrderModal: FC<CustomModalProps> = ({ setOpenModal, open, onS
             if (name) body.name = name;
             if (price) body.price = price;
 
-            await ordersService.createOrder(token, body);
+            let res = await ordersService.createOrder(token, body);
+            if (!res.ok) {
+                throw new Error("Error desconocido");
+            }
             onSuccess?.()
-            setName("");
-            setPrice("");
-            setOpenModal(!open);
+            handleClose()
         } catch (e) {
-            //
+            showSnackbar(
+                'No se pudo crear el pedido',
+                'error',
+                'Por favor, verifique los datos e intente nuevamente más tarde.'
+            );
+            handleClose();
         }
     }
 
     return (
-        <Dialog open={open} onClose={() => {setOpenModal(!open);}}>
+        <Dialog open={open} onClose={() => handleClose()}>
             <DialogContent
                 sx={{
                     padding: "1.5rem",
