@@ -45,7 +45,7 @@ class IngredientRestController {
     @PatchMapping("/{id}")
     public Optional<IngredientDTO> updateIngredient(
             @PathVariable Long id,
-            @NonNull @RequestBody IngredientUpdateDTO data
+            @Valid @RequestBody IngredientUpdateDTO data
     ) {
         return ingredientService.updateIngredient(id, data);
     }

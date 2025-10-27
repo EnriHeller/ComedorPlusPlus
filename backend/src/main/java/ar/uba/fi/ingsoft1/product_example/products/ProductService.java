@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -58,4 +60,12 @@ class ProductService {
                 .map(productRepository::save)
                 .map(ProductDTO::new);
     }
+
+    public void deleteProduct(Long id) throws ItemNotFoundException {
+        if (!productRepository.existsById(id)) {
+            throw new ItemNotFoundException("Product not found", id);
+        }
+        productRepository.deleteById(id);
+    }
+
 }

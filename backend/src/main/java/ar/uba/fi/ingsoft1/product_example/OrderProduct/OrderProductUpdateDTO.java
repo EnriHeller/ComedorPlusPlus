@@ -1,9 +1,11 @@
 package ar.uba.fi.ingsoft1.product_example.OrderProduct;
 
+import jakarta.validation.constraints.Positive;
+
 import java.util.Optional;
 
 record OrderProductUpdateDTO(
-        Optional<Integer> quantity
+        @Positive Optional<Integer> quantity
 ) {
     public OrderProduct applyTo(OrderProduct orderProduct) {
         quantity.ifPresent(orderProduct::setQuantity);
