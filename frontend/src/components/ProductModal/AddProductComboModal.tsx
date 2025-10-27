@@ -7,9 +7,14 @@ import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
 import { combosService } from "@/services/CombosService.ts";
 import { EditProductModalProps } from "@/utils/interfaces/components/ModalProps.ts";
 
-export const AddProductComboModal: FC<EditProductModalProps> = ({ setOpenModal, open, onSuccess, id }) => {
+export const AddProductComboModal: FC<EditProductModalProps> = ({ setOpenModal, open, onSuccess, id, showSnackbar }) => {
     const [productIds, setProductIds] = useState<string[]>([""]);
     const getToken = useAccessTokenGetter();
+
+    const handleClose = () => {
+        setProductIds([""]);
+        setOpenModal(!open);
+    }
 
     const handleAddField = () => {
         setProductIds([...productIds, ""]);
@@ -31,23 +36,31 @@ export const AddProductComboModal: FC<EditProductModalProps> = ({ setOpenModal, 
         try {
             const token = await getToken();
 
+            let res;
             for (const pid of productIds) {
                 if (!pid) continue;
-                await combosService.addProduct(token, pid, id);
+                res =  await combosService.addProduct(token, pid, id);
+                if (!res.ok) {
+                    throw new Error("Error desconocido");
+                }
             }
 
             onSuccess?.();
-            setProductIds([""]);
-            setOpenModal(false);
+            handleClose();
         } catch (e) {
-            console.error(e);
+            showSnackbar(
+                'No se pudo agregar productos al combo',
+                'error',
+                'Por favor, verifique los datos e intente nuevamente más tarde.'
+            );
+            handleClose();
         }
     };
 
     return (
         <Dialog
             open={open}
-            onClose={() => setOpenModal(!open)}
+            onClose={() => handleClose()}
         >
             <DialogContent
                 sx={{

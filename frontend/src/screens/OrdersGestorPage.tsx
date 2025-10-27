@@ -8,7 +8,7 @@ import { OrdersResponse } from "@/utils/interfaces/services";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
 import { OptionsCell } from "@/components/OptionsCell/OptionsCell";
 import { CreateOrderModal } from "@/components/OrderModal/CreateOrderModal";
-import { ActionsCell } from "@/components/ActionsCell";
+import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import {EditOrderModal} from "@/components/OrderModal/EditOrderModal.tsx";
 import {shortName} from "@/utils/helpers/shortName.ts";
 

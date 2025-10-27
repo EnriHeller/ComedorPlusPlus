@@ -25,7 +25,12 @@ class CombosService extends Service {
     }
 
     async addProduct(token: string, id: string, comboId: number) {
-        return this.request("POST", `/combos-products/${comboId}/${id}`, token);
+        const body = {
+            quantity: 5,
+            comboId: comboId,
+            productId: id,
+        }
+        return this.request("POST", `/combos-products`, token, body);
     } // HAY QUE PROBAR CON BACKEND POR QUE NO ANDA
 }
 

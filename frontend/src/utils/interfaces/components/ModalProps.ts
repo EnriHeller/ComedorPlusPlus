@@ -1,4 +1,5 @@
 import {IconName} from "@/components/Icon/Icon.tsx";
+import {SnackType} from "@/utils/interfaces/components/SnackbarProps.ts";
 
 export interface ModalProps {
     open: boolean;
@@ -27,6 +28,7 @@ export interface CustomModalProps {
     setOpenModal: (open: boolean) => void;
     type: "product" | "combo" | "ingredient" | "order";
     onSuccess?: () => void;
+    showSnackbar: (message: string, type: SnackType, description: string) => void;
 }
 
 export interface EditProductModalProps extends CustomModalProps {

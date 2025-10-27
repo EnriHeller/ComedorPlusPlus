@@ -8,13 +8,18 @@ import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
 import { combosService } from "@/services/CombosService.ts";
 import {EditProductModalProps} from "@/utils/interfaces/components/ModalProps.ts";
 
-export const EditProductModal: FC<EditProductModalProps> = ({ setOpenModal, open, id, type, onSuccess }) => {
+export const EditProductModal: FC<EditProductModalProps> = ({ setOpenModal, open, id, type, onSuccess, showSnackbar }) => {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [price, setPrice] = useState("");
     const getToken = useAccessTokenGetter();
     const text = (type  === "product") ? "producto" : "combo";
-
+    const handleClose = () => {
+        setName("");
+        setDescription("");
+        setPrice("");
+        setOpenModal(!open);
+    }
     const handleOnClick = async () => {
         if (!id) {
             return;
@@ -27,28 +32,30 @@ export const EditProductModal: FC<EditProductModalProps> = ({ setOpenModal, open
             if (description) body.description = description;
             if (price) body.price = price;
 
+            let res;
             if (type === "product") {
-                await productsService.editProduct(token, id, body)
+                res = await productsService.editProduct(token, id, body)
             } else {
-                await combosService.editCombo(token, id, body)
+                res = await combosService.editCombo(token, id, body)
             }
-
+            if (!res.ok) {
+                throw new Error("Error desconocido");
+            }
             onSuccess?.();
-
-            setName("");
-            setDescription("");
-            setPrice("");
-            setOpenModal(!open);
+            handleClose();
         } catch (e) {
-            //
+            showSnackbar(
+                'No se pudo editar el combo',
+                'error',
+                'Por favor, verifique los datos e intente nuevamente más tarde.'
+            );
+            handleClose();
         }
     };
     return (
         <Dialog
             open={open}
-            onClose={() => {
-                setOpenModal(!open);
-            }}
+            onClose={() => handleClose()}
         >
             <DialogContent
                 sx={{

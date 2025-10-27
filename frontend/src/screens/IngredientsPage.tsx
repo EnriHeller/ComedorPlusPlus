@@ -9,7 +9,7 @@ import { ingredientsService } from "@/services/IngredientService";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs";
 import { CreateIngredientModal } from "@/components/IngredientModal/CreateIngredientModal";
 import { Ingredient } from "@/utils/interfaces/components/ingredientCard";
-import { ActionsCell } from "@/components/ActionsCell";
+import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import {EditIngredientModal} from "@/components/IngredientModal/EditIngredientModal.tsx";
 import {shortName} from "@/utils/helpers/shortName.ts";
 

@@ -2,7 +2,7 @@ import { Stack } from "@mui/material";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 
-import { ActionsCell } from "@/components/ActionsCell.tsx";
+import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import AsideBar from "@/components/AsideBar/AsideBar.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import { CreateProductModal } from "@/components/ProductModal/CreateProductModal.tsx";
