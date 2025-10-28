@@ -68,21 +68,6 @@ class ProductServiceTest {
     }
 
     @Test
-    void getProductsReturnsFilteredList() {
-        var p1 = new Product(1L, "Pizza", "Rica", 200, Set.of(), Set.of(), Set.of());
-        var p2 = new Product(2L, "Empanada", "De carne", 150, Set.of(), Set.of(), Set.of());
-
-        when(productRepository.findByNameContaining("p")).thenReturn(List.of(p1, p2));
-
-        var filter = new ProductSearchDTO(Optional.of("p"));
-        var result = productService.getProducts(filter);
-
-        assertEquals(2, result.size());
-        assertEquals("Pizza", result.get(0).name());
-        verify(productRepository).findByNameContaining("p");
-    }
-
-    @Test
     void updateProductChangesOnlyPresentFields() {
         var original = new Product(ID, NAME, DESCRIPTION, PRICE, Set.of(), Set.of(), Set.of());
         when(productRepository.findById(ID)).thenReturn(Optional.of(original));

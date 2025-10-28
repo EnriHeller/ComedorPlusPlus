@@ -26,17 +26,17 @@ class ComboRestController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ComboDTO> getProductById(@PathVariable long id) {
+    public ResponseEntity<ComboDTO> getComboById(@PathVariable long id) {
         return comboService.getComboById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ComboDTO createProduct(@Valid @RequestBody ComboCreateDTO data) {
+    public ComboDTO createCombo(@Valid @RequestBody ComboCreateDTO data) {
         return comboService.createCombo(data);
     }
     @PatchMapping("/{id}")
-    public Optional<ComboDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ComboUpdateDTO data) {
+    public Optional<ComboDTO> updateCombo(@PathVariable Long id, @Valid @RequestBody ComboUpdateDTO data) {
         return comboService.updateCombo(id, data);
     }
     @DeleteMapping("/{id}")
