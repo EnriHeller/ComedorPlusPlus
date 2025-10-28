@@ -26,19 +26,8 @@ const SearchBar: FC<SearchBarProps> = ({ placeholder = "Buscar...", onSearch }) 
                 p: "0.125rem 0.25rem",
                 display: "flex",
                 alignItems: "center",
-                width: {
-                    xs: "85%",
-                    sm: "97%",
-                },
+                width: "100%",
                 minWidth: "12rem",
-                marginLeft: {
-                    xs: "3rem",
-                    sm: 0,
-                },
-                marginRight: {
-                    xs: "-8rem",
-                    md: 0,
-                },
                 borderRadius: "1.5rem",
                 boxShadow: "0 0.125rem 0.5rem rgba(0,0,0,0.1)",
             }}

@@ -14,9 +14,11 @@ import { ProductsResponse } from "@/utils/interfaces/services.ts";
 import ModalConfigs from "../CustomModal/ModalConfigs";
 import { ProductModal } from "../ProductModal/ProductModal";
 import {useDebounce} from "@/utils/helpers/useDeboucedSearch.ts";
+import {CartButton, CartDrawer} from "@/components/ProductCard/CartButton.tsx";
 
 const MenuModule = () => {
   const [products, setProducts] = useState<ProductsResponse[] | undefined>(undefined);
+  const [cartOpen, setCartOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 500);
   const getToken = useAccessTokenGetter();
@@ -74,7 +76,25 @@ const MenuModule = () => {
         onClose={closeSnackbar}
       />
       <Modals />
-      <SearchBar onSearch={handleSearch} />
+        <Stack
+            display='flex'
+            flexDirection='row'
+            gap='1rem'
+            alignItems="center"
+            flexWrap="wrap"
+            sx={{
+                width: {xs: '85%', sm: '97%'},
+                flexWrap: { xs: 'nowrap', sm: 'nowrap' },
+                paddingRight: { xs: '1rem', sm: '0' },
+                paddingX: { xs: '2.5rem', sm: '0' }
+            }}
+        >
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+                <SearchBar onSearch={handleSearch} />
+            </Box>
+            <CartButton onClick={() => setCartOpen(true)} />
+            <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+        </Stack>
       <Grid
         container
         spacing={{ xs: 1.5, sm: 2, md: 3 }}

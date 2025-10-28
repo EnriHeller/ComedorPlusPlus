@@ -107,10 +107,9 @@ const UnauthorizedPage: React.FC<{ userRole: string }> = ({ userRole }) => {
             fontFamily: 'var(--fontFamily)',
             fontWeight: 600,
             fontSize: "1rem",
-            boxShadow: "0 4px 15px rgba(102, 126, 234, 0.4)",
+            boxShadow: "0 1px 15px rgba(36, 16, 35, 0.3)",
             "&:hover": {
               background: "var(--gradient-accent)",
-              boxShadow: "0 6px 20px rgba(102, 126, 234, 0.6)",
             },
           }}
           onClick={() => window.history.back()}
