@@ -3,7 +3,6 @@ package ar.uba.fi.ingsoft1.product_example.combo;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,22 +20,11 @@ import java.util.Optional;
 class ComboRestController {
     private final ComboService comboService;
 
-    @GetMapping()
-    public List<ComboDTO> getCombos(ComboSearchDTO filter) {
-        return comboService.getCombosByName(filter);
+    @GetMapping
+    public List<ComboDTO> getCombos(@ModelAttribute ComboSearchDTO filter) {
+        return comboService.getCombosByFilter(filter);
     }
-    @GetMapping("/by-less-price/{price}")
-    public List<ComboDTO> getCombosLessPriceThan(@PathVariable Integer price) {
-        return comboService.getCombosByPriceLessThan(price);
-    }
-    @GetMapping("/by-greater-price/{price}")
-    public List<ComboDTO> getCombosGreaterPriceThan(@PathVariable Integer price) {
-        return comboService.getCombosByPriceGreaterThan(price);
-    }
-    @GetMapping("/by-between-price/{minPrice}/{maxPrice}")
-    public List<ComboDTO> getCombosBetweenPrice(@PathVariable Integer minPrice, @PathVariable Integer maxPrice) {
-        return comboService.getCombosByPriceBetween(minPrice, maxPrice);
-    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ComboDTO> getProductById(@PathVariable long id) {
         return comboService.getComboById(id).map(ResponseEntity::ok)
