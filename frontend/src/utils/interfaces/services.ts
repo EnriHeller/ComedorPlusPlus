@@ -33,3 +33,13 @@ export interface OrdersReq {
     status: string,
     price: number | null,
 }
+
+export interface UserData {
+    name: string;
+    surname: string;
+    email: string;
+    pfp: string;
+    age: number;
+    gender: string;
+    address: string;
+}

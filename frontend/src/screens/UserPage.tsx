@@ -1,9 +1,11 @@
-import { Stack, Typography } from "@mui/material";
 
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import { useToken } from "@/services/TokenContext.tsx";
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
+import {Stack} from "@mui/material";
+import {UserProfile} from "@/components/UserProfile/UserProfile.tsx";
+
 
 export const UserPage = () => {
   const [tokenState] = useToken();
@@ -12,8 +14,10 @@ export const UserPage = () => {
     <Stack flexDirection={"row"} margin={0} height={"100%"}>
       <ResponsiveAside />
       <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.MY_USER}>
-        <Typography> Mi Usuario </Typography>
+        <UserProfile />
       </ProtectedRoute>
     </Stack>
   );
 };
+
+

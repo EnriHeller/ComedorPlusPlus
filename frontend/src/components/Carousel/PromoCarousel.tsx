@@ -1,61 +1,111 @@
-import { Box } from "@mui/material";
-import { useEffect, useState } from "react";
+import { Box, Typography } from "@mui/material";
+import { useEffect, useState, useMemo } from "react";
 
-const images = [
-  "https://images.unsplash.com/photo-1658431618511-adeba775bd66?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1388",
-  "https://plus.unsplash.com/premium_photo-1670601440146-3b33dfcd7e17?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=938",
-  "https://images.unsplash.com/photo-1499028344343-cd173ffc68a9?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=870",
-  "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=870",
-  "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=870",
-];
+const AUTO_INTERVAL = 4000;
 
-const AUTO_INTERVAL = 3000; // 3 segundos
+interface PromotionsData {
+    imageUrl: string;
+    description: string;
+    title: string;
+}
 
-const PromoCarousel = () => {
-  const [index, setIndex] = useState(0);
+interface PromoCarouselProps {
+    promotions: PromotionsData[];
+}
 
-  useEffect(() => {
-    const interval = setInterval(() => setIndex((prev) => (prev + 1) % images.length), AUTO_INTERVAL);
-    return () => clearInterval(interval);
-  }, []);
+const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
+    const [_index, setIndex] = useState(0);
 
-  return (
-    <Box
-      sx={{
-        width: "100%",
-        height: {
-          xs: "10rem",
-          sm: "12rem",
-          md: "14rem",
-          lg: "16rem",
-        },
-        position: "relative",
-        overflow: "hidden",
-        borderRadius: "1rem",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-      }}
-    >
-      {images.map((img, i) => (
+    const slides = useMemo(() => {
+        // mock
+        const fallback = [
+            {
+                imageUrl: "https://picsum.photos/seed/promo1/1200/500",
+                title: "2x1 en hamburguesas 🍔",
+                description: "Solo por tiempo limitado. Pedí dos, pagá una.",
+            },
+            {
+                imageUrl: "https://picsum.photos/seed/promo2/1200/500",
+                title: "Descuento del 20% 🌟",
+                description: "En todos los combos familiares este fin de semana.",
+            },
+            {
+                imageUrl: "https://picsum.photos/seed/promo3/1200/500",
+                title: "Nuevo menú vegano 🌱",
+                description: "Probá nuestras opciones saludables y deliciosas.",
+            },
+        ];
+        return promotions.length > 0 ? promotions : fallback;
+    }, [promotions]);
+
+    useEffect(() => {
+        if (slides.length === 0) return;
+        const interval = setInterval(
+            () => setIndex((prev) => (prev + 1) % slides.length),
+            AUTO_INTERVAL
+        );
+        return () => clearInterval(interval);
+    }, [slides.length]);
+
+    if (slides.length === 0) return null;
+
+    return (
         <Box
-          key={i}
-          component="img"
-          src={img}
-          alt={`promo-${i}`}
-          sx={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            position: "absolute",
-            top: 0,
-            left: 0,
-            opacity: index === i ? 1 : 0,
-            transition: "opacity 0.8s ease-in-out",
-            borderRadius: "inherit",
-          }}
-        />
-      ))}
-    </Box>
-  );
+            sx={{
+                width: "100%",
+                height: { xs: "10rem", sm: "14rem", md: "16rem", lg: "18rem" },
+                position: "relative",
+                overflow: "hidden",
+                borderRadius: "1rem",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+            }}
+        >
+            {slides.map((slide, i) => (
+                <Box
+                    key={i}
+                    sx={{
+                        width: "100%",
+                        height: "100%",
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        paddingLeft: { xs: "1rem", sm: "2rem" },
+                        borderRadius: "1rem",
+                        background: "var(--color-cream)",
+                        opacity: i === _index ? 1 : 0,
+                        transition: "opacity 0.8s ease-in-out",
+                    }}
+                >
+                    <Box sx={{ flex: 1 }}>
+                        <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+                            {slide.title}
+                        </Typography>
+                        <Typography variant="body1" sx={{ maxWidth: "80%", opacity: 0.9 }}>
+                            {slide.description}
+                        </Typography>
+                    </Box>
+
+                    {/* Imagen */}
+                    {slide.imageUrl && (
+                        <Box
+                            component="img"
+                            src={slide.imageUrl}
+                            alt={slide.title}
+                            sx={{
+                                maxHeight: "100%",
+                                objectFit: "contain",
+                                borderRadius: "0.5rem",
+                                alignSelf: "center",
+                            }}
+                        />
+                    )}
+                </Box>
+            ))}
+        </Box>
+    );
 };
 
 export default PromoCarousel;

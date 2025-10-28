@@ -104,7 +104,7 @@ const MenuModule = () => {
         }}
       >
         <Box sx={{ width: "97%", flexShrink: 0, marginBottom: "1rem" }}>
-          <PromoCarousel />
+          <PromoCarousel promotions={[]}/>
         </Box>
         {products?.map((product) => (
           <Grid item key={product.id} xs={12} sm={6} md={4} lg={3} {...({} as any)}>
