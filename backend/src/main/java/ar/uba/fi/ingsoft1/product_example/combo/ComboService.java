@@ -15,15 +15,13 @@ class ComboService {
 
     private final ComboRepository comboRepository;
 
-public List<ComboDTO> getCombosByFilter(ComboSearchDTO filter) {
-    return comboRepository.findAll().stream()
-        .filter(c -> filter.minPrice() == null || c.getPrice() >= filter.minPrice())
-        .filter(c -> filter.maxPrice() == null || c.getPrice() <= filter.maxPrice())
-        .filter(c -> filter.name() == null || c.getName().toLowerCase().contains(filter.name().toLowerCase()))
-        .map(ComboDTO::new)
-        .toList();
-}
-
+    public List<ComboDTO> getCombosByFilter(ComboSearchDTO filter) {
+        return comboRepository.findAll().stream()
+                .filter(c -> filter.minPrice() == null || c.getPrice() >= filter.minPrice())
+                .filter(c -> filter.maxPrice() == null || c.getPrice() <= filter.maxPrice())
+                .filter(c -> filter.name() == null || c.getName().toLowerCase().contains(filter.name().toLowerCase()))
+                .map(ComboDTO::new).toList();
+    }
 
     public Optional<ComboDTO> getComboById(Long id) {
         return comboRepository.findById(id).map(ComboDTO::new);

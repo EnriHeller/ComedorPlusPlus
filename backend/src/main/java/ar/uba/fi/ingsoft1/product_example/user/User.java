@@ -37,7 +37,7 @@ public class User implements UserDetails, UserCredentials {
     private Integer age;
     private String address;
     private String photo;
-    
+
     @Enumerated(EnumType.STRING)
     private Gender gender;
 

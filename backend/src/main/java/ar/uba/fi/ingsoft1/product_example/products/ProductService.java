@@ -18,11 +18,10 @@ class ProductService {
 
     public List<ProductDTO> getProductsByFilter(ProductSearchDTO filter) {
         return productRepository.findAll().stream()
-            .filter(p -> filter.minPrice() == null || p.getPrice() >= filter.minPrice())
-            .filter(p -> filter.maxPrice() == null || p.getPrice() <= filter.maxPrice())
-            .filter(p -> filter.name() == null || p.getName().toLowerCase().contains(filter.name().toLowerCase()))
-            .map(ProductDTO::new)
-            .toList();
+                .filter(p -> filter.minPrice() == null || p.getPrice() >= filter.minPrice())
+                .filter(p -> filter.maxPrice() == null || p.getPrice() <= filter.maxPrice())
+                .filter(p -> filter.name() == null || p.getName().toLowerCase().contains(filter.name().toLowerCase()))
+                .map(ProductDTO::new).toList();
     }
 
     public Optional<ProductDTO> getProductById(long id) {
