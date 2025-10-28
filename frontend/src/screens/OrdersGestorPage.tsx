@@ -7,9 +7,11 @@ import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import { OptionsCell } from "@/components/OptionsCell/OptionsCell";
 import { EditOrderModal } from "@/components/OrderModal/EditOrderModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { ordersService } from "@/services/OrderService";
-import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
+import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext";
+import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services";
@@ -21,6 +23,8 @@ export const OrdersGestorPage = () => {
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
+  const [tokenState] = useToken();
+  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
 
   const fetchOrders = async () => {
     try {
@@ -111,24 +115,26 @@ export const OrdersGestorPage = () => {
         onClose={closeSnackbar}
       />
       <ResponsiveAside />
-      <Box
-        sx={{
-          flex: 1,
-          width: "100%",
-          overflow: "auto",
-          minWidth: 0,
-        }}
-      >
-        <GestorModule data={data} columns={columns} name="pedidos" />
-      </Box>
-      <EditOrderModal
-        id={selectedOrder?.id}
-        open={openModal}
-        setOpenModal={setOpenModal}
-        type={"order"}
-        onSuccess={fetchOrders}
-        showSnackbar={showSnackbar}
-      />
+      <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.ORDERS_GESTOR}>
+        <Box
+          sx={{
+            flex: 1,
+            width: "100%",
+            overflow: "auto",
+            minWidth: 0,
+          }}
+        >
+          <GestorModule data={data} columns={columns} name="pedidos" />
+        </Box>
+        <EditOrderModal
+          id={selectedOrder?.id}
+          open={openModal}
+          setOpenModal={setOpenModal}
+          type={"order"}
+          onSuccess={fetchOrders}
+          showSnackbar={showSnackbar}
+        />
+      </ProtectedRoute>
     </Stack>
   );
 };

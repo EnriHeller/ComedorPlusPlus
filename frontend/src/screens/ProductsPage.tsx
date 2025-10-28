@@ -8,9 +8,11 @@ import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import { CreateProductModal } from "@/components/ProductModal/CreateProductModal.tsx";
 import { EditProductModal } from "@/components/ProductModal/EditProductModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { productsService } from "@/services/ProductService.ts";
-import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext.tsx";
+import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/productCard.ts";
@@ -25,6 +27,8 @@ export const ProductsPage = () => {
   const [openEModal, setOpenEModal] = useState<boolean>(false);
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const { Modals } = ModalConfigs();
+  const [tokenState] = useToken();
+  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
 
   const fetchData = async () => {
     try {
@@ -95,37 +99,39 @@ export const ProductsPage = () => {
       />
       <Modals />
       <ResponsiveAside />
-      <Box
-        sx={{
-          flex: 1,
-          width: "100%",
-          overflow: "auto",
-          minWidth: 0,
-        }}
-      >
-        <GestorModule
-          data={data}
-          columns={columns}
-          name="productos"
-          setOpenCreateModal={setOpenCModal}
-          openCreateModal={openCModal}
+      <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.PRODUCTS_GESTOR}>
+        <Box
+          sx={{
+            flex: 1,
+            width: "100%",
+            overflow: "auto",
+            minWidth: 0,
+          }}
+        >
+          <GestorModule
+            data={data}
+            columns={columns}
+            name="productos"
+            setOpenCreateModal={setOpenCModal}
+            openCreateModal={openCModal}
+          />
+        </Box>
+        <CreateProductModal
+          open={openCModal}
+          setOpenModal={setOpenCModal}
+          type={"product"}
+          onSuccess={fetchData}
+          showSnackbar={showSnackbar}
         />
-      </Box>
-      <CreateProductModal
-        open={openCModal}
-        setOpenModal={setOpenCModal}
-        type={"product"}
-        onSuccess={fetchData}
-        showSnackbar={showSnackbar}
-      />
-      <EditProductModal
-        id={selectedProduct?.id}
-        open={openEModal}
-        setOpenModal={setOpenEModal}
-        type={"product"}
-        onSuccess={fetchData}
-        showSnackbar={showSnackbar}
-      />
+        <EditProductModal
+          id={selectedProduct?.id}
+          open={openEModal}
+          setOpenModal={setOpenEModal}
+          type={"product"}
+          onSuccess={fetchData}
+          showSnackbar={showSnackbar}
+        />
+      </ProtectedRoute>
     </Stack>
   );
 };

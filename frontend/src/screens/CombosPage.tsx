@@ -9,9 +9,11 @@ import { AddProductComboModal } from "@/components/ProductModal/AddProductComboM
 import { CreateProductModal } from "@/components/ProductModal/CreateProductModal.tsx";
 import { EditProductModal } from "@/components/ProductModal/EditProductModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { combosService } from "@/services/CombosService.ts";
-import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext.tsx";
+import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/productCard.ts";
@@ -26,7 +28,8 @@ export const CombosPage = () => {
   const [openEModal, setOpenEModal] = useState<boolean>(false);
   const [openAModal, setOpenAModal] = useState<boolean>(false);
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
-
+  const [tokenState] = useToken();
+  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
   const { Modals } = ModalConfigs();
 
   const fetchData = async () => {
@@ -104,35 +107,37 @@ export const CombosPage = () => {
       />
       <Modals />
       <ResponsiveAside />
-      <GestorModule
-        data={data}
-        columns={columns}
-        name="combos"
-        setOpenCreateModal={setOpenCModal}
-        openCreateModal={openCModal}
-      />
-      <CreateProductModal
-        open={openCModal}
-        setOpenModal={setOpenCModal}
-        type={"combo"}
-        onSuccess={fetchData}
-        showSnackbar={showSnackbar}
-      />
-      <EditProductModal
-        id={selectedCombo?.id}
-        open={openEModal}
-        setOpenModal={setOpenEModal}
-        type={"combo"}
-        onSuccess={fetchData}
-        showSnackbar={showSnackbar}
-      />
-      <AddProductComboModal
-        open={openAModal}
-        setOpenModal={setOpenAModal}
-        type={"combo"}
-        id={selectedCombo?.id}
-        showSnackbar={showSnackbar}
-      />
+      <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.COMBOS_GESTOR}>
+        <GestorModule
+          data={data}
+          columns={columns}
+          name="combos"
+          setOpenCreateModal={setOpenCModal}
+          openCreateModal={openCModal}
+        />
+        <CreateProductModal
+          open={openCModal}
+          setOpenModal={setOpenCModal}
+          type={"combo"}
+          onSuccess={fetchData}
+          showSnackbar={showSnackbar}
+        />
+        <EditProductModal
+          id={selectedCombo?.id}
+          open={openEModal}
+          setOpenModal={setOpenEModal}
+          type={"combo"}
+          onSuccess={fetchData}
+          showSnackbar={showSnackbar}
+        />
+        <AddProductComboModal
+          open={openAModal}
+          setOpenModal={setOpenAModal}
+          type={"combo"}
+          id={selectedCombo?.id}
+          showSnackbar={showSnackbar}
+        />
+      </ProtectedRoute>
     </Stack>
   );
 };

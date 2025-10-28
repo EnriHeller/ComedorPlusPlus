@@ -8,9 +8,11 @@ import ModalConfigs from "@/components/CustomModal/ModalConfigs";
 import { CreateIngredientModal } from "@/components/IngredientModal/CreateIngredientModal";
 import { EditIngredientModal } from "@/components/IngredientModal/EditIngredientModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { ingredientsService } from "@/services/IngredientService";
-import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
+import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext";
+import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Ingredient } from "@/utils/interfaces/components/ingredientCard";
@@ -25,6 +27,8 @@ export const IngredientsPage = () => {
   const [openEModal, setOpenEModal] = useState<boolean>(false);
   const { Modals } = ModalConfigs();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
+  const [tokenState] = useToken();
+  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
 
   const fetchIngredients = async () => {
     try {
@@ -92,37 +96,39 @@ export const IngredientsPage = () => {
       />
       <Modals />
       <ResponsiveAside />
-      <Box
-        sx={{
-          flex: 1,
-          width: "100%",
-          overflow: "auto",
-          minWidth: 0,
-        }}
-      >
-        <GestorModule
-          data={data}
-          columns={columns}
-          name="ingredientes"
-          setOpenCreateModal={setOpenCModal}
-          openCreateModal={openCModal}
+      <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.INGREDIENTS_GESTOR}>
+        <Box
+          sx={{
+            flex: 1,
+            width: "100%",
+            overflow: "auto",
+            minWidth: 0,
+          }}
+        >
+          <GestorModule
+            data={data}
+            columns={columns}
+            name="ingredientes"
+            setOpenCreateModal={setOpenCModal}
+            openCreateModal={openCModal}
+          />
+        </Box>
+        <CreateIngredientModal
+          open={openCModal}
+          setOpenModal={setOpenCModal}
+          type={"ingredient"}
+          onSuccess={fetchIngredients}
+          showSnackbar={showSnackbar}
         />
-      </Box>
-      <CreateIngredientModal
-        open={openCModal}
-        setOpenModal={setOpenCModal}
-        type={"ingredient"}
-        onSuccess={fetchIngredients}
-        showSnackbar={showSnackbar}
-      />
-      <EditIngredientModal
-        id={selectedIngredient?.id}
-        open={openEModal}
-        setOpenModal={setOpenEModal}
-        type={"ingredient"}
-        onSuccess={fetchIngredients}
-        showSnackbar={showSnackbar}
-      />
+        <EditIngredientModal
+          id={selectedIngredient?.id}
+          open={openEModal}
+          setOpenModal={setOpenEModal}
+          type={"ingredient"}
+          onSuccess={fetchIngredients}
+          showSnackbar={showSnackbar}
+        />
+      </ProtectedRoute>
     </Stack>
   );
 };
