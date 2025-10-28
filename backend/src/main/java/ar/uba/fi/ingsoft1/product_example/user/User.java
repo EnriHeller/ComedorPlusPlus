@@ -9,6 +9,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import lombok.Getter;
@@ -33,9 +35,11 @@ public class User implements UserDetails, UserCredentials {
 
     @Column(nullable = true)
     private Integer age;
-    private String gender;
     private String address;
     private String photo;
+    
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
 
     @Column(nullable = false)
     private String password;
@@ -54,7 +58,7 @@ public class User implements UserDetails, UserCredentials {
     }
 
     // Constructor con todos los campos (para compatibilidad con tests existentes)
-    public User(String username, String surname, String email, Integer age, String gender, String address,
+    public User(String username, String surname, String email, Integer age, Gender gender, String address,
             String password, String photo) {
         this.username = username;
         this.password = password;

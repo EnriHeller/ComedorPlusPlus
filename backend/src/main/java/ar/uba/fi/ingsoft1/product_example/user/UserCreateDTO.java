@@ -7,7 +7,7 @@ import java.util.function.Function;
 
 public record UserCreateDTO(@NotBlank String username, @NotBlank String surname, @NotBlank @Email String email,
         Integer age, // Opcional
-        String gender, // Opcional
+        Gender gender, // Opcional
         String address, // Opcional
         String photo, // Opcional
         @NotBlank String password) implements UserCredentials {
