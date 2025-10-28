@@ -1,70 +1,108 @@
-import { Box, Button, Dialog, DialogContent, Stack, Typography } from "@mui/material";
+import { Box, Dialog, DialogContent, Stack, Typography } from "@mui/material";
 import { FC } from "react";
 
+import { images } from "@/utils/constants/products";
 import { ProductModalProps } from "@/utils/interfaces/components/productCard";
 
-import Icon from "../Icon/Icon";
-import { images } from "@/utils/constants/products";
+import { CloseButton } from "../CustomModal/Utils";
 
-export const ProductModal: FC<ProductModalProps> = ({ id, name, price, setOpenModal, description, open, setSelectedProduct }) => {
+export const ProductModal: FC<ProductModalProps> = ({
+  id,
+  name,
+  price,
+  setOpenModal,
+  description,
+  open,
+  setSelectedProduct,
+}) => {
   return (
-    <Dialog open={open} onClose={() => {setOpenModal(false); setSelectedProduct(null)}}>
+    <Dialog
+      open={open}
+      onClose={() => {
+        setOpenModal(!open);
+        setSelectedProduct(null);
+      }}
+      sx={{
+        "& .MuiDialog-paper": {
+          width: { xs: "calc(100vw - 4rem)", sm: "25rem" },
+          maxWidth: { xs: "calc(100vw - 4rem)", sm: "25rem" },
+          margin: { xs: "1rem", sm: "2rem" },
+        },
+      }}
+    >
       <DialogContent
         sx={{
-          padding: "1.5rem",
+          padding: { xs: "1rem", sm: "1.5rem" },
           position: "relative",
-          width: "25rem",       
-          maxWidth: "25rem",
-          height: "28.125rem",      
-          maxHeight: "28.125rem",
+          width: "100%",
+          height: { xs: "auto", md: "28.125rem" },
+          maxHeight: { xs: "calc(100vh - 4rem)", md: "28.125rem" },
           display: "flex",
           flexDirection: "column",
-          gap: 2
+          gap: 2,
+          boxSizing: "border-box",
+          overflowX: "hidden",
         }}
       >
-        {/* BOTÓN CERRAR */}
-        <Button
-          sx={{ position: "absolute", top: "0.25rem", right: "0.25rem", minWidth: "2.5rem" }}
-          onClick={() => setOpenModal(false)}
-        >
-          <Icon customColor="var(--color-cream)" name="X" size={24} />
-        </Button>
+        <CloseButton setOpenModal={setOpenModal} open={open} />
 
-        {/* IMAGEN */}
         <Box
           component="img"
           src={images[id]}
           sx={{
             width: "100%",
-            height: "200px",
+            height: { xs: "150px", sm: "180px", md: "200px" },
             borderRadius: 1,
             objectFit: "cover",
             flexShrink: 0,
-            marginTop: "1.5rem"
+            marginTop: { xs: "2.5rem", sm: "1.5rem" },
+            boxSizing: "border-box",
           }}
         />
 
-        {/* CONTENIDO SCROLLEABLE */}
         <Stack
           gap={2}
           sx={{
-            overflowY: "auto",    
-            paddingRight: "0.3rem",
+            overflowY: "auto",
+            overflowX: "hidden",
+            paddingRight: { xs: "0.25rem", sm: "0.3rem" },
+            width: "100%",
+            boxSizing: "border-box",
           }}
         >
-          <Typography variant="h6" fontWeight={600} fontFamily="var(--font-family)">
+          <Typography
+            variant="h6"
+            fontWeight={600}
+            fontFamily="var(--font-family)"
+            sx={{
+              fontSize: { xs: "1.125rem", sm: "1.25rem" },
+            }}
+          >
             {name}
           </Typography>
 
-          <Typography variant="body1" color="var(--color-neutral)" fontFamily="var(--font-family)">
+          <Typography
+            variant="body1"
+            color="var(--color-neutral)"
+            fontFamily="var(--font-family)"
+            sx={{
+              fontSize: { xs: "0.875rem", sm: "1rem" },
+            }}
+          >
             ${price}
           </Typography>
 
-          <Typography variant="body1" color="var(--color-neutral)" fontFamily="var(--font-family)">
+          <Typography
+            variant="body1"
+            color="var(--color-neutral)"
+            fontFamily="var(--font-family)"
+            sx={{
+              fontSize: { xs: "0.875rem", sm: "1rem" },
+            }}
+          >
             {description}
           </Typography>
         </Stack>
-
       </DialogContent>
     </Dialog>
   );

@@ -8,8 +8,9 @@ class CombosService extends Service {
         super(BASE_API_URL || '', {})
     }
 
-    async getCombos(token: string): Promise<Response> {
-        return this.request("GET", "/combos", token);
+    async getCombos(token: string, nameFilter?: string): Promise<Response> {
+        const params = nameFilter ? `?name=${encodeURIComponent(nameFilter)}` : "";
+        return this.request("GET", `/combos${params}`, token);
     }
 
     async createCombo(token: string, body: ProductsReq) {
@@ -23,6 +24,15 @@ class CombosService extends Service {
     async editCombo(token: string, id: number, product: ProductsReq) {
         return this.request("PATCH", `/combos/${id}` , token, product)
     }
+
+    async addProduct(token: string, id: string, comboId: number) {
+        const body = {
+            quantity: 5,
+            comboId: comboId,
+            productId: id,
+        }
+        return this.request("POST", `/combos-products`, token, body);
+    } // HAY QUE PROBAR CON BACKEND POR QUE NO ANDA
 }
 
 export const combosService = new CombosService();

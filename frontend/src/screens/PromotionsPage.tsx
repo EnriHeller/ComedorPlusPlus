@@ -1,19 +1,38 @@
-import AsideBar from "@/components/AsideBar/AsideBar.tsx";
-import {Stack} from "@mui/material";
-import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { Box, Stack } from "@mui/material";
 import { useState } from "react";
 
+import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
+import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
+import { useToken } from "@/services/TokenContext.tsx";
+import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
+
 export const PromotionsPage = () => {
-     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-     const [_openModal, setOpenModal] = useState<boolean>(false);
-    return (
-        <Stack
-            flexDirection={'row'}
-            margin={0}
-            height={"100%"}
+  const [_openModal, setOpenModal] = useState<boolean>(false);
+  const [tokenState] = useToken();
+  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
+
+  return (
+    <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
+      <ResponsiveAside />
+      <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.SALES_GESTOR}>
+        <Box
+          sx={{
+            flex: 1,
+            width: "100%",
+            overflow: "auto",
+            minWidth: 0,
+          }}
         >
-            <AsideBar />
-            <GestorModule data={[]} columns={[]} name='promociones' setOpenModal={setOpenModal}/>
-        </Stack>
-    );
+          <GestorModule
+            data={[]}
+            columns={[]}
+            name="promociones"
+            setOpenCreateModal={setOpenModal}
+            openCreateModal={_openModal}
+          />
+        </Box>
+      </ProtectedRoute>
+    </Stack>
+  );
 };
