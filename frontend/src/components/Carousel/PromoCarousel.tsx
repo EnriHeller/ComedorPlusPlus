@@ -50,10 +50,10 @@ const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
     <Box
       sx={{
         width: "100%",
-        height: { xs: "10rem", sm: "14rem", md: "16rem", lg: "18rem" },
+        height: { xs: "16rem", sm: "18rem", md: "20rem", lg: "22rem" },
         position: "relative",
         overflow: "hidden",
-        borderRadius: "1rem",
+        borderRadius: { xs: "0.75rem", md: "1rem" },
         boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
       }}
     >
@@ -67,20 +67,46 @@ const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
             top: 0,
             left: 0,
             display: "flex",
+            flexDirection: { xs: "column", md: "row" },
             alignItems: "center",
-            justifyContent: "space-between",
-            paddingLeft: { xs: "1rem", sm: "2rem" },
-            borderRadius: "1rem",
+            justifyContent: { xs: "flex-start", md: "space-between" },
+            paddingLeft: { xs: "0rem", md: "2rem" },
+            paddingRight: { xs: "1rem" },
+            paddingTop: { xs: "1rem", sm: "1rem", md: "0rem" },
+            borderRadius: { xs: "0.75rem", md: "1rem" },
             background: "var(--color-cream)",
             opacity: i === _index ? 1 : 0,
             transition: "opacity 0.8s ease-in-out",
           }}
         >
-          <Box sx={{ flex: 1 }}>
-            <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+          <Box
+            sx={{
+              flex: { xs: "0 0 auto", md: 1 },
+              width: { xs: "100%", md: "auto" },
+              mb: { xs: 2, md: 0 },
+              pr: { md: 2 },
+            }}
+          >
+            <Typography
+              variant="h4"
+              sx={{
+                fontWeight: 700,
+                mb: { xs: 0.5, sm: 1 },
+                fontSize: { xs: "1.25rem", sm: "1.75rem", md: "2rem" },
+                paddingLeft: { xs: "1rem", sm: "0rem" },
+              }}
+            >
               {slide.title}
             </Typography>
-            <Typography variant="body1" sx={{ maxWidth: "80%", opacity: 0.9 }}>
+            <Typography
+              variant="body1"
+              sx={{
+                maxWidth: { xs: "100%", md: "90%" },
+                opacity: 0.9,
+                fontSize: { xs: "0.875rem", sm: "1rem" },
+                paddingLeft: { xs: "1rem", sm: "0rem" },
+              }}
+            >
               {slide.description}
             </Typography>
           </Box>
@@ -92,10 +118,12 @@ const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
               src={slide.imageUrl}
               alt={slide.title}
               sx={{
-                maxHeight: "100%",
+                maxHeight: { xs: "50%", md: "100%" },
+                maxWidth: { xs: "100%", md: "100%" },
                 objectFit: "contain",
                 borderRadius: "0.5rem",
                 alignSelf: "center",
+                justifyContent: "center",
               }}
             />
           )}
