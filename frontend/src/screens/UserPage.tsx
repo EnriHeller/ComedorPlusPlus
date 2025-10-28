@@ -1,11 +1,10 @@
+import { Stack } from "@mui/material";
 
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
+import { UserProfile } from "@/components/UserProfile/UserProfile.tsx";
 import { useToken } from "@/services/TokenContext.tsx";
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
-import {Stack} from "@mui/material";
-import {UserProfile} from "@/components/UserProfile/UserProfile.tsx";
-
 
 export const UserPage = () => {
   const [tokenState] = useToken();
@@ -19,5 +18,3 @@ export const UserPage = () => {
     </Stack>
   );
 };
-
-
