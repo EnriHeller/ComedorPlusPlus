@@ -30,10 +30,7 @@ class OrderComboRestController {
     }
 
     @GetMapping("/{orderId}/{comboId}")
-    public OrderComboDTO getByIds(
-            @PathVariable Long orderId,
-            @PathVariable Long comboId
-    ) throws ItemNotFoundException {
+    public OrderComboDTO getByIds(@PathVariable Long orderId, @PathVariable Long comboId) throws ItemNotFoundException {
         return orderComboService.getByIds(orderId, comboId);
     }
 
@@ -44,20 +41,14 @@ class OrderComboRestController {
     }
 
     @PatchMapping("/{orderId}/{comboId}")
-    public OrderComboDTO update(
-            @PathVariable Long orderId,
-            @PathVariable Long comboId,
-            @RequestBody OrderComboUpdateDTO data
-    ) throws ItemNotFoundException {
+    public OrderComboDTO update(@PathVariable Long orderId, @PathVariable Long comboId,
+            @RequestBody OrderComboUpdateDTO data) throws ItemNotFoundException {
         return orderComboService.update(orderId, comboId, data);
     }
 
     @DeleteMapping("/{orderId}/{comboId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(
-            @PathVariable Long orderId,
-            @PathVariable Long comboId
-    ) throws ItemNotFoundException {
+    public void delete(@PathVariable Long orderId, @PathVariable Long comboId) throws ItemNotFoundException {
         orderComboService.delete(orderId, comboId);
     }
 }

@@ -34,23 +34,17 @@ class SessionRestControllerTest {
     @WithMockUser
     void loginUserSuccessfully() throws Exception {
         var token = new TokenDTO("access123", "refresh123");
-        when(userService.loginUser(any(UserCredentials.class)))
-                .thenReturn(Optional.of(token));
+        when(userService.loginUser(any(UserCredentials.class))).thenReturn(Optional.of(token));
 
-        var request = post("/sessions")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        var request = post("/sessions").contentType(MediaType.APPLICATION_JSON).content("""
                     {
                       "email": "juan@test.com",
                       "password": "1234"
                     }
                 """);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isCreated(),
-                jsonPath("$.accessToken").value("access123"),
-                jsonPath("$.refreshToken").value("refresh123")
-        );
+        mockMvc.perform(request).andExpectAll(status().isCreated(), jsonPath("$.accessToken").value("access123"),
+                jsonPath("$.refreshToken").value("refresh123"));
     }
 
     // Credenciales invalidas entonces 401 Unauthorized
@@ -79,22 +73,16 @@ class SessionRestControllerTest {
     @WithMockUser
     void refreshTokenSuccessfully() throws Exception {
         var token = new TokenDTO("newAccess", "newRefresh");
-        when(userService.refresh(any(RefreshDTO.class)))
-                .thenReturn(Optional.of(token));
+        when(userService.refresh(any(RefreshDTO.class))).thenReturn(Optional.of(token));
 
-        var request = put("/sessions")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        var request = put("/sessions").contentType(MediaType.APPLICATION_JSON).content("""
                     {
                       "refreshToken": "valid-refresh-token"
                     }
                 """);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isOk(),
-                jsonPath("$.accessToken").value("newAccess"),
-                jsonPath("$.refreshToken").value("newRefresh")
-        );
+        mockMvc.perform(request).andExpectAll(status().isOk(), jsonPath("$.accessToken").value("newAccess"),
+                jsonPath("$.refreshToken").value("newRefresh"));
     }
 
     // Refresh invalido entonces 401 Unauthorized
@@ -121,24 +109,16 @@ class SessionRestControllerTest {
     @Test
     @WithMockUser
     void loginReturnsBadRequestForMalformedJson() throws Exception {
-        var request = post("/sessions")
-                .content("{invalid-json")
-                .contentType(MediaType.APPLICATION_JSON);
+        var request = post("/sessions").content("{invalid-json").contentType(MediaType.APPLICATION_JSON);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isBadRequest()
-        );
+        mockMvc.perform(request).andExpectAll(status().isBadRequest());
     }
 
     @Test
     @WithMockUser
     void refreshReturnsBadRequestForMalformedJson() throws Exception {
-        var request = put("/sessions")
-                .content("{")
-                .contentType(MediaType.APPLICATION_JSON);
+        var request = put("/sessions").content("{").contentType(MediaType.APPLICATION_JSON);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isBadRequest()
-        );
+        mockMvc.perform(request).andExpectAll(status().isBadRequest());
     }
 }

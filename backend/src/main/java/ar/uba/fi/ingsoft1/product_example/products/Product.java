@@ -17,28 +17,28 @@ import java.util.Set;
 @AllArgsConstructor
 public class Product {
 
-        @Id
-        @GeneratedValue
-        private Long id;
+    @Id
+    @GeneratedValue
+    private Long id;
 
-        private String name;
+    private String name;
 
-        private String description;
+    private String description;
 
-        private Integer price;
+    private Integer price;
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-        private Set<ComboProduct> comboProducts = new HashSet<>();
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ComboProduct> comboProducts = new HashSet<>();
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-        private Set<ProductIngredient> productIngredients = new HashSet<>();
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProductIngredient> productIngredients = new HashSet<>();
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-        private Set<OrderProduct> orderProduct = new HashSet<>();
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<OrderProduct> orderProduct = new HashSet<>();
 
-        public Product(String name, String description, Integer price) {
-                this.name = name;
-                this.description = description;
-                this.price = price;
-        }
+    public Product(String name, String description, Integer price) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+    }
 }

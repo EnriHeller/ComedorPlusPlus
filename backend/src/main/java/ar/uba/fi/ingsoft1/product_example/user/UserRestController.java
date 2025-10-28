@@ -32,11 +32,9 @@ class UserRestController {
     @Operation(summary = "Create a new user")
     @ResponseStatus(HttpStatus.CREATED)
     @ApiResponse(responseCode = "409", description = "User already exists", content = @Content)
-    ResponseEntity<TokenDTO> signUp(
-            @Valid @NonNull @RequestBody UserCreateDTO data
-    ) throws MethodArgumentNotValidException {
-        return userService.createUser(data)
-                .map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
+    ResponseEntity<TokenDTO> signUp(@Valid @NonNull @RequestBody UserCreateDTO data)
+            throws MethodArgumentNotValidException {
+        return userService.createUser(data).map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
                 .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
     }
 }

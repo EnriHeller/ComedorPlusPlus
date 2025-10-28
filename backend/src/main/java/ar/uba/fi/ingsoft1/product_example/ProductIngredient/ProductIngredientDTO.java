@@ -1,16 +1,8 @@
 package ar.uba.fi.ingsoft1.product_example.ProductIngredient;
 
-
-public record ProductIngredientDTO(
-        long productId,
-        long ingredientId,
-        double quantity
-) {
+public record ProductIngredientDTO(long productId, long ingredientId, double quantity) {
     public ProductIngredientDTO(ProductIngredient productIngredient) {
-        this(
-                productIngredient.getProduct().getId(),
-                productIngredient.getIngredient().getId(),
-                productIngredient.getQuantity()
-        );
+        this(productIngredient.getProduct().getId(), productIngredient.getIngredient().getId(),
+                productIngredient.getQuantity());
     }
 }

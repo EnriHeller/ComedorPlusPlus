@@ -86,8 +86,11 @@ class ProductServiceTest {
     void updateProductChangesOnlyPresentFields() {
         var original = new Product(ID, NAME, DESCRIPTION, PRICE, Set.of(), Set.of(), Set.of());
         when(productRepository.findById(ID)).thenReturn(Optional.of(original));
-        when(productRepository.save(any(Product.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0)); // devuelve el mismo producto actualizado
+        when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0)); // devuelve
+                                                                                                              // el
+                                                                                                              // mismo
+                                                                                                              // producto
+                                                                                                              // actualizado
 
         var updateDTO = new ProductUpdateDTO(Optional.of("Nuevo nombre"), Optional.empty(), Optional.of(120));
         var result = productService.updateProduct(ID, updateDTO);

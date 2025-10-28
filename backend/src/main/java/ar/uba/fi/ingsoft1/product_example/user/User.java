@@ -54,7 +54,8 @@ public class User implements UserDetails, UserCredentials {
     }
 
     // Constructor con todos los campos (para compatibilidad con tests existentes)
-    public User(String username, String surname, String email, Integer age, String gender, String address, String password, String photo) {
+    public User(String username, String surname, String email, Integer age, String gender, String address,
+            String password, String photo) {
         this.username = username;
         this.password = password;
         this.surname = surname;

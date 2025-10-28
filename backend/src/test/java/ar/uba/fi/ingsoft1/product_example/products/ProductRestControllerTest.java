@@ -38,16 +38,11 @@ class ProductRestControllerTest {
         var dto = new ProductDTO(id, name, description, price);
         when(productService.getProductById(id)).thenReturn(Optional.of(dto));
 
-        var request = get("/products/" + id)
-                .contentType(MediaType.APPLICATION_JSON);
+        var request = get("/products/" + id).contentType(MediaType.APPLICATION_JSON);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isOk(),
-                jsonPath("$.id").value(id),
-                jsonPath("$.name").value(name),
-                jsonPath("$.description").value(description),
-                jsonPath("$.price").value(price)
-        );
+        mockMvc.perform(request).andExpectAll(status().isOk(), jsonPath("$.id").value(id),
+                jsonPath("$.name").value(name), jsonPath("$.description").value(description),
+                jsonPath("$.price").value(price));
     }
 
     @Test
@@ -57,8 +52,7 @@ class ProductRestControllerTest {
 
         when(productService.getProductById(id)).thenReturn(Optional.empty());
 
-        var request = get("/products/" + id)
-                .contentType(MediaType.APPLICATION_JSON);
+        var request = get("/products/" + id).contentType(MediaType.APPLICATION_JSON);
 
         mockMvc.perform(request).andExpect(status().isNotFound());
     }
@@ -70,24 +64,19 @@ class ProductRestControllerTest {
         var resultProduct = new ProductDTO(1L, "Name", "Description", 120);
         when(productService.createProduct(newProduct)).thenReturn(resultProduct);
 
-        var request = post("/products")
-                .content("{\"name\":\"Name\",\"description\":\"Description\",\"price\":120}")
+        var request = post("/products").content("{\"name\":\"Name\",\"description\":\"Description\",\"price\":120}")
                 .contentType(MediaType.APPLICATION_JSON);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isCreated(),
-                jsonPath("$.id").value(resultProduct.id()),
+        mockMvc.perform(request).andExpectAll(status().isCreated(), jsonPath("$.id").value(resultProduct.id()),
                 jsonPath("$.name").value(resultProduct.name()),
                 jsonPath("$.description").value(resultProduct.description()),
-                jsonPath("$.price").value(resultProduct.price())
-        );
+                jsonPath("$.price").value(resultProduct.price()));
     }
 
     @Test
     @WithMockUser
     void createProductWithRegularUser() throws Exception {
-        var request = post("/products")
-                .content("{\"name\":\"Name\",\"description\":\"Description\",\"price\":120}")
+        var request = post("/products").content("{\"name\":\"Name\",\"description\":\"Description\",\"price\":120}")
                 .contentType(MediaType.APPLICATION_JSON);
 
         mockMvc.perform(request).andExpect(status().isForbidden());
@@ -96,9 +85,7 @@ class ProductRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createProductWithMalformedJson() throws Exception {
-        var request = post("/products")
-                .content("{")
-                .contentType(MediaType.APPLICATION_JSON);
+        var request = post("/products").content("{").contentType(MediaType.APPLICATION_JSON);
 
         mockMvc.perform(request).andExpect(status().isBadRequest());
     }
@@ -106,9 +93,7 @@ class ProductRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createProductWithBadJson() throws Exception {
-        var request = post("/products")
-                .content("{\"error\":1}")
-                .contentType(MediaType.APPLICATION_JSON);
+        var request = post("/products").content("{\"error\":1}").contentType(MediaType.APPLICATION_JSON);
 
         mockMvc.perform(request).andExpect(status().isBadRequest());
     }

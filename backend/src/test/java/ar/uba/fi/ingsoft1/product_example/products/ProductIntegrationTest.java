@@ -40,13 +40,9 @@ class ProductIntegrationTest {
         productService.createProduct(new ProductCreateDTO(name, description, price));
 
         var request = get("/products").contentType(MediaType.APPLICATION_JSON);
-        mockMvc.perform(request).andExpectAll(
-                status().isOk(),
-                jsonPath("$[0].id").isNumber(),
-                jsonPath("$[0].name").value(name),
-                jsonPath("$[0].description").value(description),
-                jsonPath("$[0].price").value(price)
-        );
+        mockMvc.perform(request).andExpectAll(status().isOk(), jsonPath("$[0].id").isNumber(),
+                jsonPath("$[0].name").value(name), jsonPath("$[0].description").value(description),
+                jsonPath("$[0].price").value(price));
     }
 
     @Test
@@ -56,14 +52,10 @@ class ProductIntegrationTest {
         var description = "Description";
         var price = 150;
 
-        var id = productService.createProduct(
-                new ProductCreateDTO(name1, description, price)
-        ).id();
+        var id = productService.createProduct(new ProductCreateDTO(name1, description, price)).id();
 
-        productService.updateProduct(
-                id,
-                new ProductUpdateDTO(Optional.of(name2), Optional.empty(), Optional.of(price))
-        );
+        productService.updateProduct(id,
+                new ProductUpdateDTO(Optional.of(name2), Optional.empty(), Optional.of(price)));
 
         var response = productService.getProductById(id);
 

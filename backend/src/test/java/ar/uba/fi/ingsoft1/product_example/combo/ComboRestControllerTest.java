@@ -35,9 +35,7 @@ class ComboRestControllerTest {
         var dto = new ComboDTO(1L, "Combo 1", "Desc", 100);
         when(comboService.getComboById(1L)).thenReturn(Optional.of(dto));
 
-        mockMvc.perform(get("/combos/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Combo 1"))
+        mockMvc.perform(get("/combos/1")).andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Combo 1"))
                 .andExpect(jsonPath("$.price").value(100));
     }
 
@@ -47,17 +45,13 @@ class ComboRestControllerTest {
         var dto = new ComboDTO(1L, "Combo A", "Desc", 150);
         when(comboService.createCombo(any())).thenReturn(dto);
 
-        mockMvc.perform(post("/combos")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                            {
-                              "name": "Combo A",
-                              "description": "Desc",
-                              "price": 150
-                            }
-                        """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Combo A"))
+        mockMvc.perform(post("/combos").contentType(MediaType.APPLICATION_JSON).content("""
+                    {
+                      "name": "Combo A",
+                      "description": "Desc",
+                      "price": 150
+                    }
+                """)).andExpect(status().isCreated()).andExpect(jsonPath("$.name").value("Combo A"))
                 .andExpect(jsonPath("$.price").value(150));
     }
 
@@ -88,9 +82,7 @@ class ComboRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createComboWithInvalidJsonReturnsBadRequest() throws Exception {
-        mockMvc.perform(post("/combos")
-                        .content("{")
-                        .contentType(MediaType.APPLICATION_JSON))
+        mockMvc.perform(post("/combos").content("{").contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
     }
 }

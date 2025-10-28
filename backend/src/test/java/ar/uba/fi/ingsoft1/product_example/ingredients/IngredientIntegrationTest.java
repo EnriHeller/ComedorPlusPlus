@@ -38,13 +38,9 @@ class IngredientIntegrationTest {
         var quantity = 5;
         ingredientService.createIngredient(new IngredientCreateDTO(name, quantity));
 
-        mockMvc.perform(get("/ingredients").contentType(MediaType.APPLICATION_JSON))
-                .andExpectAll(
-                        status().isOk(),
-                        jsonPath("$[0].id").isNumber(),
-                        jsonPath("$[0].name").value("Tomate"),
-                        jsonPath("$[0].quantity").value(5)
-                );
+        mockMvc.perform(get("/ingredients").contentType(MediaType.APPLICATION_JSON)).andExpectAll(status().isOk(),
+                jsonPath("$[0].id").isNumber(), jsonPath("$[0].name").value("Tomate"),
+                jsonPath("$[0].quantity").value(5));
     }
 
     @Test

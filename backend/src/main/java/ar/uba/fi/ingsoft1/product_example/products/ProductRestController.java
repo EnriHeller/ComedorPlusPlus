@@ -49,24 +49,18 @@ class ProductRestController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable long id) {
-        return productService.getProductById(id)
-                .map(ResponseEntity::ok)
+        return productService.getProductById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProductDTO createProduct(
-            @Valid @RequestBody ProductCreateDTO data
-    ) {
+    public ProductDTO createProduct(@Valid @RequestBody ProductCreateDTO data) {
         return productService.createProduct(data);
     }
 
     @PatchMapping("/{id}")
-    public Optional<ProductDTO> updateProduct(
-            @PathVariable Long id,
-            @Valid @RequestBody ProductUpdateDTO data
-    ) {
+    public Optional<ProductDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductUpdateDTO data) {
         return productService.updateProduct(id, data);
     }
 

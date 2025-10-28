@@ -65,8 +65,7 @@ class OrderServiceTest {
         // Aseguramos que el ORDER tenga id
         ORDER.setId(1L);
 
-        when(orderRepository.findByNameContaining("Ped"))
-                .thenReturn(List.of(ORDER));
+        when(orderRepository.findByNameContaining("Ped")).thenReturn(List.of(ORDER));
 
         var result = orderService.getOrdersByName(new OrderSearchDTO(Optional.of("Ped")));
         assertEquals(1, result.size());

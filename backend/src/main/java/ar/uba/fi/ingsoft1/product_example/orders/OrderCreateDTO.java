@@ -6,10 +6,7 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.validation.constraints.PositiveOrZero;
 
 @Validated
-public record OrderCreateDTO(
-        @NonNull String name,
-        @NonNull @PositiveOrZero Integer price
-) {
+public record OrderCreateDTO(@NonNull String name, @NonNull @PositiveOrZero Integer price) {
     public Order asOrder() {
         return new Order(name, price);
     }
