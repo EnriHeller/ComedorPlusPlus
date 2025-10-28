@@ -13,9 +13,12 @@ import { ProductsResponse } from "@/utils/interfaces/services.ts";
 
 import ModalConfigs from "../CustomModal/ModalConfigs";
 import { ProductModal } from "../ProductModal/ProductModal";
+import {useDebounce} from "@/utils/helpers/useDeboucedSearch.ts";
 
 const MenuModule = () => {
   const [products, setProducts] = useState<ProductsResponse[] | undefined>(undefined);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 500);
   const getToken = useAccessTokenGetter();
   const [openProductModal, setOpenProductModal] = useState<boolean>(false);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
@@ -23,23 +26,34 @@ const MenuModule = () => {
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
 
-  const fetchData = async () => {
-    try {
-      const token = await getToken();
-      const response = await productsService.getProducts(token);
-      const products = await handleResponse(response, (json) => json as ProductsResponse[]);
-      const combosRes = await combosService.getCombos(token);
-      const combos = await handleResponse(combosRes, (json) => json as ProductsResponse[]);
+    const fetchData = async (filter?: string) => {
+        try {
+            setProducts([])
+            const token = await getToken();
+            const [productsRes, combosRes] = await Promise.all([
+                productsService.getProducts(token, filter),
+                combosService.getCombos(token, filter)
+            ]);
 
-      setProducts([...(products ?? []), ...(combos ?? [])]);
-    } catch (error) {
-      showSnackbar("No se pudieron cargar los productos", "error", "Por favor, intente nuevamente más tarde.");
-    }
-  };
+            const fetchedProducts = await handleResponse(productsRes, (json) => json as ProductsResponse[]);
+            const fetchedCombos = await handleResponse(combosRes, (json) => json as ProductsResponse[]);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+            setProducts([
+                ...(fetchedProducts ?? []),
+                ...(fetchedCombos ?? []),
+            ]);
+        } catch (error) {
+            showSnackbar("No se pudieron cargar los productos", "error", "Por favor, intente nuevamente más tarde.");
+        }
+    };
+
+    useEffect(() => {
+        fetchData(debouncedSearch || undefined);
+    }, [debouncedSearch]);
+
+    const handleSearch = (query: string) => {
+        setSearchQuery(query);
+    };
 
   return (
     <Stack
@@ -60,7 +74,7 @@ const MenuModule = () => {
         onClose={closeSnackbar}
       />
       <Modals />
-      <SearchBar />
+      <SearchBar onSearch={handleSearch} />
       <Grid
         container
         spacing={{ xs: 1.5, sm: 2, md: 3 }}
