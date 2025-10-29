@@ -62,4 +62,12 @@ public class ProductIngredientRestController {
     ) throws ItemNotFoundException {
         productIngredientService.delete(productId, ingredientId);
     }
+
+    @PostMapping("/batch")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<ProductIngredientDTO> createBatch(
+            @NonNull @RequestBody ProductIngredientBatchCreateDTO data
+    ) {
+        return productIngredientService.createBatch(data);
+    }
 }

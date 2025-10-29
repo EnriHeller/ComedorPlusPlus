@@ -110,6 +110,7 @@ const MenuModule = () => {
               name={product.name}
               price={String(product.price)}
               photo={product.photo}
+              type={product.type}
               setOpenModal={() => {
                 setSelectedProduct(product);
                 setOpenProductModal(true);
@@ -129,6 +130,7 @@ const MenuModule = () => {
           photo={selectedProduct.photo}
           description={selectedProduct.description}
           setSelectedProduct={setSelectedProduct}
+          type={selectedProduct.type}
         />
       )}
     </Stack>

@@ -103,6 +103,7 @@ export const IngredientsPage = () => {
             width: "100%",
             overflow: "auto",
             minWidth: 0,
+            paddingX: "2rem",
           }}
         >
           <GestorModule

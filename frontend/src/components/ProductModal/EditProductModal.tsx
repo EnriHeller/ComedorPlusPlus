@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, Stack } from "@mui/material";
 import { FC, useState } from "react";
 
-import {CloseButton, FieldsInput, FinalButton, ModalTitle, TypeSelector} from "@/components/CustomModal/Utils.tsx";
+import { CloseButton, FieldsInput, FinalButton, ModalTitle } from "@/components/CustomModal/Utils.tsx";
 import { UploadImage } from "@/components/CustomModal/uploadImage.tsx";
 import { combosService } from "@/services/CombosService.ts";
 import { productsService } from "@/services/ProductService.ts";
@@ -22,7 +22,6 @@ export const EditProductModal: FC<EditProductModalProps> = ({
   const [price, setPrice] = useState("");
   const getToken = useAccessTokenGetter();
   const [stock, setStock] = useState("");
-  const [productType, setProductType] = useState<"READY" | "PREPARED">("READY");
   const text = type === "product" ? "producto" : "combo";
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -124,7 +123,6 @@ export const EditProductModal: FC<EditProductModalProps> = ({
           <ModalTitle title={`Editar ${text}`} />
           <UploadImage setImage={setImage} setPreview={setPreview} preview={preview} />
           <FieldsInput fields={fields} />
-          <TypeSelector productType={productType} setProductType={setProductType}/>
           <FinalButton handleOnClick={handleOnClick} text={"Guardar Cambios"} />
         </Stack>
       </DialogContent>

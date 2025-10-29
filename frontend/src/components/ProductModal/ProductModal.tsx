@@ -1,24 +1,46 @@
 import { Box, Dialog, DialogContent, Stack, Typography } from "@mui/material";
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 
+import { ingredientsService } from "@/services/IngredientService.ts";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { ProductIngredientResponse } from "@/utils/interfaces/components/ingredientCard.ts";
 import { ProductModalProps } from "@/utils/interfaces/components/productCard";
 
 import { CloseButton } from "../CustomModal/Utils";
 
 export const ProductModal: FC<ProductModalProps> = ({
+  id,
   name,
   price,
+  type,
   setOpenModal,
   description,
   photo,
   open,
   setSelectedProduct,
 }) => {
-    const imageUrl = photo?.startsWith('data:')
-        ? photo
-        : photo
-            ? `data:image/jpeg;base64,${photo}`
-            : undefined;
+  const getToken = useAccessTokenGetter();
+  const [ingredients, setIngredients] = useState<ProductIngredientResponse[] | undefined>(undefined);
+  const handleResponse = useHandleResponse();
+
+  const fetchIngredients = async () => {
+    if (type === "READY") return;
+    try {
+      const token = await getToken();
+      const res = await ingredientsService.getIngredientsOf(token, id);
+      const ingr = await handleResponse(res, (json) => json as ProductIngredientResponse[]);
+      setIngredients(ingr);
+    } catch (err) {
+      setIngredients([]);
+    }
+  };
+
+  useEffect(() => {
+    if (open && id) {
+      fetchIngredients();
+    }
+  }, [id, open]);
+
   return (
     <Dialog
       open={open}
@@ -52,7 +74,7 @@ export const ProductModal: FC<ProductModalProps> = ({
 
         <Box
           component="img"
-          src={imageUrl}
+          src={photo}
           sx={{
             width: "100%",
             height: { xs: "150px", sm: "180px", md: "200px" },
@@ -104,8 +126,23 @@ export const ProductModal: FC<ProductModalProps> = ({
               fontSize: { xs: "0.875rem", sm: "1rem" },
             }}
           >
-            {description}
+            Descripción: {description}
           </Typography>
+
+          {type === "PREPARED" && (
+            <>
+              <Typography variant="subtitle1" fontWeight={600}>
+                Ingredientes:
+              </Typography>
+              <Stack direction="row" flexWrap="wrap" gap={0.5}>
+                {ingredients?.map((i) => (
+                  <Typography key={i.ingredientId} variant="body2" color="text.secondary">
+                    {i.ingredientName}
+                  </Typography>
+                ))}
+              </Stack>
+            </>
+          )}
         </Stack>
       </DialogContent>
     </Dialog>
