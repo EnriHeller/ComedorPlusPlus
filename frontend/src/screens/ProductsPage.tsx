@@ -76,20 +76,24 @@ export const ProductsPage = () => {
 
   const columns: ColumnDef<any>[] = [
     { accessorKey: "id", header: "ID" },
-    { accessorKey: "name", header: "Nombre", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
+    {
+      accessorKey: "name",
+      header: "Nombre",
+      cell: ({ row }) => <> {row.original.name ? shortName(row.original.name, 11) : '-'}</>,
+    },
     { accessorKey: "price", header: "Precio" },
     { accessorKey: "stock", header: "Stock" },
     {
-      accessorKey: "description",
-      header: "Descripción",
-      cell: ({ row }) => <>{shortName(row.original.description, 11)}</>,
+        accessorKey: "description",
+        header: "Descripción",
+        cell: ({ row }) => <>{row.original.description ? shortName(row.original.description, 11) : '-'}</>,
     },
     {
       accessorKey: "type",
       header: "Tipo",
       cell: ({ row }) => PRODUCT_TYPE[row.original.type as ProductType],
     },
-    { accessorKey: "photoUrl", header: "Imagen", cell: ({ row }) => <>{shortName(row.original.photoUrl, 11)}</> },
+    { accessorKey: "photoUrl", header: "Imagen", cell: ({ row }) => <>{row.original.photoUrl ? shortName(row.original.photoUrl, 11) : '-'}</> },
     {
       accessorKey: "ingredients",
       header: "Ingredientes",
