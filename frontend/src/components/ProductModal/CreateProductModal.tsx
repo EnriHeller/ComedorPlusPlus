@@ -1,7 +1,7 @@
-import { Dialog, DialogContent, Stack } from "@mui/material";
+import {Dialog, DialogContent, Stack} from "@mui/material";
 import { FC, useState } from "react";
 
-import { CloseButton, FieldsInput, FinalButton, ModalTitle } from "@/components/CustomModal/Utils.tsx";
+import {CloseButton, FieldsInput, FinalButton, ModalTitle, TypeSelector} from "@/components/CustomModal/Utils.tsx";
 import { UploadImage } from "@/components/CustomModal/uploadImage.tsx";
 import { combosService } from "@/services/CombosService.ts";
 import { productsService } from "@/services/ProductService.ts";
@@ -13,6 +13,8 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
+  const [stock, setStock] = useState("");
+  const [productType, setProductType] = useState<"READY" | "PREPARED">("READY");
   const getToken = useAccessTokenGetter();
   const text = type === "product" ? "producto" : "combo";
   const [image, setImage] = useState<File | null>(null);
@@ -22,51 +24,57 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
     { label: "Nombre", value: name, onChange: setName, multiline: false, required: true },
     { label: "Precio", value: price, onChange: setPrice, multiline: false, required: true },
     { label: "Descripción", value: description, onChange: setDescription, multiline: true, required: false },
+    { label: "Stock", value: stock, onChange: setStock, multiline: true, required: false },
   ];
 
-  const handleClose = () => {
-    setName("");
-    setDescription("");
-    setPrice("");
-    setImage(null);
-    setPreview(null);
-    setOpenModal(!open);
-  };
-  const handleOnClick = async () => {
-    try {
-      const token = await getToken();
-      const body: any = {};
+    const handleClose = () => {
+        setName("");
+        setDescription("");
+        setPrice("");
+        setStock("");
+        setProductType("READY");
+        setImage(null);
+        setPreview(null);
+        setOpenModal(!open);
+    };
 
-      if (name) body.name = name;
-      if (description) body.description = description;
-      if (price) body.price = price;
-      if (image) {
-        const base64 = await toBase64(image);
-        body.image = base64;
-        body.imageName = image.name;
-      }
+    const handleOnClick = async () => {
+        try {
+            const token = await getToken();
+            const body: any = {};
 
-      let res;
-      if (type === "product") {
-        res = await productsService.createProduct(token, body);
-      } else {
-        res = await combosService.createCombo(token, body);
-      }
+            if (name) body.name = name;
+            if (description) body.description = description;
+            if (price) body.price = price;
+            if (stock) body.stock = stock;
+            if (productType) body.type = productType;
+            if (image) {
+                const base64 = await toBase64(image);
+                body.photo = base64;
+                body.photoUrl = image.name;
+            }
 
-      if (!res.ok) {
-        throw new Error("Error desconocido");
-      }
-      onSuccess?.();
-      handleClose();
-    } catch (err: any) {
-      showSnackbar(
-        "No se pudo crear el producto",
-        "error",
-        "Por favor, verifique los datos e intente nuevamente más tarde.",
-      );
-      handleClose();
-    }
-  };
+            let res;
+            if (type === "product") {
+                res = await productsService.createProduct(token, body);
+            } else {
+                res = await combosService.createCombo(token, body);
+            }
+
+            if (!res.ok) {
+                throw new Error("Error desconocido");
+            }
+            onSuccess?.();
+            handleClose();
+        } catch (err: any) {
+            showSnackbar(
+                "No se pudo crear el producto",
+                "error",
+                "Por favor, verifique los datos e intente nuevamente más tarde.",
+            );
+            handleClose();
+        }
+    };
 
   return (
     <Dialog
@@ -113,6 +121,9 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
           <ModalTitle title={`Crear nuevo ${text}`} />
           <UploadImage setImage={setImage} setPreview={setPreview} preview={preview} />
           <FieldsInput fields={fields} />
+
+            <TypeSelector productType={productType} setProductType={setProductType}/>
+
           <FinalButton handleOnClick={handleOnClick} text={"Crear producto"} />
         </Stack>
       </DialogContent>

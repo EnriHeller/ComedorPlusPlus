@@ -1,9 +1,8 @@
-import { Box, Dialog, DialogContent, Stack } from "@mui/material";
+import { Dialog, DialogContent, Stack } from "@mui/material";
 import { FC, useState } from "react";
 
-import { CloseButton, FinalButton, ModalTitle } from "@/components/CustomModal/Utils.tsx";
+import {CloseButton, FieldsInput, FinalButton, ModalTitle, TypeSelector} from "@/components/CustomModal/Utils.tsx";
 import { UploadImage } from "@/components/CustomModal/uploadImage.tsx";
-import { CustomTextField } from "@/components/CustomTextField/CustomTextField.tsx";
 import { combosService } from "@/services/CombosService.ts";
 import { productsService } from "@/services/ProductService.ts";
 import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
@@ -22,6 +21,8 @@ export const EditProductModal: FC<EditProductModalProps> = ({
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const getToken = useAccessTokenGetter();
+  const [stock, setStock] = useState("");
+  const [productType, setProductType] = useState<"READY" | "PREPARED">("READY");
   const text = type === "product" ? "producto" : "combo";
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -30,6 +31,7 @@ export const EditProductModal: FC<EditProductModalProps> = ({
     { label: "Nombre", value: name, onChange: setName, multiline: false },
     { label: "Precio", value: price, onChange: setPrice, multiline: false },
     { label: "Descripción", value: description, onChange: setDescription, multiline: true },
+    { label: "Stock", value: stock, onChange: setStock, multiline: true, required: false },
   ];
 
   const handleClose = () => {
@@ -53,8 +55,8 @@ export const EditProductModal: FC<EditProductModalProps> = ({
       if (price) body.price = price;
       if (image) {
         const base64 = await toBase64(image);
-        body.image = base64;
-        body.imageName = image.name;
+        body.photo = base64;
+        body.photoUrl = image.name;
       }
 
       let res;
@@ -121,17 +123,8 @@ export const EditProductModal: FC<EditProductModalProps> = ({
         >
           <ModalTitle title={`Editar ${text}`} />
           <UploadImage setImage={setImage} setPreview={setPreview} preview={preview} />
-          {fields.map((field, index) => (
-            <Box key={index} sx={{ width: "100%", boxSizing: "border-box" }}>
-              <CustomTextField
-                label={field.label}
-                value={field.value}
-                onChange={field.onChange}
-                multiline={field.multiline}
-                required={false}
-              />
-            </Box>
-          ))}
+          <FieldsInput fields={fields} />
+          <TypeSelector productType={productType} setProductType={setProductType}/>
           <FinalButton handleOnClick={handleOnClick} text={"Guardar Cambios"} />
         </Stack>
       </DialogContent>

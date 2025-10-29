@@ -17,28 +17,42 @@ import java.util.Set;
 @AllArgsConstructor
 public class Product {
 
-        @Id
-        @GeneratedValue
-        private Long id;
+    @Id
+    @GeneratedValue
+    private Long id;
 
-        private String name;
+    private String name;
 
-        private String description;
+    private Integer stock;
 
-        private Integer price;
+    @Lob // para permitir cadenas grandes (base64)
+    private String photo;
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-        private Set<ComboProduct> comboProducts = new HashSet<>();
+    private String description;
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-        private Set<ProductIngredient> productIngredients = new HashSet<>();
+    private Double price;
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-        private Set<OrderProduct> orderProduct = new HashSet<>();
+    private String photoUrl;
 
-        public Product(String name, String description, Integer price) {
-                this.name = name;
-                this.description = description;
-                this.price = price;
-        }
+    @Enumerated(EnumType.STRING)
+    private ProductType type;
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ComboProduct> comboProducts = new HashSet<>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProductIngredient> productIngredients = new HashSet<>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<OrderProduct> orderProduct = new HashSet<>();
+
+    public Product(String name, Integer stock, String photo, String description, Double price, ProductType type, String photoUrl) {
+        this.name = name;
+        this.stock = stock;
+        this.photo = photo;
+        this.description = description;
+        this.price = price;
+        this.type = type;
+        this.photoUrl = photoUrl;
+    }
 }

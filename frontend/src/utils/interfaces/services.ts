@@ -3,6 +3,7 @@ export interface ProductsResponse {
     name: string,
     description: string,
     price: number;
+    photo: string;
 }
 
 export interface ProductsReq {

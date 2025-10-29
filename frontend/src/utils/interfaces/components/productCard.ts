@@ -2,6 +2,7 @@ export interface Product {
     id: number;
     name: string;
     price: string;
+    photo: string;
 }
 
 export interface ProductCardProps extends Product {

@@ -70,7 +70,9 @@ export const ProductsPage = () => {
     { accessorKey: "name", header: "Nombre", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
     { accessorKey: "price", header: "Precio" },
     { accessorKey: "stock", header: "Stock" },
-    { accessorKey: "description", header: "Descripción" },
+    { accessorKey: "description", header: "Descripción", cell: ({ row }) => <>{shortName(row.original.description, 11)}</> },
+    { accessorKey: "type", header: "Tipo" },
+    { accessorKey: "photoUrl", header: "Imagen", cell: ({ row }) => <>{shortName(row.original.photoUrl, 11)}</> },
     {
       accessorKey: "actions",
       header: "Acciones",

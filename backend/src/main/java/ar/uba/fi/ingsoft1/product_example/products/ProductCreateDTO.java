@@ -4,15 +4,20 @@ import lombok.NonNull;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
 @Validated
-record ProductCreateDTO(
+public record ProductCreateDTO(
         @NotBlank @NonNull String name,
-        @NonNull String description,
-        @PositiveOrZero @NonNull Integer price
+        @PositiveOrZero @NotNull Integer stock,
+        String photo,
+        @NotBlank @NonNull String description,
+        @PositiveOrZero @NotNull Double price,
+        @NotNull ProductType type,
+        String photoUrl
 ) {
     public Product asProduct() {
-        return new Product(name, description, price);
+        return new Product(name, stock, photo, description, price, type, photoUrl);
     }
 }

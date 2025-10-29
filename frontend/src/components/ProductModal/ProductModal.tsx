@@ -1,20 +1,24 @@
 import { Box, Dialog, DialogContent, Stack, Typography } from "@mui/material";
 import { FC } from "react";
 
-import { images } from "@/utils/constants/products";
 import { ProductModalProps } from "@/utils/interfaces/components/productCard";
 
 import { CloseButton } from "../CustomModal/Utils";
 
 export const ProductModal: FC<ProductModalProps> = ({
-  id,
   name,
   price,
   setOpenModal,
   description,
+  photo,
   open,
   setSelectedProduct,
 }) => {
+    const imageUrl = photo?.startsWith('data:')
+        ? photo
+        : photo
+            ? `data:image/jpeg;base64,${photo}`
+            : undefined;
   return (
     <Dialog
       open={open}
@@ -48,7 +52,7 @@ export const ProductModal: FC<ProductModalProps> = ({
 
         <Box
           component="img"
-          src={images[id]}
+          src={imageUrl}
           sx={{
             width: "100%",
             height: { xs: "150px", sm: "180px", md: "200px" },
