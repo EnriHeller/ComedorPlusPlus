@@ -1,4 +1,4 @@
-import { Box, Grid, Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { useEffect, useState } from "react";
 
 import PromoCarousel from "@/components/Carousel/PromoCarousel.tsx";
@@ -37,15 +37,15 @@ const MenuModule = () => {
         combosService.getCombos(token, filter),
       ]);
 
-        const fetchedProducts = (await handleResponse(productsRes, (json) => json as ProductsResponse[]))?.map(p => ({
-            ...p,
-            _category: 'product'
-        }));
+      const fetchedProducts = (await handleResponse(productsRes, (json) => json as ProductsResponse[]))?.map((p) => ({
+        ...p,
+        _category: "product",
+      }));
 
-        const fetchedCombos = (await handleResponse(combosRes, (json) => json as ProductsResponse[]))?.map(c => ({
-            ...c,
-            _category: 'combo'
-        }));
+      const fetchedCombos = (await handleResponse(combosRes, (json) => json as ProductsResponse[]))?.map((c) => ({
+        ...c,
+        _category: "combo",
+      }));
 
       setProducts([...(fetchedProducts ?? []), ...(fetchedCombos ?? [])]);
     } catch (error) {
@@ -63,12 +63,17 @@ const MenuModule = () => {
 
   return (
     <Stack
-      marginTop={{ xs: "0.5rem", sm: "1rem" }}
-      marginX={{ xs: "0.5rem", sm: "1rem" }}
+      marginTop={{ xs: "0.25rem", sm: "0.5rem" }} // Reducido el margin top
       width="100%"
       height="100%"
-      gap={{ xs: "1rem", sm: "1.5rem" }}
-      sx={{ overflowY: "auto", overflowX: "hidden" }}
+      gap={{ xs: "0.5rem", sm: "1rem" }} // Reducido el gap
+      sx={{
+        overflowY: "auto",
+        overflowX: "hidden",
+        display: "flex",
+        alignItems: "flex-start", // Cambiado de center a flex-start
+        justifyContent: "flex-start", // Cambiado de center a flex-start
+      }}
     >
       <CustomSnackbar
         description={snackBarProps.description}
@@ -80,52 +85,74 @@ const MenuModule = () => {
         onClose={closeSnackbar}
       />
       <Modals />
-      <Stack
-        display="flex"
-        flexDirection="row"
-        gap="1rem"
-        alignItems="center"
-        flexWrap="wrap"
+
+      {/* Contenedor centrado para todo el contenido */}
+      <Box
         sx={{
-          width: { xs: "85%", sm: "97%" },
-          flexWrap: { xs: "nowrap", sm: "nowrap" },
-          paddingRight: { xs: "1rem", sm: "0" },
-          paddingX: { xs: "2.5rem", sm: "0" },
+          width: "80vw", // Cambiado a 80vw como pediste
+          margin: "0 auto", // Centrado horizontal
+          padding: { xs: "0.5rem", sm: "1rem" }, // Reducido el padding
+          display: "flex",
+          flexDirection: "column",
+          gap: { xs: "0.5rem", sm: "1rem" }, // Reducido el gap
         }}
       >
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <SearchBar onSearch={handleSearch} />
-        </Box>
-        <CartButton onClick={() => setCartOpen(true)} />
-        <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-      </Stack>
-      <Grid
-        container
-        spacing={{ xs: 1.5, sm: 2, md: 3 }}
-        sx={{
-          paddingRight: { xs: 0, sm: "0.5rem" },
-          paddingBottom: { xs: "1rem", sm: "2rem" },
-        }}
-      >
-        <Box sx={{ width: "97%", flexShrink: 0, marginBottom: "1rem" }}>
+        <Stack
+          display="flex"
+          flexDirection="row"
+          gap="1rem"
+          alignItems="center"
+          flexWrap="wrap"
+          sx={{
+            width: "100%",
+            flexWrap: { xs: "nowrap", sm: "nowrap" },
+          }}
+        >
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <SearchBar onSearch={handleSearch} />
+          </Box>
+          <CartButton onClick={() => setCartOpen(true)} />
+          <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+        </Stack>
+
+        {/* Carrusel */}
+        <Box sx={{ width: "100%", marginBottom: "0.5rem" }}>
           <PromoCarousel promotions={[]} />
         </Box>
-        {products?.map((product) => (
-          <Grid item key={product.id} xs={12} sm={6} md={4} lg={3} {...({} as any)}>
-            <ProductCard
-              id={product.id}
-              name={product.name}
-              price={String(product.price)}
-              photo={product.photo}
-              type={product.type}
-              setOpenModal={() => {
-                setSelectedProduct(product);
-                setOpenProductModal(true);
-              }}
-            />
-          </Grid>
-        ))}
-      </Grid>
+
+        {/* Grid de productos usando CSS Grid */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, 1fr)",
+              md: "repeat(3, 1fr)",
+              lg: "repeat(4, 1fr)",
+              xl: "repeat(5, 1fr)", // Agregué una columna más para pantallas muy grandes
+            },
+            gap: { xs: 1, sm: 1.5, md: 2 }, // Reducido el gap
+            width: "100%",
+            paddingBottom: { xs: "0.5rem", sm: "1rem" }, // Reducido el padding bottom
+          }}
+        >
+          {products?.map((product) => (
+            <Box key={product.id}>
+              <ProductCard
+                id={product.id}
+                name={product.name}
+                price={String(product.price)}
+                photo={product.photo}
+                type={product.type}
+                setOpenModal={() => {
+                  setSelectedProduct(product);
+                  setOpenProductModal(true);
+                }}
+              />
+            </Box>
+          ))}
+        </Box>
+      </Box>
 
       {selectedProduct && (
         <ProductModal

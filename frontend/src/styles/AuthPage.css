@@ -305,6 +305,27 @@ body {
   background-color: rgba(36, 16, 35, 0.08) !important;
 }
 
+/* Estilos para los alerts de error y éxito */
+.forgot-password-page .MuiAlert-standardError, .error-message {
+  background-color: var(--color-light) !important;
+  color: var(--color-secondary) !important;
+  border: 2px solid var(--color-secondary) !important;
+}
+
+.forgot-password-page .MuiAlert-standardError .MuiAlert-icon {
+  color: var(--color-secondary) !important;
+}
+
+.forgot-password-page .MuiAlert-standardSuccess {
+  background-color: var(--color-light) !important;
+  color: var(--color-primary) !important;
+  border: 2px solid var(--color-primary) !important;
+}
+
+.forgot-password-page .MuiAlert-standardSuccess .MuiAlert-icon {
+  color: var(--color-primary) !important;
+}
+
 @keyframes subtleFadeIn {
   from {
     opacity: 0;
