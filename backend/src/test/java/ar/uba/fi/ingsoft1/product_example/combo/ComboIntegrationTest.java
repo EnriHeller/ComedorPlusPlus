@@ -29,16 +29,15 @@ class ComboIntegrationTest {
     void getAllReturnsCreatedCombo() throws Exception {
         comboService.createCombo(new ComboCreateDTO("Combo Test", "Desc", 100));
 
-        mockMvc.perform(get("/combos").contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].name").value("Combo Test"))
-                .andExpect(jsonPath("$[0].price").value(100));
+        mockMvc.perform(get("/combos").contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Combo Test")).andExpect(jsonPath("$[0].price").value(100));
     }
 
     @Test
     void getReturnsLatestUpdate() {
         var id = comboService.createCombo(new ComboCreateDTO("First", "Desc", 100)).id();
-        comboService.updateCombo(id, new ComboUpdateDTO(Optional.of("Updated"), Optional.of("New Desc"), Optional.of(150)));
+        comboService.updateCombo(id,
+                new ComboUpdateDTO(Optional.of("Updated"), Optional.of("New Desc"), Optional.of(150)));
 
         var response = comboService.getComboById(id);
         assertEquals("Updated", response.orElseThrow().name());

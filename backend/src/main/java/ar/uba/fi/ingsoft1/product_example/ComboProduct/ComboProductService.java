@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -23,13 +22,8 @@ class ComboProductService {
         return new ComboProductDTO(comboProductRepository.save(product));
     }
 
-
     public List<ComboProductDTO> getComboProductsByComboId(Long comboId) {
-        return comboProductRepository
-                .findByCombo_Id(comboId)
-                .stream()
-                .map(ComboProductDTO::new)
-                .toList();
+        return comboProductRepository.findByCombo_Id(comboId).stream().map(ComboProductDTO::new).toList();
     }
 
     public ComboProductDTO getComboProductByIds(Long comboId, Long productId) throws ItemNotFoundException {
@@ -41,8 +35,8 @@ class ComboProductService {
         return new ComboProductDTO(comboProduct);
     }
 
-
-    public ComboProductDTO updateComboProduct(Long comboId, Long productId, ComboProductUpdateDTO data) throws ItemNotFoundException {
+    public ComboProductDTO updateComboProduct(Long comboId, Long productId, ComboProductUpdateDTO data)
+            throws ItemNotFoundException {
         var id = new ComboProductPK(comboId, productId);
 
         var comboProduct = comboProductRepository.findById(id)
@@ -53,13 +47,8 @@ class ComboProductService {
         return new ComboProductDTO(comboProductRepository.save(comboProduct));
     }
 
-
     public List<ComboProductDTO> getComboProductsByComboName(ComboProductSearchDTO filter) {
-        return comboProductRepository.
-                findByCombo_name(filter.name().get())
-                .stream()
-                .map(ComboProductDTO::new)
-                .toList();
+        return comboProductRepository.findByCombo_name(filter.name().get()).stream().map(ComboProductDTO::new).toList();
 
     }
 
@@ -72,8 +61,5 @@ class ComboProductService {
 
         comboProductRepository.deleteById(id);
     }
-
-
-
 
 }

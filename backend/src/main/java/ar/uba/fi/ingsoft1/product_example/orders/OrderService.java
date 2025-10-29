@@ -16,17 +16,11 @@ class OrderService {
     private final OrderRepository orderRepository;
 
     public List<OrderDTO> getOrdersByName(OrderSearchDTO filter) {
-        return orderRepository
-                .findByNameContaining(filter.name().orElse(""))
-                .stream()
-                .map(OrderDTO::new)
-                .toList();
+        return orderRepository.findByNameContaining(filter.name().orElse("")).stream().map(OrderDTO::new).toList();
     }
 
     public Optional<OrderDTO> getOrderById(Long id) {
-        return orderRepository
-                .findById(id)
-                .map(OrderDTO::new);
+        return orderRepository.findById(id).map(OrderDTO::new);
     }
 
     public OrderDTO createOrder(OrderCreateDTO data) {
@@ -34,12 +28,8 @@ class OrderService {
         return new OrderDTO(orderRepository.save(order));
     }
 
-
     public Optional<OrderDTO> updateOrder(Long id, OrderUpdateDTO update) {
-        return orderRepository.findById(id)
-                .map(update::applyTo)
-                .map(orderRepository::save)
-                .map(OrderDTO::new);
+        return orderRepository.findById(id).map(update::applyTo).map(orderRepository::save).map(OrderDTO::new);
     }
 
     public void deleteOrder(Long id) throws ItemNotFoundException {

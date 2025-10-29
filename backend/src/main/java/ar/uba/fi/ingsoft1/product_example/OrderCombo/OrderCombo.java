@@ -26,6 +26,7 @@ public class OrderCombo {
     @JoinColumn(name = "combo_id")
     private Combo combo;
 
+    @Column(nullable = false)
     private Integer quantity;
 
     public OrderCombo(Order order, Combo combo, Integer quantity) {

@@ -11,6 +11,8 @@ import {EmployeesPage} from "@/screens/EmployeesPage.tsx";
 import {PromotionsPage} from "@/screens/PromotionsPage.tsx";
 import {CombosPage} from "@/screens/CombosPage.tsx";
 import {OrdersGestorPage} from "@/screens/OrdersGestorPage.tsx";
+import {ForgotPasswordPage} from "@/screens/ForgotPasswordPage.tsx";
+import {ResetPasswordPage} from "@/screens/ResetPasswordPage.tsx";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -60,6 +62,12 @@ export const Navigation = () => {
           <Route path="/auth">
             <AuthPage />
           </Route>
+          <Route path="/forgot-password">
+            <ForgotPasswordPage />
+          </Route> 
+          <Route path="/reset-password">
+            <ResetPasswordPage />
+          </Route> 
           <Route>
             <Redirect href="/auth" />
           </Route>

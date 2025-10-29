@@ -9,17 +9,10 @@ import jakarta.validation.constraints.Positive;
 import java.util.function.LongFunction;
 
 @Validated
-public record ProductIngredientCreateDTO(
-        @Positive @NonNull Double quantity,
-        long productId,
-        long ingredientId
-) {
-    public ProductIngredient asProductIngredient(LongFunction<Product> getProduct, LongFunction<Ingredient> getIngredient) {
-        return new ProductIngredient(
-                new ProductIngredientPK(productId, ingredientId),
-                getProduct.apply(productId),
-                getIngredient.apply(ingredientId),
-                quantity
-        );
+public record ProductIngredientCreateDTO(@Positive @NonNull Double quantity, long productId, long ingredientId) {
+    public ProductIngredient asProductIngredient(LongFunction<Product> getProduct,
+            LongFunction<Ingredient> getIngredient) {
+        return new ProductIngredient(new ProductIngredientPK(productId, ingredientId), getProduct.apply(productId),
+                getIngredient.apply(ingredientId), quantity);
     }
 }

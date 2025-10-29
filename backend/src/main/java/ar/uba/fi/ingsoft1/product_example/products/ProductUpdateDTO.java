@@ -4,11 +4,7 @@ import java.util.Optional;
 
 import jakarta.validation.constraints.PositiveOrZero;
 
-record ProductUpdateDTO(
-        Optional<String> name,
-        Optional<String> description,
-        @PositiveOrZero Optional<Integer> price
-) {
+record ProductUpdateDTO(Optional<String> name, Optional<String> description, @PositiveOrZero Optional<Integer> price) {
     public Product applyTo(Product product) {
         name.ifPresent(product::setName);
         description.ifPresent(product::setDescription);
@@ -16,4 +12,3 @@ record ProductUpdateDTO(
         return product;
     }
 }
-

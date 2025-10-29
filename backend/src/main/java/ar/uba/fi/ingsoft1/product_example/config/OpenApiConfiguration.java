@@ -16,18 +16,9 @@ import java.util.HashSet;
 
 import static ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig.PUBLIC_ENDPOINTS;
 
-@OpenAPIDefinition(
-        info = @Info(title = "Simple Product App Backend"),
-        servers = {
-            @Server(url = "http://localhost:20100/api", description = "Default Server URL")
-        }
-)
-@SecurityScheme(
-        name = OpenApiConfiguration.BEARER_AUTH_SCHEME_KEY,
-        type = SecuritySchemeType.HTTP,
-        scheme = "bearer",
-        bearerFormat = "JWT"
-)
+@OpenAPIDefinition(info = @Info(title = "Simple Product App Backend"), servers = {
+        @Server(url = "http://localhost:20100/api", description = "Default Server URL")})
+@SecurityScheme(name = OpenApiConfiguration.BEARER_AUTH_SCHEME_KEY, type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 @Component
 public class OpenApiConfiguration {
 
@@ -38,9 +29,10 @@ public class OpenApiConfiguration {
         return openApi -> {
             var tags = new HashSet<String>();
 
-            // Iterate over what spring calls controllers (OpenAPI paths) and paths (OpenAPI operations)
-            for (var entry: openApi.getPaths().entrySet()) {
-                for (var operation: entry.getValue().readOperations()) {
+            // Iterate over what spring calls controllers (OpenAPI paths) and paths (OpenAPI
+            // operations)
+            for (var entry : openApi.getPaths().entrySet()) {
+                for (var operation : entry.getValue().readOperations()) {
                     tags.addAll(operation.getTags());
                     if (Arrays.asList(PUBLIC_ENDPOINTS).contains(entry.getKey())) {
                         operation.getResponses().remove("403");
@@ -50,10 +42,7 @@ public class OpenApiConfiguration {
                 }
             }
 
-            openApi.setTags(tags.stream()
-                    .sorted()
-                    .map(name -> new Tag().name(name))
-                    .toList());
+            openApi.setTags(tags.stream().sorted().map(name -> new Tag().name(name)).toList());
         };
     }
 }

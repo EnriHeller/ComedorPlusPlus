@@ -22,7 +22,7 @@ import java.util.List;
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions"};
+    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions", "/email/forgot-password", "/email/reset-password"};
 
     private final JwtAuthFilter authFilter;
 
@@ -46,6 +46,7 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.POST, "/brands").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/email").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/products").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/orders").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/ingredients").hasRole("ADMIN")
@@ -55,6 +56,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/orders-products").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/orders-combos").hasRole("ADMIN")
                         .requestMatchers("/combos/**").authenticated()
+                        .requestMatchers("/email/**").authenticated()
                         .requestMatchers("/orders/**").authenticated()
                         .requestMatchers("/ingredients/**").authenticated()
                         .requestMatchers("/combos-products/**").authenticated()
@@ -63,11 +65,9 @@ public class SecurityConfig {
                         .requestMatchers("/products-ingredients/**").authenticated()
                         .requestMatchers("/brands/**").authenticated()
                         .requestMatchers("/products/**").authenticated()
-                        .requestMatchers("/combos/**").authenticated()
-                        .requestMatchers("/combos-products/**").authenticated()
-                        .anyRequest().denyAll())
-                .sessionManagement(sessionManager -> sessionManager
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .anyRequest().denyAll()
+                )
+                .sessionManagement(sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

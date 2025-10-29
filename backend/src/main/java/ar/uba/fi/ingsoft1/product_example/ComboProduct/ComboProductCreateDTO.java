@@ -7,11 +7,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.function.LongFunction;
 
-record ComboProductCreateDTO(
-        @Validated @NonNull Integer quantity,
-        long comboId,
-        long productId
-) {
+record ComboProductCreateDTO(@Validated @NonNull Integer quantity, long comboId, long productId) {
     public ComboProduct asComboProduct(LongFunction<Combo> getCombo, LongFunction<Product> getProduct) {
         return new ComboProduct(getCombo.apply(comboId), getProduct.apply(productId), quantity);
     }

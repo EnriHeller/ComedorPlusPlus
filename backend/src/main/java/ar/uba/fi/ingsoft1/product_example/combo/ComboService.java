@@ -15,49 +15,24 @@ class ComboService {
 
     private final ComboRepository comboRepository;
 
-    public List<ComboDTO> getCombosByName(ComboSearchDTO filter) {
-        return comboRepository
-                .findByNameContaining(filter.name().orElse(""))
-                .stream()
-                .map(ComboDTO::new)
-                .toList();
-    }
-    public Optional<ComboDTO> getComboById(Long id) {
-        return comboRepository
-                .findById(id)
-                .map(ComboDTO::new);
+    public List<ComboDTO> getCombosByFilter(ComboSearchDTO filter) {
+        return comboRepository.findAll().stream()
+                .filter(c -> filter.minPrice() == null || c.getPrice() >= filter.minPrice())
+                .filter(c -> filter.maxPrice() == null || c.getPrice() <= filter.maxPrice())
+                .filter(c -> filter.name() == null || c.getName().toLowerCase().contains(filter.name().toLowerCase()))
+                .map(ComboDTO::new).toList();
     }
 
-    public List<ComboDTO> getCombosByPriceGreaterThan(Integer price) {
-        return comboRepository
-                .findByPriceGreaterThan(price)
-                .stream()
-                .map(ComboDTO::new)
-                .toList();
+    public Optional<ComboDTO> getComboById(Long id) {
+        return comboRepository.findById(id).map(ComboDTO::new);
     }
-    public List<ComboDTO> getCombosByPriceLessThan(Integer price) {
-        return comboRepository
-                .findByPriceLessThan(price)
-                .stream()
-                .map(ComboDTO::new)
-                .toList();
-    }
-    public  List<ComboDTO> getCombosByPriceBetween(Integer minPrice, Integer maxPrice) {
-        return comboRepository
-                .findByPriceBetween(minPrice, maxPrice)
-                .stream()
-                .map(ComboDTO::new)
-                .toList();
-    }
+
     public ComboDTO createCombo(ComboCreateDTO data) {
         var combo = data.asCombo();
         return new ComboDTO(comboRepository.save(combo));
     }
     public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) {
-        return comboRepository.findById(id)
-                .map(update::applyTo)
-                .map(comboRepository::save)
-                .map(ComboDTO::new);
+        return comboRepository.findById(id).map(update::applyTo).map(comboRepository::save).map(ComboDTO::new);
     }
     public void deleteCombo(Long id) throws ItemNotFoundException {
         if (!comboRepository.existsById(id)) {
@@ -65,7 +40,5 @@ class ComboService {
         }
         comboRepository.deleteById(id);
     }
-
-
 
 }

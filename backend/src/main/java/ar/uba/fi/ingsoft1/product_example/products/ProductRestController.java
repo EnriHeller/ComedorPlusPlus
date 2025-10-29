@@ -31,42 +31,23 @@ class ProductRestController {
 
     @GetMapping
     public List<ProductDTO> getProducts(ProductSearchDTO filter) {
-        return productService.getProducts(filter);
-    }
-
-    @GetMapping("/by-less-price/{price}")
-    public List<ProductDTO> getProductsLessPriceThan(@PathVariable Integer price) {
-        return productService.getProductsByPriceLessThan(price);
-    }
-    @GetMapping("/by-greater-price/{price}")
-    public List<ProductDTO> getProductsGreaterPriceThan(@PathVariable Integer price) {
-        return productService.getProductsByPriceGreaterThan(price);
-    }
-    @GetMapping("/by-between-price/{minPrice}/{maxPrice}")
-    public List<ProductDTO> getProductsBetweenPrice(@PathVariable Integer minPrice, @PathVariable Integer maxPrice) {
-        return productService.getProductsByPriceBetween(minPrice, maxPrice);
+        return productService.getProductsByFilter(filter);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable long id) {
-        return productService.getProductById(id)
-                .map(ResponseEntity::ok)
+        return productService.getProductById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProductDTO createProduct(
-            @Valid @RequestBody ProductCreateDTO data
-    ) {
+    public ProductDTO createProduct(@Valid @RequestBody ProductCreateDTO data) {
         return productService.createProduct(data);
     }
 
     @PatchMapping("/{id}")
-    public Optional<ProductDTO> updateProduct(
-            @PathVariable Long id,
-            @Valid @RequestBody ProductUpdateDTO data
-    ) {
+    public Optional<ProductDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductUpdateDTO data) {
         return productService.updateProduct(id, data);
     }
 

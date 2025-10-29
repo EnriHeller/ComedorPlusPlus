@@ -9,11 +9,7 @@ import org.springframework.validation.annotation.Validated;
 import java.util.function.LongFunction;
 
 @Validated
-record OrderProductCreateDTO(
-        @Positive @NonNull Integer quantity,
-        long orderId,
-        long productId
-) {
+record OrderProductCreateDTO(@Positive @NonNull Integer quantity, long orderId, long productId) {
     public OrderProduct asOrderProduct(LongFunction<Order> getOrder, LongFunction<Product> getProduct) {
         return new OrderProduct(getOrder.apply(orderId), getProduct.apply(productId), quantity);
     }

@@ -65,26 +65,4 @@ class ComboServiceTest {
         when(comboRepository.existsById(1L)).thenReturn(false);
         assertThrows(ItemNotFoundException.class, () -> comboService.deleteCombo(1L));
     }
-
-    @Test
-    void getCombosByNameReturnsFilteredList() {
-        var combo = new Combo(1L, "Super Combo", "Desc", 300, Set.of(), Set.of());
-        when(comboRepository.findByNameContaining("Super")).thenReturn(List.of(combo));
-
-        var result = comboService.getCombosByName(new ComboSearchDTO(Optional.of("Super")));
-
-        assertEquals(1, result.size());
-        assertEquals("Super Combo", result.get(0).name());
-    }
-
-    @Test
-    void getCombosByPriceFiltersWork() {
-        var combo = new Combo(1L, "Combo Barato", "Desc", 50, Set.of(), Set.of());
-        when(comboRepository.findByPriceLessThan(100)).thenReturn(List.of(combo));
-
-        var result = comboService.getCombosByPriceLessThan(100);
-
-        assertEquals(1, result.size());
-        assertEquals("Combo Barato", result.get(0).name());
-    }
 }

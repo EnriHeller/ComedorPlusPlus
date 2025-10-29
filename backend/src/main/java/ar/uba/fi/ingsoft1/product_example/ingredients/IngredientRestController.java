@@ -29,24 +29,19 @@ class IngredientRestController {
 
     @GetMapping("/{id}")
     public ResponseEntity<IngredientDTO> getIngredientById(@PathVariable long id) {
-        return ingredientService.getIngredientById(id)
-                .map(ResponseEntity::ok)
+        return ingredientService.getIngredientById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public IngredientDTO createIngredient(
-            @Valid @RequestBody IngredientCreateDTO data
-    ) {
+    public IngredientDTO createIngredient(@Valid @RequestBody IngredientCreateDTO data) {
         return ingredientService.createIngredient(data);
     }
 
     @PatchMapping("/{id}")
-    public Optional<IngredientDTO> updateIngredient(
-            @PathVariable Long id,
-            @Valid @RequestBody IngredientUpdateDTO data
-    ) {
+    public Optional<IngredientDTO> updateIngredient(@PathVariable Long id,
+            @Valid @RequestBody IngredientUpdateDTO data) {
         return ingredientService.updateIngredient(id, data);
     }
 

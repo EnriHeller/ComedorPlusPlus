@@ -15,7 +15,6 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-
 class ProductIngredientServiceTest {
 
     private ProductIngredientRepository productIngredientRepository;
@@ -23,15 +22,11 @@ class ProductIngredientServiceTest {
     private IngredientRepository ingredientRepository;
     private ProductIngredientService productIngredientService;
 
-    private final Product PRODUCT = new Product(
-            1L, "Empanada", "Carne", null,
-            new HashSet<>(), new HashSet<>(), new HashSet<>()
-    );
-    private final Ingredient INGREDIENT = new Ingredient(
-            2L, "Carne", 10, new HashSet<>()
-    );
-    private final ProductIngredient PRODUCT_INGREDIENT =
-            new ProductIngredient(new ProductIngredientPK(1L, 2L), PRODUCT, INGREDIENT, 0.5);
+    private final Product PRODUCT = new Product(1L, "Empanada", "Carne", null, new HashSet<>(), new HashSet<>(),
+            new HashSet<>());
+    private final Ingredient INGREDIENT = new Ingredient(2L, "Carne", 10, new HashSet<>());
+    private final ProductIngredient PRODUCT_INGREDIENT = new ProductIngredient(new ProductIngredientPK(1L, 2L), PRODUCT,
+            INGREDIENT, 0.5);
 
     @BeforeEach
     void setup() {
@@ -41,12 +36,10 @@ class ProductIngredientServiceTest {
 
         when(productRepository.getReferenceById(1L)).thenReturn(PRODUCT);
         when(ingredientRepository.getReferenceById(2L)).thenReturn(INGREDIENT);
-        when(productIngredientRepository.save(any(ProductIngredient.class)))
-                .thenReturn(PRODUCT_INGREDIENT);
+        when(productIngredientRepository.save(any(ProductIngredient.class))).thenReturn(PRODUCT_INGREDIENT);
 
-        productIngredientService = new ProductIngredientService(
-                productIngredientRepository, productRepository, ingredientRepository
-        );
+        productIngredientService = new ProductIngredientService(productIngredientRepository, productRepository,
+                ingredientRepository);
     }
 
     @Test

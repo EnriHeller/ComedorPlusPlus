@@ -33,12 +33,9 @@ class UserRestControllerTest {
     @WithMockUser(roles = {"ADMIN"}) // o sin roles si el endpoint es público
     void signUpCreatesUserSuccessfully() throws Exception {
         var token = new TokenDTO("access123", "refresh123");
-        when(userService.createUser(any(UserCreateDTO.class)))
-                .thenReturn(Optional.of(token));
+        when(userService.createUser(any(UserCreateDTO.class))).thenReturn(Optional.of(token));
 
-        var request = post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        var request = post("/users").contentType(MediaType.APPLICATION_JSON).content("""
                     {
                       "username": "Juan",
                       "surname": "Pérez",
@@ -47,11 +44,8 @@ class UserRestControllerTest {
                     }
                 """);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isCreated(),
-                jsonPath("$.accessToken").value("access123"),
-                jsonPath("$.refreshToken").value("refresh123")
-        );
+        mockMvc.perform(request).andExpectAll(status().isCreated(), jsonPath("$.accessToken").value("access123"),
+                jsonPath("$.refreshToken").value("refresh123"));
     }
 
     // usuario ya existente entonces 409 Conflict
@@ -81,22 +75,16 @@ class UserRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void signUpReturnsBadRequestForMalformedJson() throws Exception {
-        var request = post("/users")
-                .content("{")
-                .contentType(MediaType.APPLICATION_JSON);
+        var request = post("/users").content("{").contentType(MediaType.APPLICATION_JSON);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isBadRequest()
-        );
+        mockMvc.perform(request).andExpectAll(status().isBadRequest());
     }
 
     // Campos faltantes entonces 400 Bad Request
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void signUpReturnsBadRequestForMissingFields() throws Exception {
-        var request = post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        var request = post("/users").contentType(MediaType.APPLICATION_JSON).content("""
                     {
                       "username": "",
                       "surname": "Perez",
@@ -104,8 +92,6 @@ class UserRestControllerTest {
                     }
                 """);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isBadRequest()
-        );
+        mockMvc.perform(request).andExpectAll(status().isBadRequest());
     }
 }

@@ -28,24 +28,18 @@ class OrderRestController {
 
     @GetMapping("/{id}")
     public ResponseEntity<OrderDTO> getOrderById(@PathVariable long id) {
-        return orderService.getOrderById(id)
-                .map(ResponseEntity::ok)
+        return orderService.getOrderById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderDTO createOrder(
-            @Valid @RequestBody OrderCreateDTO data
-    ) {
+    public OrderDTO createOrder(@Valid @RequestBody OrderCreateDTO data) {
         return orderService.createOrder(data);
     }
 
     @PatchMapping("/{id}")
-    public Optional<OrderDTO> updateOrder(
-            @PathVariable Long id,
-            @Valid @RequestBody OrderUpdateDTO data
-    ) {
+    public Optional<OrderDTO> updateOrder(@PathVariable Long id, @Valid @RequestBody OrderUpdateDTO data) {
         return orderService.updateOrder(id, data);
     }
 
