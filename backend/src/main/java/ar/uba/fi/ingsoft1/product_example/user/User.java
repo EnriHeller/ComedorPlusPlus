@@ -13,12 +13,10 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity(name = "users")
-@Getter
 @NoArgsConstructor
 public class User implements UserDetails, UserCredentials {
 
@@ -88,6 +86,20 @@ public class User implements UserDetails, UserCredentials {
     @Override
     public String password() {
         return this.password;
+    }
+
+    // Getter explícito necesario para Spring Data JPA findByEmail()
+    public String getEmail() {
+        return this.email;
+    }
+
+    @Override
+    public String getPassword() {
+        return this.password;
+    }
+
+    public String getRole() {
+        return this.role;
     }
 
     @Override
