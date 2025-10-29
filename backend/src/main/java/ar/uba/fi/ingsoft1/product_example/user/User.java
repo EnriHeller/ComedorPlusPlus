@@ -9,12 +9,16 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity(name = "users")
+@Getter
 @NoArgsConstructor
 public class User implements UserDetails, UserCredentials {
 
@@ -22,7 +26,7 @@ public class User implements UserDetails, UserCredentials {
     @GeneratedValue
     private Long id;
 
-    @Column(name = "username", unique = true, nullable = false)
+    @Column(unique = true, nullable = false)
     private String username;
 
     @Column(nullable = false)
@@ -32,17 +36,16 @@ public class User implements UserDetails, UserCredentials {
 
     @Column(nullable = true)
     private Integer age;
-
-    @Column(nullable = true)
-    private String gender;
-
-    @Column(nullable = true)
     private String address;
-
-    @Column(nullable = true)
     private String photo;
 
+<<<<<<< HEAD
     @Setter
+=======
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+
+>>>>>>> 6ed73986a9f390ca0e25a601faa3a76ab1e12c6c
     @Column(nullable = false)
     private String password;
 
@@ -60,7 +63,8 @@ public class User implements UserDetails, UserCredentials {
     }
 
     // Constructor con todos los campos (para compatibilidad con tests existentes)
-    public User(String username, String surname, String email, Integer age, String gender, String address, String password, String photo) {
+    public User(String username, String surname, String email, Integer age, Gender gender, String address,
+            String password, String photo) {
         this.username = username;
         this.password = password;
         this.surname = surname;
@@ -80,48 +84,6 @@ public class User implements UserDetails, UserCredentials {
     @Override
     public String password() {
         return this.password;
-    }
-
-    @Override
-    public String getUsername() {
-        return this.username;
-    }
-
-    @Override
-    public String getPassword() {
-        return this.password;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public String getName() {
-        return username;
-    }
-
-    public String getSurname() {
-        return surname;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public Integer getAge() {
-        return age;
-    }
-
-    public String getGender() {
-        return gender;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public String getPhoto() {
-        return photo;
     }
 
     @Override

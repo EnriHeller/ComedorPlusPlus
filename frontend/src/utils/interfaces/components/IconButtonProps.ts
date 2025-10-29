@@ -37,3 +37,12 @@ export interface ButtonsBaseProps {
   iconColor?: string;
   onClick?: () => void;
 }
+
+export interface CartButtonProps {
+    onClick: () => void;
+}
+
+export interface CartDrawerProps {
+    open: boolean;
+    onClose: () => void;
+}

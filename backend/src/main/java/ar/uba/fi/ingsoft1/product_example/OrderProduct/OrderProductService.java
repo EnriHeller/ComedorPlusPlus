@@ -24,31 +24,23 @@ class OrderProductService {
     }
 
     public List<OrderProductDTO> getByOrderId(Long orderId) {
-        return orderProductRepository.findByOrder_Id(orderId)
-                .stream()
-                .map(OrderProductDTO::new)
-                .toList();
+        return orderProductRepository.findByOrder_Id(orderId).stream().map(OrderProductDTO::new).toList();
     }
 
     public List<OrderProductDTO> getByOrderName(String name) {
-        return orderProductRepository.findByOrder_Name(name)
-                .stream()
-                .map(OrderProductDTO::new)
-                .toList();
+        return orderProductRepository.findByOrder_Name(name).stream().map(OrderProductDTO::new).toList();
     }
-
 
     public OrderProductDTO getByIds(Long orderId, Long productId) throws ItemNotFoundException {
         var id = new OrderProductPK(orderId, productId);
-        var op = orderProductRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("OrderProduct", id));
+        var op = orderProductRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("OrderProduct", id));
         return new OrderProductDTO(op);
     }
 
-    public OrderProductDTO update(Long orderId, Long productId, OrderProductUpdateDTO data) throws ItemNotFoundException {
+    public OrderProductDTO update(Long orderId, Long productId, OrderProductUpdateDTO data)
+            throws ItemNotFoundException {
         var id = new OrderProductPK(orderId, productId);
-        var op = orderProductRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("OrderProduct", id));
+        var op = orderProductRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("OrderProduct", id));
 
         data.applyTo(op);
         return new OrderProductDTO(orderProductRepository.save(op));

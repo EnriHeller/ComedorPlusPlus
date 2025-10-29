@@ -1,0 +1,59 @@
+package ar.uba.fi.ingsoft1.product_example.ProductIngredient;
+
+import ar.uba.fi.ingsoft1.product_example.ingredients.Ingredient;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.products.Product;
+import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.HashSet;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class ProductIngredientIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private IngredientRepository ingredientRepository;
+
+    private Product product;
+    private Ingredient ingredient;
+
+    @BeforeEach
+    void setup() {
+        product = productRepository.save(
+                new Product(null, "Pizza", "Napolitana", null, new HashSet<>(), new HashSet<>(), new HashSet<>()));
+        ingredient = ingredientRepository.save(new Ingredient(null, "Tomate", 20, new HashSet<>()));
+    }
+
+    @Test
+    @WithMockUser
+    void createAndRetrieveProductIngredient() throws Exception {
+        // Crear relación
+        mockMvc.perform(post("/products-ingredients").contentType(MediaType.APPLICATION_JSON).content(
+                "{\"quantity\":0.3,\"productId\":" + product.getId() + ",\"ingredientId\":" + ingredient.getId() + "}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.productId").value(product.getId()))
+                .andExpect(jsonPath("$.ingredientId").value(ingredient.getId()))
+                .andExpect(jsonPath("$.quantity").value(0.3));
+
+        // Consultar relación por producto
+        mockMvc.perform(get("/products-ingredients/by-product/" + product.getId())).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].ingredientId").value(ingredient.getId()))
+                .andExpect(jsonPath("$[0].quantity").value(0.3));
+    }
+}

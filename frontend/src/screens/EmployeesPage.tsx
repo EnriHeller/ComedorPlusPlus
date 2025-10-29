@@ -1,20 +1,38 @@
-import AsideBar from "@/components/AsideBar/AsideBar.tsx";
-import {Stack} from "@mui/material";
-import {GestorModule} from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { Box, Stack } from "@mui/material";
 import { useState } from "react";
 
-export const EmployeesPage = () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [_openModal, setOpenModal] = useState<boolean>(false);
+import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
+import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
+import { useToken } from "@/services/TokenContext.tsx";
+import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 
-    return (
-        <Stack
-            flexDirection={'row'}
-            margin={0}
-            height={"100%"}
+export const EmployeesPage = () => {
+  const [_openModal, setOpenModal] = useState<boolean>(false);
+  const [tokenState] = useToken();
+  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
+
+  return (
+    <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
+      <ResponsiveAside />
+      <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.EMPLOYEES_GESTOR}>
+        <Box
+          sx={{
+            flex: 1,
+            width: "100%",
+            overflow: "auto",
+            minWidth: 0,
+          }}
         >
-            <AsideBar />
-            <GestorModule data={[]} columns={[]} name='empleados' setOpenModal={setOpenModal}/>
-        </Stack>
-    );
+          <GestorModule
+            data={[]}
+            columns={[]}
+            name="empleados"
+            setOpenCreateModal={setOpenModal}
+            openCreateModal={_openModal}
+          />
+        </Box>
+      </ProtectedRoute>
+    </Stack>
+  );
 };

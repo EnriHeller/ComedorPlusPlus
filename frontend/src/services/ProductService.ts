@@ -8,9 +8,11 @@ class ProductService extends Service {
         super(BASE_API_URL || '', {})
     }
 
-    async getProducts(token: string): Promise<Response> {
-        return this.request("GET", "/products", token);
+    async getProducts(token: string, nameFilter?: string): Promise<Response> {
+        const params = nameFilter ? `?name=${encodeURIComponent(nameFilter)}` : "";
+        return this.request("GET", `/products${params}`, token);
     }
+
 
     async createProduct(token: string, body: ProductsReq) {
         return this.request("POST", "/products", token, body)

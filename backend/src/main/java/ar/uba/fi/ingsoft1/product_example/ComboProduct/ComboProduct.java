@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.ComboProduct;
 
-
 import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import jakarta.persistence.*;
@@ -37,6 +36,3 @@ public class ComboProduct {
         this.quantity = quantity;
     }
 }
-
-
-

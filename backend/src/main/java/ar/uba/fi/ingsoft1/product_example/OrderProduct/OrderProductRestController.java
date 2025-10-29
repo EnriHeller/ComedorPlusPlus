@@ -30,36 +30,26 @@ class OrderProductRestController {
     }
 
     @GetMapping("/{orderId}/{productId}")
-    public OrderProductDTO getByIds(
-            @PathVariable Long orderId,
-            @PathVariable Long productId
-    ) throws ItemNotFoundException {
+    public OrderProductDTO getByIds(@PathVariable Long orderId, @PathVariable Long productId)
+            throws ItemNotFoundException {
         return orderProductService.getByIds(orderId, productId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderProductDTO create(
-            @NonNull @RequestBody OrderProductCreateDTO data
-    ) {
+    public OrderProductDTO create(@NonNull @RequestBody OrderProductCreateDTO data) {
         return orderProductService.createOrderProduct(data);
     }
 
     @PatchMapping("/{orderId}/{productId}")
-    public OrderProductDTO update(
-            @PathVariable Long orderId,
-            @PathVariable Long productId,
-            @RequestBody OrderProductUpdateDTO data
-    ) throws ItemNotFoundException {
+    public OrderProductDTO update(@PathVariable Long orderId, @PathVariable Long productId,
+            @RequestBody OrderProductUpdateDTO data) throws ItemNotFoundException {
         return orderProductService.update(orderId, productId, data);
     }
 
     @DeleteMapping("/{orderId}/{productId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(
-            @PathVariable Long orderId,
-            @PathVariable Long productId
-    ) throws ItemNotFoundException {
+    public void delete(@PathVariable Long orderId, @PathVariable Long productId) throws ItemNotFoundException {
         orderProductService.delete(orderId, productId);
     }
 }

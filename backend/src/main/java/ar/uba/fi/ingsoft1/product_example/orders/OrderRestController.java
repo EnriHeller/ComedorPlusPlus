@@ -2,7 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.orders;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.NonNull;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,24 +28,18 @@ class OrderRestController {
 
     @GetMapping("/{id}")
     public ResponseEntity<OrderDTO> getOrderById(@PathVariable long id) {
-        return orderService.getOrderById(id)
-                .map(ResponseEntity::ok)
+        return orderService.getOrderById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderDTO createOrder(
-            @NonNull @RequestBody OrderCreateDTO data
-    ) {
+    public OrderDTO createOrder(@Valid @RequestBody OrderCreateDTO data) {
         return orderService.createOrder(data);
     }
 
     @PatchMapping("/{id}")
-    public Optional<OrderDTO> updateOrder(
-            @PathVariable Long id,
-            @NonNull @RequestBody OrderUpdateDTO data
-    ) {
+    public Optional<OrderDTO> updateOrder(@PathVariable Long id, @Valid @RequestBody OrderUpdateDTO data) {
         return orderService.updateOrder(id, data);
     }
 

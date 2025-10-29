@@ -17,10 +17,11 @@ import java.util.Set;
 @AllArgsConstructor
 public class Product {
 
-        @Id
-        @GeneratedValue
-        private Long id;
+    @Id
+    @GeneratedValue
+    private Long id;
 
+<<<<<<< HEAD
         @Column(nullable = false)
         private String name;
 
@@ -29,19 +30,26 @@ public class Product {
 
         @Column(nullable = false)
         private Integer price;
+=======
+    private String name;
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-        private Set<ComboProduct> comboProducts = new HashSet<>();
+    private String description;
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-        private Set<ProductIngredient> productIngredients = new HashSet<>();
+    private Integer price;
+>>>>>>> 6ed73986a9f390ca0e25a601faa3a76ab1e12c6c
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-        private Set<OrderProduct> orderProduct = new HashSet<>();
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ComboProduct> comboProducts = new HashSet<>();
 
-        public Product(String name, String description, Integer price) {
-                this.name = name;
-                this.description = description;
-                this.price = price;
-        }
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProductIngredient> productIngredients = new HashSet<>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<OrderProduct> orderProduct = new HashSet<>();
+
+    public Product(String name, String description, Integer price) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+    }
 }

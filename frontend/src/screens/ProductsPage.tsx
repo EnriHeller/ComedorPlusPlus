@@ -1,14 +1,20 @@
-import { Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 
-import { ActionsCell } from "@/components/ActionsCell.tsx";
-import AsideBar from "@/components/AsideBar/AsideBar.tsx";
+import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
+import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import { CreateProductModal } from "@/components/ProductModal/CreateProductModal.tsx";
+import { EditProductModal } from "@/components/ProductModal/EditProductModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
+import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
+import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { productsService } from "@/services/ProductService.ts";
-import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext.tsx";
+import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
+import { shortName } from "@/utils/helpers/shortName.ts";
+import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/productCard.ts";
 import { ProductsResponse } from "@/utils/interfaces/services";
 
@@ -17,6 +23,13 @@ export const ProductsPage = () => {
   const [data, setData] = useState<ProductsResponse[]>([]);
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
+  const [openCModal, setOpenCModal] = useState<boolean>(false);
+  const [openEModal, setOpenEModal] = useState<boolean>(false);
+  const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
+  const { Modals } = ModalConfigs();
+  const [tokenState] = useToken();
+  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
+
   const fetchData = async () => {
     try {
       const token = await getToken();
@@ -25,7 +38,11 @@ export const ProductsPage = () => {
       const products = await handleResponse(response, (json) => json as ProductsResponse[]);
       setData(products);
     } catch (err) {
-      // console.error("Error al cargar productos:", err);
+      showSnackbar(
+        "No se pudieron obtener los productos",
+        "error",
+        "Por favor, verifique los datos e intente nuevamente más tarde.",
+      );
     }
   };
 
@@ -40,13 +57,17 @@ export const ProductsPage = () => {
       const token = await getToken();
       await productsService.deleteProduct(token, selectedProduct.id);
     } catch (_e) {
-      //
+      showSnackbar(
+        "No se pudo eliminar el producto",
+        "error",
+        "Por favor, verifique los datos e intente nuevamente más tarde.",
+      );
     }
   };
 
   const columns: ColumnDef<any>[] = [
     { accessorKey: "id", header: "ID" },
-    { accessorKey: "name", header: "Nombre" },
+    { accessorKey: "name", header: "Nombre", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
     { accessorKey: "price", header: "Precio" },
     { accessorKey: "stock", header: "Stock" },
     { accessorKey: "description", header: "Descripción" },
@@ -58,21 +79,59 @@ export const ProductsPage = () => {
           row={row}
           handleDelete={handleDelete}
           setSelectedProduct={setSelectedProduct}
-          setOpenModal={setOpenModal}
+          setOpenEModal={setOpenEModal}
+          openEModal={openEModal}
         />
       ),
     },
   ];
 
-  const [openModal, setOpenModal] = useState<boolean>(false);
-  const { Modals } = ModalConfigs();
-
   return (
-    <Stack flexDirection="row" height="100%">
+    <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
+      <CustomSnackbar
+        description={snackBarProps.description}
+        horizontal="center"
+        message={snackBarProps.message}
+        open={snackBarProps.open}
+        type={snackBarProps.type}
+        vertical="top"
+        onClose={closeSnackbar}
+      />
       <Modals />
-      <AsideBar />
-      <GestorModule data={data} columns={columns} name={"productos"} setOpenModal={setOpenModal} />
-      <CreateProductModal open={openModal} setOpenModal={setOpenModal} id={selectedProduct?.id || undefined} type={"product"}/>
+      <ResponsiveAside />
+      <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.PRODUCTS_GESTOR}>
+        <Box
+          sx={{
+            flex: 1,
+            width: "100%",
+            overflow: "auto",
+            minWidth: 0,
+          }}
+        >
+          <GestorModule
+            data={data}
+            columns={columns}
+            name="productos"
+            setOpenCreateModal={setOpenCModal}
+            openCreateModal={openCModal}
+          />
+        </Box>
+        <CreateProductModal
+          open={openCModal}
+          setOpenModal={setOpenCModal}
+          type={"product"}
+          onSuccess={fetchData}
+          showSnackbar={showSnackbar}
+        />
+        <EditProductModal
+          id={selectedProduct?.id}
+          open={openEModal}
+          setOpenModal={setOpenEModal}
+          type={"product"}
+          onSuccess={fetchData}
+          showSnackbar={showSnackbar}
+        />
+      </ProtectedRoute>
     </Stack>
   );
 };
