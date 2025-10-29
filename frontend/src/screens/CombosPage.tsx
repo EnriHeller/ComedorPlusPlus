@@ -18,6 +18,8 @@ import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/productCard.ts";
 import { ProductsResponse } from "@/utils/interfaces/services.ts";
+import {GestorButton} from "@/components/ProductsGestorModule/GestorButton.tsx";
+import {ComboProdModal} from "@/components/ProductModal/ComboProdModal.tsx";
 
 export const CombosPage = () => {
   const [selectedCombo, setSelectedCombo] = useState<Product>();
@@ -27,6 +29,7 @@ export const CombosPage = () => {
   const [openCModal, setOpenCModal] = useState<boolean>(false);
   const [openEModal, setOpenEModal] = useState<boolean>(false);
   const [openAModal, setOpenAModal] = useState<boolean>(false);
+  const [openPModal, setOpenPModal] = useState<boolean>(false);
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const [tokenState] = useToken();
   const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
@@ -47,6 +50,11 @@ export const CombosPage = () => {
       );
     }
   };
+
+    const handleOnClick = ({row} :any) => {
+        setOpenPModal(!openPModal);
+        setSelectedCombo(row.original);
+    }
 
   useEffect(() => {
     fetchData();
@@ -69,14 +77,29 @@ export const CombosPage = () => {
   };
 
   const columns: ColumnDef<any>[] = [
+    { accessorKey: "id", header: "ID" },
     {
       accessorKey: "name",
       header: "Nombre",
-      cell: ({ row }) => <>{shortName(row.original.name, 11)}</>,
+      cell: ({ row }) => <> {row.original.name ? shortName(row.original.name, 11) : '-'}</>,
     },
     { accessorKey: "price", header: "Precio" },
-    { accessorKey: "description", header: "Descripción" },
     {
+        accessorKey: "description",
+        header: "Descripción",
+        cell: ({ row }) => <>{row.original.description ? shortName(row.original.description, 11) : '-'}</>,
+    },
+    { accessorKey: "photoUrl", header: "Imagen", cell: ({ row }) => <>{row.original.photoUrl ? shortName(row.original.photoUrl, 11) : '-'}</> },
+    {
+          accessorKey: "products",
+          header: "Productos",
+          cell: ({ row }) =>
+                  <GestorButton
+                      onClick={() => handleOnClick({ row })}
+                      text={'Ver productos'}
+                  />
+    },
+      {
       accessorKey: "actions",
       header: "Acciones",
       cell: ({ row }) => (
@@ -137,6 +160,7 @@ export const CombosPage = () => {
           id={selectedCombo?.id}
           showSnackbar={showSnackbar}
         />
+          <ComboProdModal open={openPModal} setOpenModal={setOpenPModal} setSelectedProduct={setSelectedCombo} id={selectedCombo?.id}/>
       </ProtectedRoute>
     </Stack>
   );

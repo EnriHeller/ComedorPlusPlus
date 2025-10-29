@@ -17,7 +17,7 @@ export const UploadImage = ({ setImage, setPreview, preview }: any) => {
         variant="outlined"
         component="label"
         sx={{
-          borderRadius: "1rem",
+          borderRadius: "30px",
           textTransform: "none",
           fontFamily: "var(--font-family)",
           borderColor: "var(--color-secondary)",

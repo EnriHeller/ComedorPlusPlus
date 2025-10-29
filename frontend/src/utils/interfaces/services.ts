@@ -1,35 +1,54 @@
 export interface ProductsResponse {
-    id: number,
-    name: string,
-    description: string,
-    price: number;
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  photo: string;
+  type: string;
 }
 
 export interface ProductsReq {
-    name: string,
-    description: string,
-    brandId?: number,
+  name: string;
+  description: string;
+  brandId?: number;
 }
 
 export interface IngredientsResponse {
-    id: string,
-    name: string,
-    quantity: number | null,
+  id: string;
+  name: string;
+  quantity: number | null;
 }
 
 export interface IngredientsReq {
-    name: string,
-    quantity: number | null,
+  name: string;
+  quantity: number | null;
 }
 
 export interface OrdersResponse {
-    id: string,
-    name: string,
-    price: number | null,
+  id: string;
+  name: string;
+  price: number | null;
 }
 
 export interface OrdersReq {
-    name: string,
-    status: string,
-    price: number | null,
+  name: string;
+  status: string;
+  price: number | null;
+}
+
+export interface UserData {
+  name: string;
+  surname: string;
+  email: string;
+  pfp: string;
+  age: number;
+  gender: string;
+  address: string;
+}
+
+export interface ComboProductsResponse {
+    comboId: number;
+    productId: number;
+    quantity: number;
+    productName: string;
 }

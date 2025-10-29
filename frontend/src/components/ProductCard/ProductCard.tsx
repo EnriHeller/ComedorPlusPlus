@@ -1,16 +1,20 @@
 import {Button, Card, CardContent, CardMedia, Stack, Typography} from "@mui/material";
 import {ProductCardProps} from "@/utils/interfaces/components/productCard.ts";
 import {shortName} from "@/utils/helpers/shortName.ts";
-import {images} from "@/utils/constants/products.ts";
 import Icon from "@/components/Icon/Icon.tsx";
 import {useCart} from "@/context/cartContext.tsx";
 import {useSnackbar} from "@/utils/helpers/snackbarHelper.ts";
 
-const ProductCard = ({ id, name, price, setOpenModal }: ProductCardProps) => {
+const ProductCard = ({ id, name, price, photo, setOpenModal }: ProductCardProps) => {
     const { addItem } = useCart();
     const { showSnackbar } = useSnackbar();
     const shortenedName = shortName(name, 11);
     const string_id = String(id);
+    const imageUrl = photo?.startsWith('data:')
+        ? photo
+        : photo
+            ? `data:image/jpeg;base64,${photo}`
+            : undefined;
 
     const handleAddToCart = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -41,7 +45,12 @@ const ProductCard = ({ id, name, price, setOpenModal }: ProductCardProps) => {
                     "&:hover": { boxShadow: 6 },
                 }}
             >
-                <CardMedia component="img" height="160" image={images[id]} alt={name} />
+                <CardMedia
+                    component="img"
+                    height="160"
+                    image={imageUrl}
+                    alt={name}
+                />
                 <CardContent>
                     <Stack display="flex" flexDirection="row" justifyContent="space-between">
                         <Stack>

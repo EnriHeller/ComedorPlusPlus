@@ -1,4 +1,4 @@
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Button, FormControl, InputLabel, MenuItem, Select, Typography } from "@mui/material";
 
 import { CustomTextField } from "@/components/CustomTextField/CustomTextField.tsx";
 import Icon from "@/components/Icon/Icon.tsx";
@@ -74,5 +74,28 @@ export const FieldsInput = ({ fields }: any) => {
         </Box>
       ))}
     </>
+  );
+};
+
+export const TypeSelector = ({ productType, setProductType }: any) => {
+  return (
+    <FormControl fullWidth>
+      <InputLabel id="product-type-label">Tipo</InputLabel>
+      <Select
+        labelId="product-type-label"
+        value={productType}
+        label="Tipo"
+        onChange={(e) => setProductType(e.target.value as "READY" | "PREPARED")}
+        sx={{
+          borderRadius: "30px !important",
+          "& .MuiOutlinedInput-notchedOutline": {
+            borderRadius: "30px !important",
+          },
+        }}
+      >
+        <MenuItem value="READY">Listo</MenuItem>
+        <MenuItem value="PREPARED">Elaborado</MenuItem>
+      </Select>
+    </FormControl>
   );
 };

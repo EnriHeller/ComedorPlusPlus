@@ -1,15 +1,12 @@
 export interface Ingredient {
-    id: number;
-    name: string;
-    quantity: string;
+  id: number;
+  name: string;
+  quantity: string;
 }
 
-export interface IngredientCardProps extends Ingredient {
-    setOpenModal: (open: boolean) => void;
-}
-
-export interface IngredientModalProps extends IngredientCardProps {
-    description: string;
-    open: boolean;
-    setSelectedIngredient: (ingredient: any) => void;
+export interface ProductIngredientResponse {
+  productId: number;
+  ingredientId: number;
+  quantity: number;
+  ingredientName: string;
 }

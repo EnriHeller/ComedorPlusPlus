@@ -23,9 +23,19 @@ public class Product {
 
     private String name;
 
+    private Integer stock;
+
+    @Lob
+    private String photo;
+
     private String description;
 
-    private Integer price;
+    private Double price;
+
+    private String photoUrl;
+
+    @Enumerated(EnumType.STRING)
+    private ProductType type;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ComboProduct> comboProducts = new HashSet<>();
@@ -36,9 +46,13 @@ public class Product {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OrderProduct> orderProduct = new HashSet<>();
 
-    public Product(String name, String description, Integer price) {
+    public Product(String name, Integer stock, String photo, String description, Double price, ProductType type, String photoUrl) {
         this.name = name;
+        this.stock = stock;
+        this.photo = photo;
         this.description = description;
         this.price = price;
+        this.type = type;
+        this.photoUrl = photoUrl;
     }
 }

@@ -10,10 +10,7 @@ export { default as CheckCircle } from "./checkCircle";
 export { default as ClockFilled } from "./clockFilled";
 export { default as XCircle } from "./XCircle";
 export { default as ThreeLines } from "./threeLines";
-export { default as Lock } from './lock';
-export { default as Trash } from './trash';
-export { default as Minus } from './minus';
-export { default as ArrowLeft } from './arrowLeft';
-
-
-
+export { default as Lock } from "./lock";
+export { default as Trash } from "./trash";
+export { default as Minus } from "./minus";
+export { default as ArrowLeft } from "./arrowLeft";
