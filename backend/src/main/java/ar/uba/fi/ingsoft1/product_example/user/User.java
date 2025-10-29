@@ -12,6 +12,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity(name = "users")
 @NoArgsConstructor
@@ -41,6 +42,7 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = true)
     private String photo;
 
+    @Setter
     @Column(nullable = false)
     private String password;
 

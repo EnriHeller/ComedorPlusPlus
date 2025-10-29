@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.recoverpassword;
+package ar.uba.fi.ingsoft1.product_example.email;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
