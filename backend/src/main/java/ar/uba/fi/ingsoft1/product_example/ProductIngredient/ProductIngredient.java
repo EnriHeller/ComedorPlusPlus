@@ -25,5 +25,6 @@ public class ProductIngredient {
     @MapsId("ingredientId")
     private Ingredient ingredient;
 
+    @Column(nullable = false)
     private double quantity;
 }

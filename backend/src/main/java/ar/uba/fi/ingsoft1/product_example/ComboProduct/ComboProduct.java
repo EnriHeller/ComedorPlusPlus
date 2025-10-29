@@ -27,6 +27,7 @@ public class ComboProduct {
     @JoinColumn(name = "product_id")
     private Product product;
 
+    @Column(nullable = false)
     private Integer quantity;
 
     public ComboProduct(Combo combo, Product product, Integer quantity) {

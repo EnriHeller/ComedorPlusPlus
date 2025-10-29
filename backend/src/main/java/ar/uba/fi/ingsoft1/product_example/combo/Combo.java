@@ -19,8 +19,13 @@ public class Combo {
     @GeneratedValue
     private Long id;
 
+    @Column(nullable = false)
     private String name;
+    
+    @Column(nullable = true)
     private String description;
+    
+    @Column(nullable = false)
     private Integer price;
 
     @OneToMany(mappedBy = "combo", cascade = CascadeType.ALL, orphanRemoval = true)
