@@ -29,16 +29,16 @@ public class User implements UserDetails, UserCredentials {
 
     @Column(nullable = false)
     private String surname;
-    
+
     @Column(unique = true, nullable = false)
     private String email;
 
     @Column(nullable = true)
     private Integer age;
-    
+
     @Column(nullable = true)
     private String address;
-    
+
     @Column(nullable = true)
     private String photo;
 

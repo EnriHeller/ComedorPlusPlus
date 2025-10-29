@@ -1,4 +1,5 @@
-import React from 'react';
+import React from "react";
+import { useLocation } from "wouter";
 
 interface AuthFormField {
   name: string;
@@ -16,6 +17,7 @@ interface AuthFormProps {
   submitText: string;
   isLoading?: boolean;
   className?: string;
+  showForgotPassword?: boolean;
 }
 
 export function AuthForm({
@@ -26,8 +28,10 @@ export function AuthForm({
   onSubmit,
   submitText,
   isLoading = false,
-  className = ''
+  className = "",
+  showForgotPassword = false,
 }: AuthFormProps) {
+  const [, setLocation] = useLocation();
   return (
     <div className={`auth-form-container ${className}`}>
       <h2 className="auth-form-title">{title}</h2>
@@ -38,18 +42,28 @@ export function AuthForm({
             type={field.type}
             name={field.name}
             placeholder={field.placeholder}
-            value={formData[field.name] || ''}
+            value={formData[field.name] || ""}
             onChange={onInputChange}
             required={field.required}
           />
         ))}
-        <button 
-          type="submit" 
-          disabled={isLoading}
-          className="auth-submit-btn"
-        >
-          {submitText}
-        </button>
+
+        <div className="auth-form-actions">
+          <button type="submit" disabled={isLoading} className="auth-submit-btn">
+            {submitText}
+          </button>
+
+          {showForgotPassword && (
+            <button
+              type="button"
+              onClick={() => setLocation("/forgot-password")}
+              className="forgot-password-link"
+              style={{ background: "none", border: "none", cursor: "pointer" }}
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          )}
+        </div>
       </form>
     </div>
   );

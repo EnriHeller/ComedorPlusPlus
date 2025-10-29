@@ -155,6 +155,7 @@ export function AuthPage() {
           onSubmit={handleLogin}
           submitText={loginMutation.isPending ? 'Iniciando...' : 'Iniciar Sesión'}
           isLoading={loginMutation.isPending}
+          showForgotPassword={true}
         />
 
         <AuthForm
