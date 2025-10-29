@@ -42,7 +42,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void updateOrderChangesStatusAndPrice() {
+    void updateOrderChangesStatusAndPrice() throws ItemNotFoundException {
         var updateDTO = new OrderUpdateDTO(Optional.of(OrderStatus.PROCESSING), Optional.of(200));
 
         // Mock del repositorio
@@ -92,7 +92,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void updateOrderChangesStatus() {
+    void updateOrderChangesStatus() throws ItemNotFoundException {
         var order = new Order(1L, "Pedido", 100, Set.of(), Set.of(), OrderStatus.PENDING);
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));

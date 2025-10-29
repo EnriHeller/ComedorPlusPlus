@@ -39,7 +39,7 @@ class OrderRestController {
     }
 
     @PatchMapping("/{id}")
-    public Optional<OrderDTO> updateOrder(@PathVariable Long id, @Valid @RequestBody OrderUpdateDTO data) {
+    public Optional<OrderDTO> updateOrder(@PathVariable Long id, @Valid @RequestBody OrderUpdateDTO data) throws ItemNotFoundException {
         return orderService.updateOrder(id, data);
     }
 

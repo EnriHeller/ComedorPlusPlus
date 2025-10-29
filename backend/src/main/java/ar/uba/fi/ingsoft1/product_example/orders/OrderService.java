@@ -28,7 +28,10 @@ class OrderService {
         return new OrderDTO(orderRepository.save(order));
     }
 
-    public Optional<OrderDTO> updateOrder(Long id, OrderUpdateDTO update) {
+    public Optional<OrderDTO> updateOrder(Long id, OrderUpdateDTO update) throws ItemNotFoundException {
+        if (!orderRepository.existsById(id)) {
+            throw new ItemNotFoundException("Order not found", id);
+        }
         return orderRepository.findById(id).map(update::applyTo).map(orderRepository::save).map(OrderDTO::new);
     }
 
