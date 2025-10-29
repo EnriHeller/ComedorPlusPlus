@@ -43,6 +43,7 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
     setImage(null);
     setPreview(null);
     setSelectedIngredients([]);
+      setSelectedProducts([]);
     setOpenModal(!open);
   };
 
@@ -91,6 +92,22 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
           }
         }
       }
+
+        if (selectedProducts && selectedProducts.length > 0) {
+            const formatted = selectedProducts
+                .filter((si) => si.product && si.quantity)
+                .map((si) => ({
+                    productId: Number(si.product!.id),
+                    quantity: Number(si.quantity),
+                }));
+
+            if (formatted.length > 0) {
+                const response = await combosService.addProductsTo(token, newProductId, formatted);
+                if (!response.ok) {
+                    throw new Error("Error desconocido");
+                }
+            }
+        }
 
       onSuccess?.();
       handleClose();

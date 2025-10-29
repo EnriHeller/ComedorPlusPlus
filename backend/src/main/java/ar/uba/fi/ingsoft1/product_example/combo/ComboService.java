@@ -28,27 +28,27 @@ class ComboService {
                 .map(ComboDTO::new);
     }
 
-    public List<ComboDTO> getCombosByPriceGreaterThan(Integer price) {
-        return comboRepository
-                .findByPriceGreaterThan(price)
-                .stream()
-                .map(ComboDTO::new)
-                .toList();
-    }
-    public List<ComboDTO> getCombosByPriceLessThan(Integer price) {
-        return comboRepository
-                .findByPriceLessThan(price)
-                .stream()
-                .map(ComboDTO::new)
-                .toList();
-    }
-    public  List<ComboDTO> getCombosByPriceBetween(Integer minPrice, Integer maxPrice) {
-        return comboRepository
-                .findByPriceBetween(minPrice, maxPrice)
-                .stream()
-                .map(ComboDTO::new)
-                .toList();
-    }
+//    public List<ComboDTO> getCombosByPriceGreaterThan(Integer price) {
+//        return comboRepository
+//                .findByPriceGreaterThan(price)
+//                .stream()
+//                .map(ComboDTO::new)
+//                .toList();
+//    }
+//    public List<ComboDTO> getCombosByPriceLessThan(Integer price) {
+//        return comboRepository
+//                .findByPriceLessThan(price)
+//                .stream()
+//                .map(ComboDTO::new)
+//                .toList();
+//    }
+//    public  List<ComboDTO> getCombosByPriceBetween(Integer minPrice, Integer maxPrice) {
+//        return comboRepository
+//                .findByPriceBetween(minPrice, maxPrice)
+//                .stream()
+//                .map(ComboDTO::new)
+//                .toList();
+//    }
     public ComboDTO createCombo(ComboCreateDTO data) {
         var combo = data.asCombo();
         return new ComboDTO(comboRepository.save(combo));

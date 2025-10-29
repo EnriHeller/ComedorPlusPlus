@@ -4,9 +4,12 @@ record ComboDTO(
         long id,
         String name,
         String description,
-        Integer price
+        Double price,
+        String photo,
+        String photoUrl
+
 )  {
     public ComboDTO(Combo combo) {
-        this(combo.getId(), combo.getName(), combo.getDescription(), combo.getPrice());
+        this(combo.getId(), combo.getName(), combo.getDescription(), combo.getPrice(), combo.getPhoto(), combo.getPhotoUrl());
     }
 }

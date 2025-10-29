@@ -25,18 +25,18 @@ class ComboRestController {
     public List<ComboDTO> getCombos(ComboSearchDTO filter) {
         return comboService.getCombosByName(filter);
     }
-    @GetMapping("/by-less-price/{price}")
-    public List<ComboDTO> getCombosLessPriceThan(@PathVariable Integer price) {
-        return comboService.getCombosByPriceLessThan(price);
-    }
-    @GetMapping("/by-greater-price/{price}")
-    public List<ComboDTO> getCombosGreaterPriceThan(@PathVariable Integer price) {
-        return comboService.getCombosByPriceGreaterThan(price);
-    }
-    @GetMapping("/by-between-price/{minPrice}/{maxPrice}")
-    public List<ComboDTO> getCombosBetweenPrice(@PathVariable Integer minPrice, @PathVariable Integer maxPrice) {
-        return comboService.getCombosByPriceBetween(minPrice, maxPrice);
-    }
+    //@GetMapping("/by-less-price/{price}")
+//    public List<ComboDTO> getCombosLessPriceThan(@PathVariable Integer price) {
+//        return comboService.getCombosByPriceLessThan(price);
+//    }
+//    @GetMapping("/by-greater-price/{price}")
+//    public List<ComboDTO> getCombosGreaterPriceThan(@PathVariable Integer price) {
+//        return comboService.getCombosByPriceGreaterThan(price);
+//    }
+//    @GetMapping("/by-between-price/{minPrice}/{maxPrice}")
+//    public List<ComboDTO> getCombosBetweenPrice(@PathVariable Integer minPrice, @PathVariable Integer maxPrice) {
+//        return comboService.getCombosByPriceBetween(minPrice, maxPrice);
+//    }
     @GetMapping("/{id}")
     public ResponseEntity<ComboDTO> getProductById(@PathVariable long id) {
         return comboService.getComboById(id)

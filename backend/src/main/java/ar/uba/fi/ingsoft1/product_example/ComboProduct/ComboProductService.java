@@ -1,5 +1,9 @@
 package ar.uba.fi.ingsoft1.product_example.ComboProduct;
 
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientBatchCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientDTO;
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientPK;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
@@ -73,7 +77,23 @@ class ComboProductService {
         comboProductRepository.deleteById(id);
     }
 
+    @Transactional
+    public List<ComboProductDTO> createBatch(ComboProductBatchCreateDTO data) {
+        var combo = comboRepository.getReferenceById(data.comboId());
 
+        var comboProducts = data.products().stream()
+                .map(i -> new ComboProduct(
+                        new ComboProductPK(data.comboId(), i.productId()),
+                        combo,
+                        productRepository.getReferenceById(i.productId()),
+                        i.quantity()
+                ))
+                .toList();
 
+        return comboProductRepository.saveAll(comboProducts)
+                .stream()
+                .map(ComboProductDTO::new)
+                .toList();
+    }
 
 }

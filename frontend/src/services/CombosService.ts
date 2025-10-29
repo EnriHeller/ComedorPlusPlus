@@ -37,6 +37,14 @@ class CombosService extends Service {
     async getProductsOf(token: string, comboId: number) {
         return this.request("GET", `/combos-products/by-combo/${comboId}`, token);
     }
+
+    async addProductsTo(token: string, id: number, products: any) {
+        const body = {
+            comboId: id,
+            products: products,
+        };
+        return this.request("POST", `/combos-products/batch`, token, body);
+    }
 }
 
 export const combosService = new CombosService();

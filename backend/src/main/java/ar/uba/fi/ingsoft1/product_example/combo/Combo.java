@@ -21,7 +21,10 @@ public class Combo {
 
     private String name;
     private String description;
-    private Integer price;
+    private Double price;
+    @Lob
+    private String photo;
+    private String photoUrl;
 
     @OneToMany(mappedBy = "combo", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ComboProduct> comboProducts = new HashSet<>();
@@ -29,10 +32,12 @@ public class Combo {
     @OneToMany(mappedBy = "combo", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OrderCombo> orderCombo = new HashSet<>();
 
-    public Combo(String name, String description, Integer price) {
+    public Combo(String name, String description, Double price, String photo, String photoUrl) {
         this.name = name;
         this.description = description;
         this.price = price;
+        this.photo = photo;
+        this.photoUrl = photoUrl;
     }
 }
 

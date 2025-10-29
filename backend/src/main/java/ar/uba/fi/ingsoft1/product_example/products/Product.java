@@ -25,7 +25,7 @@ public class Product {
 
     private Integer stock;
 
-    @Lob // para permitir cadenas grandes (base64)
+    @Lob
     private String photo;
 
     private String description;
