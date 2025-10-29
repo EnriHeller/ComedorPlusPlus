@@ -45,3 +45,10 @@ export interface UserData {
   gender: string;
   address: string;
 }
+
+export interface ComboProductsResponse {
+    comboId: number;
+    productId: number;
+    quantity: number;
+    productName: string;
+}

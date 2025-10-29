@@ -10,6 +10,7 @@ import { productsService } from "@/services/ProductService.ts";
 import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
 import { toBase64 } from "@/utils/helpers/toBase64.ts";
 import { CustomModalProps } from "@/utils/interfaces/components/ModalProps.ts";
+import {ProductsSelector, SelectedProduct} from "@/components/ProductsSelector/ProductsSelector.tsx";
 
 export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, type, onSuccess, showSnackbar }) => {
   const [name, setName] = useState("");
@@ -18,17 +19,20 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
   const [stock, setStock] = useState("");
   const [productType, setProductType] = useState<"READY" | "PREPARED">("READY");
   const [selectedIngredients, setSelectedIngredients] = useState<SelectedIngredient[]>([]);
+  const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([]);
   const getToken = useAccessTokenGetter();
   const text = type === "product" ? "producto" : "combo";
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
-  const fields = [
-    { label: "Nombre", value: name, onChange: setName, multiline: false, required: true },
-    { label: "Precio", value: price, onChange: setPrice, multiline: false, required: true },
-    { label: "Descripción", value: description, onChange: setDescription, multiline: true, required: false },
-    { label: "Stock", value: stock, onChange: setStock, multiline: true, required: false },
-  ];
+    const fields = [
+        { label: "Nombre", value: name, onChange: setName, multiline: false, required: true },
+        { label: "Precio", value: price, onChange: setPrice, multiline: false, required: true },
+        { label: "Descripción", value: description, onChange: setDescription, multiline: true, required: true },
+        ...(type === 'product'
+            ? [{ label: "Stock", value: stock, onChange: setStock, multiline: true, required: true }]
+            : [])
+    ];
 
   const handleClose = () => {
     setName("");
@@ -152,6 +156,13 @@ export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, t
               setSelectedIngredients={setSelectedIngredients}
             />
           )}
+          {type === "combo" && (
+                <ProductsSelector
+                    selectedProducts={selectedProducts}
+                    setSelectedProducts={setSelectedProducts}
+                />
+          )}
+
           <FinalButton handleOnClick={handleOnClick} text={`Crear ${text}`} />
         </Stack>
       </DialogContent>

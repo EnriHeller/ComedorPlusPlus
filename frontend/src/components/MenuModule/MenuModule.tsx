@@ -37,8 +37,15 @@ const MenuModule = () => {
         combosService.getCombos(token, filter),
       ]);
 
-      const fetchedProducts = await handleResponse(productsRes, (json) => json as ProductsResponse[]);
-      const fetchedCombos = await handleResponse(combosRes, (json) => json as ProductsResponse[]);
+        const fetchedProducts = (await handleResponse(productsRes, (json) => json as ProductsResponse[]))?.map(p => ({
+            ...p,
+            _category: 'product'
+        }));
+
+        const fetchedCombos = (await handleResponse(combosRes, (json) => json as ProductsResponse[]))?.map(c => ({
+            ...c,
+            _category: 'combo'
+        }));
 
       setProducts([...(fetchedProducts ?? []), ...(fetchedCombos ?? [])]);
     } catch (error) {
@@ -131,6 +138,7 @@ const MenuModule = () => {
           description={selectedProduct.description}
           setSelectedProduct={setSelectedProduct}
           type={selectedProduct.type}
+          productType={selectedProduct._category}
         />
       )}
     </Stack>

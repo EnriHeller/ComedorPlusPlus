@@ -32,7 +32,11 @@ class CombosService extends Service {
             productId: id,
         }
         return this.request("POST", `/combos-products`, token, body);
-    } // HAY QUE PROBAR CON BACKEND POR QUE NO ANDA
+    }
+
+    async getProductsOf(token: string, comboId: number) {
+        return this.request("GET", `/combos-products/by-combo/${comboId}`, token);
+    }
 }
 
 export const combosService = new CombosService();

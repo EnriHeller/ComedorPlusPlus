@@ -7,6 +7,8 @@ import { ProductIngredientResponse } from "@/utils/interfaces/components/ingredi
 import { ProductModalProps } from "@/utils/interfaces/components/productCard";
 
 import { CloseButton } from "../CustomModal/Utils";
+import {combosService} from "@/services/CombosService.ts";
+import {ComboProductsResponse} from "@/utils/interfaces/services.ts";
 
 export const ProductModal: FC<ProductModalProps> = ({
   id,
@@ -18,9 +20,11 @@ export const ProductModal: FC<ProductModalProps> = ({
   photo,
   open,
   setSelectedProduct,
+  productType,
 }) => {
   const getToken = useAccessTokenGetter();
   const [ingredients, setIngredients] = useState<ProductIngredientResponse[] | undefined>(undefined);
+  const [data, setData] = useState<ComboProductsResponse[]>([]);
   const handleResponse = useHandleResponse();
 
   const fetchIngredients = async () => {
@@ -35,9 +39,22 @@ export const ProductModal: FC<ProductModalProps> = ({
     }
   };
 
+    const fetchProducts = async () => {
+        try {
+            const token = await getToken();
+            const res = await combosService.getProductsOf(token, id);
+            const prod = await handleResponse(res, (json) => json as ComboProductsResponse[]);
+            setData(prod);
+        } catch (err) {
+            setData([]);
+        }
+    };
+
   useEffect(() => {
-    if (open && id) {
+    if (open && id && productType === 'product') {
       fetchIngredients();
+    } else if (open && id && productType === 'combo') {
+      fetchProducts();
     }
   }, [id, open]);
 
@@ -143,6 +160,20 @@ export const ProductModal: FC<ProductModalProps> = ({
               </Stack>
             </>
           )}
+            {productType === "combo" && (
+                <>
+                    <Typography variant="subtitle1" fontWeight={600}>
+                        Productos:
+                    </Typography>
+                    <Stack direction="row" flexWrap="wrap" gap={0.5}>
+                        {data?.map((i) => (
+                            <Typography key={i.productId} variant="body2" color="text.secondary">
+                                {i.productName}
+                            </Typography>
+                        ))}
+                    </Stack>
+                </>
+            )}
         </Stack>
       </DialogContent>
     </Dialog>

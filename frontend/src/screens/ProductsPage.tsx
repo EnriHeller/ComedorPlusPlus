@@ -1,5 +1,5 @@
-import { Box, Button, Stack } from "@mui/material";
-import { ColumnDef } from "@tanstack/react-table";
+import { Box, Stack } from "@mui/material";
+import {ColumnDef} from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
@@ -19,6 +19,7 @@ import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/productCard.ts";
 import { ProductsResponse } from "@/utils/interfaces/services";
+import {GestorButton} from "@/components/ProductsGestorModule/GestorButton.tsx";
 
 export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product>();
@@ -48,6 +49,11 @@ export const ProductsPage = () => {
       );
     }
   };
+
+  const handleOnClick = ({row} : any) => {
+      setOpenIModal(!openIModal);
+      setSelectedProduct(row.original);
+  }
 
   useEffect(() => {
     fetchData();
@@ -89,32 +95,10 @@ export const ProductsPage = () => {
       header: "Ingredientes",
       cell: ({ row }) =>
         row.original.type == "PREPARED" && (
-          <Button
-            sx={{
-              width: "7rem",
-              background: "rgba(156, 163, 175, 0.1) !important",
-              border: "1px solid #9ca3af !important",
-              borderRadius: "20px !important",
-              padding: "6px 16px !important",
-              transform: "none !important",
-              color: "#9ca3af !important",
-              textTransform: "none !important",
-              fontWeight: 500,
-              fontSize: "12px",
-              fontFamily: "var(--font-family) !important",
-              "&:hover": {
-                backgroundColor: "rgba(156, 163, 175, 0.2) !important",
-                transform: "none !important",
-                boxShadow: "0 4px 12px rgba(156, 163, 175, 0.3) !important",
-              },
-            }}
-            onClick={() => {
-              setOpenIModal(!openIModal);
-              setSelectedProduct(row.original);
-            }}
-          >
-            Ver Ingredientes
-          </Button>
+              <GestorButton
+                  onClick={() => handleOnClick({ row })}
+                  text="Ver ingredientes"
+              />
         ),
     },
     {
