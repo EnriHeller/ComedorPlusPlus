@@ -7,10 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 
 @Validated
-public record IngredientCreateDTO(
-        @NotBlank @NonNull String name,
-        @PositiveOrZero @NonNull Integer quantity
-) {
+public record IngredientCreateDTO(@NotBlank @NonNull String name, @PositiveOrZero @NonNull Integer quantity) {
     public Ingredient asIngredient() {
         return new Ingredient(name, quantity);
     }

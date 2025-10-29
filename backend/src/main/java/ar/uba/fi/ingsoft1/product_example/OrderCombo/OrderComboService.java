@@ -24,30 +24,22 @@ class OrderComboService {
     }
 
     public List<OrderComboDTO> getByOrderId(Long orderId) {
-        return orderComboRepository.findByOrder_Id(orderId)
-                .stream()
-                .map(OrderComboDTO::new)
-                .toList();
+        return orderComboRepository.findByOrder_Id(orderId).stream().map(OrderComboDTO::new).toList();
     }
 
     public List<OrderComboDTO> getByOrderName(String name) {
-        return orderComboRepository.findByOrder_Name(name)
-                .stream()
-                .map(OrderComboDTO::new)
-                .toList();
+        return orderComboRepository.findByOrder_Name(name).stream().map(OrderComboDTO::new).toList();
     }
 
     public OrderComboDTO getByIds(Long orderId, Long comboId) throws ItemNotFoundException {
         var id = new OrderComboPK(orderId, comboId);
-        var oc = orderComboRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("OrderCombo", id));
+        var oc = orderComboRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("OrderCombo", id));
         return new OrderComboDTO(oc);
     }
 
     public OrderComboDTO update(Long orderId, Long comboId, OrderComboUpdateDTO data) throws ItemNotFoundException {
         var id = new OrderComboPK(orderId, comboId);
-        var oc = orderComboRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("OrderCombo", id));
+        var oc = orderComboRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("OrderCombo", id));
         data.applyTo(oc);
         return new OrderComboDTO(orderComboRepository.save(oc));
     }

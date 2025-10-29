@@ -29,11 +29,8 @@ class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(
-            @NonNull HttpServletRequest request,
-            @NonNull HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
+    protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
+            FilterChain filterChain) throws ServletException, IOException {
         try {
             this.authenticateToken(request);
             filterChain.doFilter(request, response);
@@ -57,11 +54,8 @@ class JwtAuthFilter extends OncePerRequestFilter {
         String token = authHeader.substring(headerPrefix.length());
 
         jwtService.extractVerifiedUserDetails(token).ifPresent(userDetails -> {
-            var authToken = new UsernamePasswordAuthenticationToken(
-                    userDetails,
-                    null,
-                    List.of(new SimpleGrantedAuthority(userDetails.role()))
-            );
+            var authToken = new UsernamePasswordAuthenticationToken(userDetails, null,
+                    List.of(new SimpleGrantedAuthority(userDetails.role())));
             authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authToken);
         });

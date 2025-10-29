@@ -77,7 +77,8 @@ class UserServiceTest {
         verify(userRepository).save(any(User.class));
     }
 
-    // createUser: usuario existente entonces hace login en vez de crear (o sea, devuelve token)
+    // createUser: usuario existente entonces hace login en vez de crear (o sea,
+    // devuelve token)
     @Test
     void createUserWithExistingEmailCallsLoginUser() {
         var data = new UserCreateDTO(USERNAME, SURNAME, EMAIL, null, null, null, null, PASSWORD);

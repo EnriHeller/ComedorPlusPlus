@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 import java.util.HashSet;
 import java.util.Set;
 
-
 @Entity
 @Data
 @NoArgsConstructor
@@ -21,8 +20,10 @@ public class Order {
     @GeneratedValue
     private Long id;
 
+    @Column(nullable = false)
     private String name;
 
+    @Column(nullable = false)
     private Integer price;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -40,6 +41,3 @@ public class Order {
         this.price = price;
     }
 }
-
-
-

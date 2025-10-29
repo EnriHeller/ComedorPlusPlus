@@ -9,13 +9,14 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity(name = "users")
-@Getter
 @NoArgsConstructor
 public class User implements UserDetails, UserCredentials {
 
@@ -28,15 +29,25 @@ public class User implements UserDetails, UserCredentials {
 
     @Column(nullable = false)
     private String surname;
+    
     @Column(unique = true, nullable = false)
     private String email;
 
     @Column(nullable = true)
     private Integer age;
-    private String gender;
+    
+    @Column(nullable = true)
     private String address;
+    
+    @Column(nullable = true)
     private String photo;
 
+    @Setter
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = true)
+    private Gender gender;
+
+    @Setter
     @Column(nullable = false)
     private String password;
 
@@ -49,12 +60,13 @@ public class User implements UserDetails, UserCredentials {
         this.surname = surname;
         this.email = email;
         this.password = password;
-        this.role = "ROLE_ADMIN"; // Rol por defecto
+        this.role = "ROLE_USER"; // Rol por defecto
         // Los campos opcionales se quedan como null por defecto
     }
 
     // Constructor con todos los campos (para compatibilidad con tests existentes)
-    public User(String username, String surname, String email, Integer age, String gender, String address, String password, String photo) {
+    public User(String username, String surname, String email, Integer age, Gender gender, String address,
+            String password, String photo) {
         this.username = username;
         this.password = password;
         this.surname = surname;
@@ -62,7 +74,7 @@ public class User implements UserDetails, UserCredentials {
         this.age = age;
         this.gender = gender;
         this.address = address;
-        this.role = "ROLE_ADMIN"; // Rol por defecto
+        this.role = "ROLE_USER"; // Rol por defecto
         this.photo = photo;
     }
 
@@ -76,8 +88,47 @@ public class User implements UserDetails, UserCredentials {
         return this.password;
     }
 
+    // Getter explícito necesario para Spring Data JPA findByEmail()
+    public String getEmail() {
+        return this.email;
+    }
+
+    @Override
+    public String getPassword() {
+        return this.password;
+    }
+
+    public String getRole() {
+        return this.role;
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));
+    }
+
+    @Override
+    public String getUsername() {
+        return this.username;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
     }
 }

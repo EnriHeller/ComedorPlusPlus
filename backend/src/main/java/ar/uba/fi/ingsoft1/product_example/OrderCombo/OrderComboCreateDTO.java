@@ -8,12 +8,8 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.function.LongFunction;
 
-@Validated 
-record OrderComboCreateDTO(
-        @Positive @NonNull Integer quantity,
-        long orderId,
-        long comboId
-) {
+@Validated
+record OrderComboCreateDTO(@Positive @NonNull Integer quantity, long orderId, long comboId) {
     public OrderCombo asOrderCombo(LongFunction<Order> getOrder, LongFunction<Combo> getCombo) {
         return new OrderCombo(getOrder.apply(orderId), getCombo.apply(comboId), quantity);
     }

@@ -12,15 +12,15 @@ public class ItemNotFoundException extends Exception {
         super(String.format("Failed to find %s with id %s", entity, id));
     }
     public ItemNotFoundException(String entity, ComboProductPK id) {
-        super(String.format("Failed to find %s with id %s %s", entity, id.getComboId(),id.getProductId()));
+        super(String.format("Failed to find %s with id %s %s", entity, id.getComboId(), id.getProductId()));
     }
     public ItemNotFoundException(String entity, ProductIngredientPK id) {
-        super(String.format("Failed to find %s with id %s %s", entity, id.getIngredientId(),id.getProductId()));
+        super(String.format("Failed to find %s with id %s %s", entity, id.getIngredientId(), id.getProductId()));
     }
     public ItemNotFoundException(String entity, OrderProductPK id) {
-        super(String.format("Failed to find %s with id %s %s", entity, id.getOrderId(),id.getProductId()));
+        super(String.format("Failed to find %s with id %s %s", entity, id.getOrderId(), id.getProductId()));
     }
     public ItemNotFoundException(String entity, OrderComboPK id) {
-        super(String.format("Failed to find %s with id %s %s", entity, id.getOrderId(),id.getComboId()));
+        super(String.format("Failed to find %s with id %s %s", entity, id.getOrderId(), id.getComboId()));
     }
 }

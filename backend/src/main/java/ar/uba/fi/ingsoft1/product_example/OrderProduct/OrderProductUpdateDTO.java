@@ -4,9 +4,7 @@ import jakarta.validation.constraints.Positive;
 
 import java.util.Optional;
 
-record OrderProductUpdateDTO(
-        @Positive Optional<Integer> quantity
-) {
+record OrderProductUpdateDTO(@Positive Optional<Integer> quantity) {
     public OrderProduct applyTo(OrderProduct orderProduct) {
         quantity.ifPresent(orderProduct::setQuantity);
         return orderProduct;

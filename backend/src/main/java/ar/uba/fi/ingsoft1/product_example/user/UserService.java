@@ -24,12 +24,8 @@ class UserService implements UserDetailsService {
     private final RefreshTokenService refreshTokenService;
 
     @Autowired
-    UserService(
-            JwtService jwtService,
-            PasswordEncoder passwordEncoder,
-            UserRepository userRepository,
-            RefreshTokenService refreshTokenService
-    ) {
+    UserService(JwtService jwtService, PasswordEncoder passwordEncoder, UserRepository userRepository,
+            RefreshTokenService refreshTokenService) {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
@@ -38,12 +34,10 @@ class UserService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepository
-                .findByUsername(username)
-                .orElseThrow(() -> {
-                    var msg = String.format("Username '%s' not found", username);
-                    return new UsernameNotFoundException(msg);
-                });
+        return userRepository.findByUsername(username).orElseThrow(() -> {
+            var msg = String.format("Username '%s' not found", username);
+            return new UsernameNotFoundException(msg);
+        });
     }
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
@@ -58,22 +52,16 @@ class UserService implements UserDetailsService {
 
     Optional<TokenDTO> loginUser(UserCredentials data) {
         Optional<User> maybeUser = userRepository.findByEmail(data.email());
-        return maybeUser
-                .filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
+        return maybeUser.filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
                 .map(this::generateTokens);
     }
 
     Optional<TokenDTO> refresh(RefreshDTO data) {
-        return refreshTokenService.findByValue(data.refreshToken())
-                .map(RefreshToken::user)
-                .map(this::generateTokens);
+        return refreshTokenService.findByValue(data.refreshToken()).map(RefreshToken::user).map(this::generateTokens);
     }
 
     private TokenDTO generateTokens(User user) {
-        String accessToken = jwtService.createToken(new JwtUserDetails(
-                user.getUsername(),
-                user.getRole()
-        ));
+        String accessToken = jwtService.createToken(new JwtUserDetails(user.getUsername(), user.getRole()));
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
     }

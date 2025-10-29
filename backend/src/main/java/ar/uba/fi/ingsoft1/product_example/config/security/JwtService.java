@@ -21,35 +21,22 @@ public class JwtService {
     private final Long expiration;
 
     @Autowired
-    public JwtService(
-            @Value("${jwt.access.secret}") String secret,
-            @Value("${jwt.access.expiration}") Long expiration
-    ) {
+    public JwtService(@Value("${jwt.access.secret}") String secret,
+            @Value("${jwt.access.expiration}") Long expiration) {
         this.secret = secret;
         this.expiration = expiration;
     }
 
     public String createToken(JwtUserDetails claims) {
-        return Jwts.builder()
-                .subject(claims.username())
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expiration))
-                .claim("role", claims.role())
-                .signWith(getSigningKey(), Jwts.SIG.HS256)
-                .compact();
+        return Jwts.builder().subject(claims.username()).issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + expiration)).claim("role", claims.role())
+                .signWith(getSigningKey(), Jwts.SIG.HS256).compact();
     }
 
     Optional<JwtUserDetails> extractVerifiedUserDetails(String token) {
         try {
-            Claims claims = Jwts.parser()
-                    .verifyWith(getSigningKey())
-                    .build()
-                    .parseSignedClaims(token)
-                    .getPayload();
-            if (claims.containsKey("sub")
-                    && claims.containsKey("role")
-                    && claims.get("role") instanceof String role
-            ) {
+            Claims claims = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload();
+            if (claims.containsKey("sub") && claims.containsKey("role") && claims.get("role") instanceof String role) {
                 return Optional.of(new JwtUserDetails(claims.getSubject(), role));
             }
         } catch (Exception e) {

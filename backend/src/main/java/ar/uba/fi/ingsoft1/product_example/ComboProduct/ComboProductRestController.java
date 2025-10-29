@@ -19,7 +19,6 @@ import java.util.List;
 class ComboProductRestController {
     private final ComboProductService comboProductService;
 
-
     @GetMapping("/by-combo-name")
     public List<ComboProductDTO> getCombos(ComboProductSearchDTO filter) {
         return comboProductService.getComboProductsByComboName(filter);
@@ -31,38 +30,27 @@ class ComboProductRestController {
     }
 
     @GetMapping("/{comboId}/{productId}")
-    public ComboProductDTO getComboProductByIds(
-            @PathVariable Long comboId,
-            @PathVariable Long productId
-    ) throws ItemNotFoundException {
+    public ComboProductDTO getComboProductByIds(@PathVariable Long comboId, @PathVariable Long productId)
+            throws ItemNotFoundException {
         return comboProductService.getComboProductByIds(comboId, productId);
     }
 
-
     @PatchMapping("/{comboId}/{productId}")
-    public ComboProductDTO updateComboProduct(
-            @PathVariable Long comboId,
-            @PathVariable Long productId,
-            @RequestBody ComboProductUpdateDTO data
-    ) throws ItemNotFoundException {
+    public ComboProductDTO updateComboProduct(@PathVariable Long comboId, @PathVariable Long productId,
+            @RequestBody ComboProductUpdateDTO data) throws ItemNotFoundException {
         return comboProductService.updateComboProduct(comboId, productId, data);
     }
 
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ComboProductDTO createComboProduct(
-            @NonNull @RequestBody ComboProductCreateDTO data
-    ) {
+    public ComboProductDTO createComboProduct(@NonNull @RequestBody ComboProductCreateDTO data) {
         return comboProductService.createComboProduct(data);
     }
 
     @DeleteMapping("/{comboId}/{productId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteComboProduct(
-            @PathVariable Long comboId,
-            @PathVariable Long productId
-    ) throws ItemNotFoundException {
+    public void deleteComboProduct(@PathVariable Long comboId, @PathVariable Long productId)
+            throws ItemNotFoundException {
         comboProductService.deleteComboProduct(comboId, productId);
     }
 

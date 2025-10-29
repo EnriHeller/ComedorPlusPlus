@@ -30,36 +30,26 @@ public class ProductIngredientRestController {
     }
 
     @GetMapping("/{productId}/{ingredientId}")
-    public ProductIngredientDTO getByIds(
-            @PathVariable Long productId,
-            @PathVariable Long ingredientId
-    ) throws ItemNotFoundException {
+    public ProductIngredientDTO getByIds(@PathVariable Long productId, @PathVariable Long ingredientId)
+            throws ItemNotFoundException {
         return productIngredientService.getByIds(productId, ingredientId);
     }
 
     @PatchMapping("/{productId}/{ingredientId}")
-    public ProductIngredientDTO update(
-            @PathVariable Long productId,
-            @PathVariable Long ingredientId,
-            @RequestBody ProductIngredientUpdateDTO data
-    ) throws ItemNotFoundException {
+    public ProductIngredientDTO update(@PathVariable Long productId, @PathVariable Long ingredientId,
+            @RequestBody ProductIngredientUpdateDTO data) throws ItemNotFoundException {
         return productIngredientService.update(productId, ingredientId, data);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProductIngredientDTO create(
-            @NonNull @RequestBody ProductIngredientCreateDTO data
-    ) {
+    public ProductIngredientDTO create(@NonNull @RequestBody ProductIngredientCreateDTO data) {
         return productIngredientService.create(data);
     }
 
     @DeleteMapping("/{productId}/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(
-            @PathVariable Long productId,
-            @PathVariable Long ingredientId
-    ) throws ItemNotFoundException {
+    public void delete(@PathVariable Long productId, @PathVariable Long ingredientId) throws ItemNotFoundException {
         productIngredientService.delete(productId, ingredientId);
     }
 

@@ -19,7 +19,10 @@ public class Combo {
     @GeneratedValue
     private Long id;
 
+    @Column(nullable = false)
     private String name;
+    
+    @Column(nullable = true)
     private String description;
     private Double price;
     @Lob
@@ -40,4 +43,3 @@ public class Combo {
         this.photoUrl = photoUrl;
     }
 }
-

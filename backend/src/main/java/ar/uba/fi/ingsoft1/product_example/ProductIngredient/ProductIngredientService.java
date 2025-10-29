@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.ProductIngredient;
 
-
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
@@ -20,24 +19,17 @@ public class ProductIngredientService {
     private final IngredientRepository ingredientRepository;
 
     public ProductIngredientDTO create(ProductIngredientCreateDTO data) {
-        var productIngredient = data.asProductIngredient(
-                productRepository::getReferenceById,
-                ingredientRepository::getReferenceById
-        );
+        var productIngredient = data.asProductIngredient(productRepository::getReferenceById,
+                ingredientRepository::getReferenceById);
         return new ProductIngredientDTO(productIngredientRepository.save(productIngredient));
     }
 
     public List<ProductIngredientDTO> getByProductId(Long productId) {
-        return productIngredientRepository.findByProduct_Id(productId)
-                .stream()
-                .map(ProductIngredientDTO::new)
-                .toList();
+        return productIngredientRepository.findByProduct_Id(productId).stream().map(ProductIngredientDTO::new).toList();
     }
 
     public List<ProductIngredientDTO> getByIngredientId(Long ingredientId) {
-        return productIngredientRepository.findByIngredient_Id(ingredientId)
-                .stream()
-                .map(ProductIngredientDTO::new)
+        return productIngredientRepository.findByIngredient_Id(ingredientId).stream().map(ProductIngredientDTO::new)
                 .toList();
     }
 
@@ -48,7 +40,8 @@ public class ProductIngredientService {
         return new ProductIngredientDTO(pi);
     }
 
-    public ProductIngredientDTO update(Long productId, Long ingredientId, ProductIngredientUpdateDTO data) throws ItemNotFoundException {
+    public ProductIngredientDTO update(Long productId, Long ingredientId, ProductIngredientUpdateDTO data)
+            throws ItemNotFoundException {
         var id = new ProductIngredientPK(productId, ingredientId);
         var pi = productIngredientRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("ProductIngredient", id));

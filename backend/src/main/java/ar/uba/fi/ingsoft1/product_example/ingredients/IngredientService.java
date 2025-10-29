@@ -16,17 +16,12 @@ class IngredientService {
     private final IngredientRepository ingredientRepository;
 
     public List<IngredientDTO> getIngredientsByName(IngredientSearchDTO filter) {
-        return ingredientRepository
-                .findByNameContaining(filter.name().orElse(""))
-                .stream()
-                .map(IngredientDTO::new)
+        return ingredientRepository.findByNameContaining(filter.name().orElse("")).stream().map(IngredientDTO::new)
                 .toList();
     }
 
     public Optional<IngredientDTO> getIngredientById(Long id) {
-        return ingredientRepository
-                .findById(id)
-                .map(IngredientDTO::new);
+        return ingredientRepository.findById(id).map(IngredientDTO::new);
     }
 
     public IngredientDTO createIngredient(IngredientCreateDTO data) {
@@ -35,9 +30,7 @@ class IngredientService {
     }
 
     public Optional<IngredientDTO> updateIngredient(Long id, IngredientUpdateDTO update) {
-        return ingredientRepository.findById(id)
-                .map(update::applyTo)
-                .map(ingredientRepository::save)
+        return ingredientRepository.findById(id).map(update::applyTo).map(ingredientRepository::save)
                 .map(IngredientDTO::new);
     }
 

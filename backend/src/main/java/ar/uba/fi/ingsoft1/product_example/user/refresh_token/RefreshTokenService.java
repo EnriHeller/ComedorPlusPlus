@@ -19,11 +19,8 @@ public class RefreshTokenService {
     private final RefreshTokenRepository refreshTokenRepository;
 
     @Autowired
-    public RefreshTokenService(
-            @Value("${jwt.refresh.expiration}") Long expiration,
-            @Value("${jwt.refresh.bytes}") Integer byteSize,
-            RefreshTokenRepository refreshTokenRepository
-    ) {
+    public RefreshTokenService(@Value("${jwt.refresh.expiration}") Long expiration,
+            @Value("${jwt.refresh.bytes}") Integer byteSize, RefreshTokenRepository refreshTokenRepository) {
         this.expiration = expiration;
         this.byteSize = byteSize;
         this.refreshTokenRepository = refreshTokenRepository;

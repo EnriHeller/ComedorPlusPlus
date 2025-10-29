@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.ComboProduct;
 
-
 import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import jakarta.persistence.*;
@@ -27,6 +26,7 @@ public class ComboProduct {
     @JoinColumn(name = "product_id")
     private Product product;
 
+    @Column(nullable = false)
     private Integer quantity;
 
     public ComboProduct(Combo combo, Product product, Integer quantity) {
@@ -36,6 +36,3 @@ public class ComboProduct {
         this.quantity = quantity;
     }
 }
-
-
-
