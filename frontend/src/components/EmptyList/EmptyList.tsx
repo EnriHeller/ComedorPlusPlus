@@ -1,13 +1,10 @@
-import {Box, Typography} from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { FC } from "react";
-import {EmptyListProps} from "@/utils/interfaces/components/EmptyListProps.ts";
-import Icon from "@/components/Icon/Icon.tsx";
 
-const EmptyList: FC<EmptyListProps> = ({
-  iconName,
-  title,
-  description, customColor
-}) => {
+import Icon from "@/components/Icon/Icon.tsx";
+import { EmptyListProps } from "@/utils/interfaces/components/EmptyListProps.ts";
+
+const EmptyList: FC<EmptyListProps> = ({ iconName, title, description, customColor }) => {
   return (
     <Box
       sx={{
@@ -20,7 +17,7 @@ const EmptyList: FC<EmptyListProps> = ({
         width: "100%",
       }}
     >
-      <Icon customColor={customColor || '#C0C0C0'} name={iconName} size={90} />
+      <Icon customColor={customColor || "#C0C0C0"} name={iconName} size={90} />
       <Box
         sx={{
           display: "flex",
@@ -33,7 +30,6 @@ const EmptyList: FC<EmptyListProps> = ({
       >
         <Typography variant="emptyTitleWSPreLine">{title}</Typography>
         {description && <Typography variant="emptyDescriptionWSPreLine">{description}</Typography>}
-
       </Box>
     </Box>
   );

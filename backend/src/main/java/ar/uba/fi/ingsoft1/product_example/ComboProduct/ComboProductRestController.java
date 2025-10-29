@@ -54,4 +54,12 @@ class ComboProductRestController {
         comboProductService.deleteComboProduct(comboId, productId);
     }
 
+    @PostMapping("/batch")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<ComboProductDTO> createBatch(
+            @NonNull @RequestBody ComboProductBatchCreateDTO data
+    ) {
+        return comboProductService.createBatch(data);
+    }
+
 }

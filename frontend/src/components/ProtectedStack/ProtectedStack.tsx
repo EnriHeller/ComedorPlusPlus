@@ -1,7 +1,8 @@
 import { Box, Button, Typography } from "@mui/material";
 import React from "react";
+
 import Icon from "@/components/Icon/Icon.tsx";
-import {USER_ROLES} from "@/utils/constants/UserRoles.ts";
+import { USER_ROLES } from "@/utils/constants/UserRoles.ts";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -14,7 +15,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, userRo
   const isAuthorized = allowedRoles.includes(userRole);
 
   if (!isAuthorized) {
-    return  <UnauthorizedPage userRole={userRole} />;
+    return <UnauthorizedPage userRole={userRole} />;
   }
 
   return <>{children}</>;
@@ -32,7 +33,7 @@ const UnauthorizedPage: React.FC<{ userRole: string }> = ({ userRole }) => {
         justifyContent: "center",
         minHeight: "100vh",
         padding: 4,
-        width: "100%"
+        width: "100%",
       }}
     >
       <Box
@@ -57,7 +58,7 @@ const UnauthorizedPage: React.FC<{ userRole: string }> = ({ userRole }) => {
             marginBottom: 3,
           }}
         >
-            <Icon name='Lock' customColor="#ef4444" size={40}></Icon>
+          <Icon name="Lock" customColor="#ef4444" size={40}></Icon>
         </Box>
 
         <Typography
@@ -66,7 +67,7 @@ const UnauthorizedPage: React.FC<{ userRole: string }> = ({ userRole }) => {
             fontWeight: 700,
             color: "#1f2937",
             marginBottom: 2,
-            fontFamily: 'var(--fontFamily)',
+            fontFamily: "var(--fontFamily)",
           }}
         >
           Acceso Denegado
@@ -78,8 +79,7 @@ const UnauthorizedPage: React.FC<{ userRole: string }> = ({ userRole }) => {
             color: "#6b7280",
             marginBottom: 1,
             fontSize: "1.1rem",
-            fontFamily: 'var(--fontFamily)',
-
+            fontFamily: "var(--fontFamily)",
           }}
         >
           No tienes permisos para acceder a esta página.
@@ -90,7 +90,7 @@ const UnauthorizedPage: React.FC<{ userRole: string }> = ({ userRole }) => {
           sx={{
             color: "#9ca3af",
             marginBottom: 4,
-            fontFamily: 'var(--fontFamily)',
+            fontFamily: "var(--fontFamily)",
           }}
         >
           Tu rol actual: <strong>{roleLabel}</strong>
@@ -104,7 +104,7 @@ const UnauthorizedPage: React.FC<{ userRole: string }> = ({ userRole }) => {
             padding: "12px 32px",
             borderRadius: "8px",
             textTransform: "none",
-            fontFamily: 'var(--fontFamily)',
+            fontFamily: "var(--fontFamily)",
             fontWeight: 600,
             fontSize: "1rem",
             boxShadow: "0 1px 15px rgba(36, 16, 35, 0.3)",
