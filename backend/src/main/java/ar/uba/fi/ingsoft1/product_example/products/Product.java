@@ -21,22 +21,11 @@ public class Product {
     @GeneratedValue
     private Long id;
 
-<<<<<<< HEAD
-        @Column(nullable = false)
-        private String name;
-
-        @Column(nullable = true)
-        private String description;
-
-        @Column(nullable = false)
-        private Integer price;
-=======
     private String name;
 
     private String description;
 
     private Integer price;
->>>>>>> 6ed73986a9f390ca0e25a601faa3a76ab1e12c6c
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ComboProduct> comboProducts = new HashSet<>();

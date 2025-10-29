@@ -31,21 +31,25 @@ public class User implements UserDetails, UserCredentials {
 
     @Column(nullable = false)
     private String surname;
+    
     @Column(unique = true, nullable = false)
     private String email;
 
     @Column(nullable = true)
     private Integer age;
+    
+    @Column(nullable = true)
     private String address;
+    
+    @Column(nullable = true)
     private String photo;
 
-<<<<<<< HEAD
     @Setter
-=======
     @Enumerated(EnumType.STRING)
+    @Column(nullable = true)
     private Gender gender;
 
->>>>>>> 6ed73986a9f390ca0e25a601faa3a76ab1e12c6c
+    @Setter
     @Column(nullable = false)
     private String password;
 
@@ -89,5 +93,30 @@ public class User implements UserDetails, UserCredentials {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));
+    }
+
+    @Override
+    public String getUsername() {
+        return this.username;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
     }
 }
