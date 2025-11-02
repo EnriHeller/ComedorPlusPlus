@@ -30,7 +30,7 @@ export const ProductsSelector: FC<ProductsSelectorProps> = ({ selectedProducts, 
                 const products = await handleResponse(res, (json) => json as ProductsResponse[]);
                 setAvailableProducts(products);
             } catch (err) {
-                console.error("Error fetching products:", err);
+                console.error("Error cargando productos:", err);
             }
         };
         fetchIngredients();
