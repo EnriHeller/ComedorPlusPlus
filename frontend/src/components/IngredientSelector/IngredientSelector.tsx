@@ -30,7 +30,9 @@ export const IngredientsSelector: FC<IngredientsSelectorProps> = ({ selectedIngr
         const res = await ingredientsService.getIngredients(token);
         const ingredients = await handleResponse(res, (json) => json as IngredientsResponse[]);
         setAvailableIngredients(ingredients);
-      } catch (err) {}
+      } catch (err) {
+        console.error("Error cargando ingredientes:", err);
+      }
     };
     fetchIngredients();
   }, []);
