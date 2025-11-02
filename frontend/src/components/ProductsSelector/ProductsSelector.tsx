@@ -29,7 +29,9 @@ export const ProductsSelector: FC<ProductsSelectorProps> = ({ selectedProducts, 
                 const res = await productsService.getProducts(token);
                 const products = await handleResponse(res, (json) => json as ProductsResponse[]);
                 setAvailableProducts(products);
-            } catch (err) {}
+            } catch (err) {
+                console.error("Error fetching products:", err);
+            }
         };
         fetchIngredients();
     }, []);
