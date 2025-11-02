@@ -21,13 +21,11 @@ stages:
   - deploy
 
 test-backend:
-  image: openjdk:21-jdk-alpine
+  image: maven:3-eclipse-temurin-21
   cache:
     paths:
       - .m2/repository
   stage: test
-  before_script:
-    - apk add --no-cache maven
   script:
     - cd backend
     - 'mvn $MAVEN_CLI_OPTS verify'
