@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.ProductIngredient;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Positive;
 import lombok.NonNull;
 import org.springframework.validation.annotation.Validated;
 
@@ -14,6 +15,6 @@ public record ProductIngredientBatchCreateDTO(
 ) {
     public record SingleProductIngredientDTO(
             @NonNull Long ingredientId,
-            @NonNull Double quantity
+            @Positive @NonNull Double quantity
     ) {}
 }
