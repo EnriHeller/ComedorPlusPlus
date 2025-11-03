@@ -7,16 +7,13 @@ class PasswordService extends Service {
   }
 
   async forgotPassword(email: string): Promise<Response> {
-    console.log("BASE_API_URL =", BASE_API_URL);
+    const body = {
+      email: email,
+    };
+    return this.request("POST", `/email/forgot-password`, "", body);
+  }
 
-    async forgotPassword(email: string): Promise<Response> {
-        const body = {
-            email: email,
-        };
-        return this.request("POST", `/email/forgot-password`,"", body);
-    }
-
-    async resetPassword(token: string, newPassword: string): Promise<Response> {
+  async resetPassword(token: string, newPassword: string): Promise<Response> {
     return this.request("POST", `/email/reset-password?token=${token}&newPassword=${newPassword}`, "");
   }
 }
