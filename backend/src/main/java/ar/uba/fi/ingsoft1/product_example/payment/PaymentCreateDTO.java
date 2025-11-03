@@ -4,5 +4,6 @@ import jakarta.validation.constraints.NotNull;
 
 public record PaymentCreateDTO(
         @NotNull Long orderId,
-        @NotNull Long studentId
+        @NotNull Long studentId,
+        @NotNull PaymentType type
 ) {}

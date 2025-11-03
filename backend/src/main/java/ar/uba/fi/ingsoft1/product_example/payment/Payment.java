@@ -33,6 +33,10 @@ public class Payment {
     @Column(nullable = false)
     private Long studentId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentType type;
+
     // Timestamps
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
