@@ -89,19 +89,24 @@ export const ProductsSelector: FC<ProductsSelectorProps> = ({ selectedProducts, 
                 },
               }}
             />
-            <TextField
-              placeholder="Q"
-              size="small"
-              value={item.quantity}
-              onChange={(e) => handleQuantityChange(index, e.target.value)}
-              sx={{
-                width: "3rem !important",
-                "& .MuiOutlinedInput-root": {
-                  fontFamily: "var(--font-family) !important",
-                  borderRadius: "30px",
-                },
-              }}
-            />
+              <TextField
+                  placeholder="Q"
+                  size="small"
+                  value={item.quantity}
+                  onChange={(e) => {
+                      const value = e.target.value;
+                      if (/^\d*$/.test(value)) {
+                          handleQuantityChange(index, value);
+                      }
+                  }}
+                  sx={{
+                      width: "3rem !important",
+                      "& .MuiOutlinedInput-root": {
+                          fontFamily: "var(--font-family) !important",
+                          borderRadius: "30px",
+                      },
+                  }}
+              />
             <CustomIconButton
               onClick={() => handleRemoveProduct(index)}
               styles={{
