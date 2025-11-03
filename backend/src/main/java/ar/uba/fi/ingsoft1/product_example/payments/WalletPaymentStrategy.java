@@ -1,3 +1,9 @@
+package ar.uba.fi.ingsoft1.product_example.payments.strategy;
+
+import ar.uba.fi.ingsoft1.product_example.payments.Payment;
+import ar.uba.fi.ingsoft1.product_example.payments.PaymentStatus;
+import org.springframework.stereotype.Component;
+
 @Component("walletPaymentStrategy")
 public class WalletPaymentStrategy implements PaymentStrategy {
 

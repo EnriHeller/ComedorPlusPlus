@@ -10,12 +10,17 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import ar.uba.fi.ingsoft1.product_example.payments.strategy.PaymentStrategy;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationContext;
+
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
+    private final ApplicationContext context; // para obtener beans de estrategia dinámicamente
 
 
     public PaymentDTO createPayment(PaymentCreateDTO dto) {
@@ -23,10 +28,20 @@ public class PaymentService {
         Order order = orderRepository.findById(dto.orderId())
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
-        // Crear el pago en estado pendiente
         Payment payment = new Payment(order, dto.studentId(), order.getPrice().doubleValue());
-        paymentRepository.save(payment);
+        payment.setType(dto.type());
+        payment.setCreatedAt(LocalDateTime.now());
+        payment.setStatus(PaymentStatus.PENDING);
 
+        // Buscar estrategia según el tipo de pago
+        String strategyBeanName = dto.type().name().toLowerCase() + "PaymentStrategy";
+        PaymentStrategy strategy = (PaymentStrategy) context.getBean(strategyBeanName);
+
+        // Procesar pago usando la estrategia correspondiente
+        strategy.processPayment(payment);
+        payment.setUpdatedAt(LocalDateTime.now());
+
+        paymentRepository.save(payment);
         return new PaymentDTO(payment);
     }
 
