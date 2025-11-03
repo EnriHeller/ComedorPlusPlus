@@ -8,7 +8,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -58,17 +57,19 @@ public class EmailController {
 
     @PostMapping("/reset-password")
     @ResponseStatus(HttpStatus.OK)
-    public String resetPassword(@RequestParam String token, @RequestParam String newPassword) {
+    public String resetPassword(@RequestBody Map<String, String> body) {
+        String token = body.get("token");
+        String newPassword = body.get("newPassword");
+
         PasswordResetToken savedToken = tokenRepository.find(token);
 
-        if (savedToken == null)
-            return "Token inválido";
-        if (savedToken.isExpired())
-            return "Token expirado";
+        if (savedToken == null || savedToken.isExpired()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token inválido o expirado");
+        }
 
         Optional<User> userOpt = userRepository.findByEmail(savedToken.getEmail());
         if (userOpt.isEmpty()) {
-            return "Usuario no encontrado";
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado");
         }
 
         User user = userOpt.get();
@@ -81,5 +82,18 @@ public class EmailController {
         tokenRepository.remove(token);
 
         return "Contraseña actualizada correctamente para " + user.getEmail();
+    }
+
+    @PostMapping("/validate-token")
+    @ResponseStatus(HttpStatus.OK)
+    public String validateToken(@RequestBody Map<String, String> body) {
+        String token = body.get("token");
+
+        PasswordResetToken savedToken = tokenRepository.find(token);
+        if (savedToken == null || savedToken.isExpired()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token inválido o expirado");
+        }
+
+        return "Token válido";
     }
 }

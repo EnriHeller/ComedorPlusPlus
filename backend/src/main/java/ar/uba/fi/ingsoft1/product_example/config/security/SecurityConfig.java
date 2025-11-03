@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.config.security;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,13 +18,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.List;
-
 @Configuration
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions", "/email/forgot-password", "/email/reset-password"};
+    public static final String[] PUBLIC_ENDPOINTS = { "/users", "/sessions", "/email/forgot-password",
+            "/email/reset-password", "/email/validate-token" };
 
     private final JwtAuthFilter authFilter;
 
@@ -65,9 +66,9 @@ public class SecurityConfig {
                         .requestMatchers("/products-ingredients/**").authenticated()
                         .requestMatchers("/brands/**").authenticated()
                         .requestMatchers("/products/**").authenticated()
-                        .anyRequest().denyAll()
-                )
-                .sessionManagement(sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .anyRequest().denyAll())
+                .sessionManagement(
+                        sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
