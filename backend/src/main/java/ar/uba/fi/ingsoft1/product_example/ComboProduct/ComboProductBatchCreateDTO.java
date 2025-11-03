@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.ComboProduct;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Positive;
 import lombok.NonNull;
 import org.springframework.validation.annotation.Validated;
 
@@ -14,6 +15,6 @@ public record ComboProductBatchCreateDTO(
 ) {
     public record SingleComboProductDTO(
             @NonNull Long productId,
-            @NonNull Integer quantity
+            @Positive @NonNull Integer quantity
     ) {}
 }
