@@ -1,7 +1,7 @@
 import { Menu, MenuItem } from "@mui/material";
 import { useState } from "react";
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
-import {IconName} from "@/components/Icon/Icon.tsx";
+import {IconName} from "@/utils/interfaces/components/icons.ts";
 
 export const ActionsCell = ({ row, handleDelete, setSelectedProduct, setOpenEModal, openEModal, setOpenAModal, openAModal, aggProducts }: any) => {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);

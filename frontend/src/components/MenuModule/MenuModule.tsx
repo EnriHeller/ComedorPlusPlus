@@ -63,16 +63,16 @@ const MenuModule = () => {
 
   return (
     <Stack
-      marginTop={{ xs: "0.25rem", sm: "0.5rem" }} // Reducido el margin top
+      marginTop={{ xs: "0.25rem", sm: "0.5rem" }}
       width="100%"
       height="100%"
-      gap={{ xs: "0.5rem", sm: "1rem" }} // Reducido el gap
+      gap={{ xs: "0.5rem", sm: "1rem" }}
       sx={{
         overflowY: "auto",
         overflowX: "hidden",
         display: "flex",
-        alignItems: "flex-start", // Cambiado de center a flex-start
-        justifyContent: "flex-start", // Cambiado de center a flex-start
+        alignItems: "flex-start",
+        justifyContent: "flex-start",
       }}
     >
       <CustomSnackbar
@@ -86,15 +86,14 @@ const MenuModule = () => {
       />
       <Modals />
 
-      {/* Contenedor centrado para todo el contenido */}
       <Box
         sx={{
-          width: "80vw", // Cambiado a 80vw como pediste
-          margin: "0 auto", // Centrado horizontal
-          padding: { xs: "0.5rem", sm: "1rem" }, // Reducido el padding
+          width: "80vw",
+          margin: "0 auto",
+          padding: { xs: "0.5rem", sm: "1rem" },
           display: "flex",
           flexDirection: "column",
-          gap: { xs: "0.5rem", sm: "1rem" }, // Reducido el gap
+          gap: { xs: "0.5rem", sm: "1rem" },
         }}
       >
         <Stack
@@ -120,7 +119,7 @@ const MenuModule = () => {
           <PromoCarousel promotions={[]} />
         </Box>
 
-        {/* Grid de productos usando CSS Grid */}
+        {/* Grid de productos  */}
         <Box
           sx={{
             display: "grid",
@@ -129,11 +128,11 @@ const MenuModule = () => {
               sm: "repeat(2, 1fr)",
               md: "repeat(3, 1fr)",
               lg: "repeat(4, 1fr)",
-              xl: "repeat(5, 1fr)", // Agregué una columna más para pantallas muy grandes
+              xl: "repeat(5, 1fr)",
             },
-            gap: { xs: 1, sm: 1.5, md: 2 }, // Reducido el gap
+            gap: { xs: 1, sm: 1.5, md: 2 },
             width: "100%",
-            paddingBottom: { xs: "0.5rem", sm: "1rem" }, // Reducido el padding bottom
+            paddingBottom: { xs: "0.5rem", sm: "1rem" },
           }}
         >
           {products?.map((product) => (

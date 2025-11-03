@@ -1,8 +1,9 @@
-import { FC } from 'react';
-import { Button, CircularProgress } from '@mui/material';
-import { ButtonsBaseProps } from '@/utils/interfaces/components/IconButtonProps';
-import Icon from '../Icon/Icon';
+import { Button, CircularProgress } from "@mui/material";
+import { FC } from "react";
 
+import { ButtonsBaseProps } from "@/utils/interfaces/components/buttons.ts";
+
+import Icon from "../Icon/Icon";
 
 const SimpleButton: FC<ButtonsBaseProps> = ({
   variant,
@@ -14,10 +15,10 @@ const SimpleButton: FC<ButtonsBaseProps> = ({
   iconSize = 24,
   isLoading,
   disabled,
-  size = 'large',
+  size = "large",
   color,
   fontSize,
-  letterSpacing = '0.07813rem',
+  letterSpacing = "0.07813rem",
   customStyles,
   fontWeight = 600,
   iconColor,
@@ -26,21 +27,13 @@ const SimpleButton: FC<ButtonsBaseProps> = ({
   return (
     <Button
       disabled={disabled}
-      endIcon={
-        endIconName ? (
-          <Icon customColor={iconColor} name={endIconName} size={iconSize} />
-        ) : null
-      }
+      endIcon={endIconName ? <Icon customColor={iconColor} name={endIconName} size={iconSize} /> : null}
       fullWidth={fullWidth}
       size={size}
-      startIcon={
-        startIconName ? (
-          <Icon customColor={iconColor} name={startIconName} size={iconSize} />
-        ) : null
-      }
+      startIcon={startIconName ? <Icon customColor={iconColor} name={startIconName} size={iconSize} /> : null}
       sx={{
-        borderRadius: '3.125rem',
-        textTransform: 'none',
+        borderRadius: "3.125rem",
+        textTransform: "none",
         color: color,
         fontSize: fontSize,
         letterSpacing: letterSpacing,
@@ -53,7 +46,7 @@ const SimpleButton: FC<ButtonsBaseProps> = ({
     >
       {isLoading ? (
         <CircularProgress
-          size={'1.125rem'}
+          size={"1.125rem"}
           // add color when necessary
         />
       ) : (

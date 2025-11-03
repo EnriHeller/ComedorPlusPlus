@@ -1,7 +1,7 @@
 import { Stack } from "@mui/material";
 
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
-import { IconName } from "@/components/Icon/Icon.tsx";
+import {IconName} from "@/utils/interfaces/components/icons.ts";
 
 interface MobileAsideProps {
   onOpen: () => void;

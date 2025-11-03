@@ -1,4 +1,4 @@
-import {CustomIconProps} from "@/components/Icon/Icon.tsx";
+import {CustomIconProps} from "@/utils/interfaces/components/icons.ts";
 
 export default function Lock (props: CustomIconProps) {
     return (

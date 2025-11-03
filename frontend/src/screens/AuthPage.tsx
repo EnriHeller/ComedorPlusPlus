@@ -3,21 +3,7 @@ import React, { useState } from "react";
 import { AuthForm, AuthToggleSection, ErrorMessage } from "@/components/Auth";
 import { useLogin, useSignup } from "@/services/UserServices";
 import "@/styles/AuthPage.css";
-
-interface AuthFormData {
-  // Login fields
-  email: string;
-  password: string;
-
-  // Signup additional fields
-  repeatPassword?: string;
-  nombre?: string;
-  apellido?: string;
-  edad?: string;
-  genero?: string;
-  domicilio?: string;
-  foto?: string;
-}
+import { AuthFormData } from "@/utils/interfaces/services.ts";
 
 export function AuthPage() {
   const [isSignUp, setIsSignUp] = useState(false);

@@ -1,23 +1,15 @@
 import { Box, Typography } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 
+import { PromoCarouselProps } from "@/utils/interfaces/components/components.ts";
+
 const AUTO_INTERVAL = 4000;
-
-interface PromotionsData {
-  imageUrl: string;
-  description: string;
-  title: string;
-}
-
-interface PromoCarouselProps {
-  promotions: PromotionsData[];
-}
 
 const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
   const [_index, setIndex] = useState(0);
 
   const slides = useMemo(() => {
-    // mock
+    // mock to delete when integration with backend is ready
     const fallback = [
       {
         imageUrl: "https://picsum.photos/seed/promo1/1200/500",
