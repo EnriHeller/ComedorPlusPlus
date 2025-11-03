@@ -5,13 +5,14 @@ import { useCart } from "@/context/cartContext.tsx";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { ProductCardProps } from "@/utils/interfaces/components/cards.ts";
+import defaultImage from "@/media/pictures/default.jpg";
 
 const ProductCard = ({ id, name, price, photo, setOpenModal }: ProductCardProps) => {
   const { addItem } = useCart();
   const { showSnackbar } = useSnackbar();
   const shortenedName = shortName(name, 11);
   const string_id = String(id);
-  const imageUrl = photo?.startsWith("data:") ? photo : photo ? `data:image/jpeg;base64,${photo}` : undefined;
+  const imageUrl = photo?.startsWith("data:") ? photo : photo ? `data:image/jpeg;base64,${photo}` : defaultImage;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
