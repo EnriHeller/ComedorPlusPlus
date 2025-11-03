@@ -5,7 +5,7 @@ import { CloseButton, ModalTitle } from "@/components/CustomModal/Utils.tsx";
 import { ingredientsService } from "@/services/IngredientService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { IngredientsProdModalProps } from "@/utils/interfaces/components/ModalProps.ts";
-import { ProductIngredientResponse } from "@/utils/interfaces/components/ingredientCard.ts";
+import { ProductIngredientResponse } from "@/utils/interfaces/services.ts";
 
 export const IngredientsProdModal: FC<IngredientsProdModalProps> = ({ setOpenModal, open, id, setSelectedProduct }) => {
   const [data, setData] = useState<ProductIngredientResponse[]>([]);

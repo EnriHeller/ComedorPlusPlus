@@ -6,8 +6,10 @@ import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import { AddProductComboModal } from "@/components/ProductModal/AddProductComboModal.tsx";
+import { ComboProdModal } from "@/components/ProductModal/ComboProdModal.tsx";
 import { CreateProductModal } from "@/components/ProductModal/CreateProductModal.tsx";
 import { EditProductModal } from "@/components/ProductModal/EditProductModal.tsx";
+import { GestorButton } from "@/components/ProductsGestorModule/GestorButton.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
@@ -16,10 +18,8 @@ import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/To
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { Product } from "@/utils/interfaces/components/productCard.ts";
+import { Product } from "@/utils/interfaces/components/cards.ts";
 import { ProductsResponse } from "@/utils/interfaces/services.ts";
-import {GestorButton} from "@/components/ProductsGestorModule/GestorButton.tsx";
-import {ComboProdModal} from "@/components/ProductModal/ComboProdModal.tsx";
 
 export const CombosPage = () => {
   const [selectedCombo, setSelectedCombo] = useState<Product>();
@@ -51,10 +51,10 @@ export const CombosPage = () => {
     }
   };
 
-    const handleOnClick = ({row} :any) => {
-        setOpenPModal(!openPModal);
-        setSelectedCombo(row.original);
-    }
+  const handleOnClick = ({ row }: any) => {
+    setOpenPModal(!openPModal);
+    setSelectedCombo(row.original);
+  };
 
   useEffect(() => {
     fetchData();
@@ -81,25 +81,25 @@ export const CombosPage = () => {
     {
       accessorKey: "name",
       header: "Nombre",
-      cell: ({ row }) => <> {row.original.name ? shortName(row.original.name, 11) : '-'}</>,
+      cell: ({ row }) => <> {row.original.name ? shortName(row.original.name, 11) : "-"}</>,
     },
     { accessorKey: "price", header: "Precio" },
     {
-        accessorKey: "description",
-        header: "Descripción",
-        cell: ({ row }) => <>{row.original.description ? shortName(row.original.description, 11) : '-'}</>,
+      accessorKey: "description",
+      header: "Descripción",
+      cell: ({ row }) => <>{row.original.description ? shortName(row.original.description, 11) : "-"}</>,
     },
-    { accessorKey: "photoUrl", header: "Imagen", cell: ({ row }) => <>{row.original.photoUrl ? shortName(row.original.photoUrl, 11) : '-'}</> },
     {
-          accessorKey: "products",
-          header: "Productos",
-          cell: ({ row }) =>
-                  <GestorButton
-                      onClick={() => handleOnClick({ row })}
-                      text={'Ver productos'}
-                  />
+      accessorKey: "photoUrl",
+      header: "Imagen",
+      cell: ({ row }) => <>{row.original.photoUrl ? shortName(row.original.photoUrl, 11) : "-"}</>,
     },
-      {
+    {
+      accessorKey: "products",
+      header: "Productos",
+      cell: ({ row }) => <GestorButton onClick={() => handleOnClick({ row })} text={"Ver productos"} />,
+    },
+    {
       accessorKey: "actions",
       header: "Acciones",
       cell: ({ row }) => (
@@ -160,7 +160,12 @@ export const CombosPage = () => {
           id={selectedCombo?.id}
           showSnackbar={showSnackbar}
         />
-          <ComboProdModal open={openPModal} setOpenModal={setOpenPModal} setSelectedProduct={setSelectedCombo} id={selectedCombo?.id}/>
+        <ComboProdModal
+          open={openPModal}
+          setOpenModal={setOpenPModal}
+          setSelectedProduct={setSelectedCombo}
+          id={selectedCombo?.id}
+        />
       </ProtectedRoute>
     </Stack>
   );

@@ -47,8 +47,30 @@ export interface UserData {
 }
 
 export interface ComboProductsResponse {
-    comboId: number;
-    productId: number;
-    quantity: number;
-    productName: string;
+  comboId: number;
+  productId: number;
+  quantity: number;
+  productName: string;
+}
+
+export interface ProductIngredientResponse {
+  productId: number;
+  ingredientId: number;
+  quantity: number;
+  ingredientName: string;
+}
+
+export interface AuthFormData {
+  // Login fields
+  email: string;
+  password: string;
+
+  // Signup additional fields
+  repeatPassword?: string;
+  nombre?: string;
+  apellido?: string;
+  edad?: string;
+  genero?: string;
+  domicilio?: string;
+  foto?: string;
 }

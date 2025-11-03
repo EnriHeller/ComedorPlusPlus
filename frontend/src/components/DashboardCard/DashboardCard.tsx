@@ -1,7 +1,7 @@
 import { Card, CardContent, CardMedia, Stack, Typography } from "@mui/material";
 import { useLocation } from "wouter";
 
-import { DashboardCardProps } from "@/utils/interfaces/components/dashboard.ts";
+import { DashboardCardProps } from "@/utils/interfaces/components/cards.ts";
 
 const DashboardCard = ({ label, route, image }: DashboardCardProps) => {
   const [, setLocation] = useLocation();

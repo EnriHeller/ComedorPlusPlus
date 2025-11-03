@@ -1,10 +1,6 @@
 import { useAppForm } from "@/config/use-app-form";
-import { LoginRequest, LoginRequestSchema } from "@/models/Login";
-
-type Props = {
-  onSubmit: (value: LoginRequest) => void;
-  submitError: Error | null;
-};
+import { LoginRequestSchema } from "@/models/Login";
+import { Props } from "@/utils/interfaces/components/components.ts";
 
 export function Login({ onSubmit, submitError }: Props) {
   const formData = useAppForm({

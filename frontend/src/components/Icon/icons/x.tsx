@@ -1,6 +1,5 @@
 import { SvgIcon } from "@mui/material";
-
-import { CustomIconProps } from "../Icon";
+import {CustomIconProps} from "@/utils/interfaces/components/icons.ts";
 
 export default function X(props: CustomIconProps) {
   return (

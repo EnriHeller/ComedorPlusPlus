@@ -3,12 +3,12 @@ import { useLocation } from "wouter";
 
 import AsideButton from "@/components/AsideButton/AsideButton.tsx";
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
-import { IconName } from "@/components/Icon/Icon.tsx";
 import { useToken } from "@/services/TokenContext.tsx";
 import { MENU_BUTTONS } from "@/utils/constants/MenuButtons.ts";
 import { USER_ROLES, UserRoleKey } from "@/utils/constants/UserRoles.ts";
 
 import logo from "../../media/pictures/logo.png";
+import {IconName} from "@/utils/interfaces/components/icons.ts";
 
 const AsideBar = ({ mobile }: any) => {
   const [, setPath] = useLocation();

@@ -1,4 +1,3 @@
-// IngredientsSelector.tsx
 import { Autocomplete, Box, Stack, TextField, Typography } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 
@@ -6,17 +5,8 @@ import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx
 import Icon from "@/components/Icon/Icon.tsx";
 import { ingredientsService } from "@/services/IngredientService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { IngredientsSelectorProps } from "@/utils/interfaces/components/components.ts";
 import { IngredientsResponse } from "@/utils/interfaces/services.ts";
-
-export interface SelectedIngredient {
-  ingredient: IngredientsResponse | null;
-  quantity: string;
-}
-
-interface IngredientsSelectorProps {
-  selectedIngredients: SelectedIngredient[];
-  setSelectedIngredients: (ingredients: SelectedIngredient[]) => void;
-}
 
 export const IngredientsSelector: FC<IngredientsSelectorProps> = ({ selectedIngredients, setSelectedIngredients }) => {
   const [availableIngredients, setAvailableIngredients] = useState<IngredientsResponse[]>([]);
@@ -99,19 +89,24 @@ export const IngredientsSelector: FC<IngredientsSelectorProps> = ({ selectedIngr
                 },
               }}
             />
-            <TextField
-              placeholder="Q"
-              size="small"
-              value={item.quantity}
-              onChange={(e) => handleQuantityChange(index, e.target.value)}
-              sx={{
-                width: "3rem !important",
-                "& .MuiOutlinedInput-root": {
-                  fontFamily: "var(--font-family) !important",
-                  borderRadius: "30px",
-                },
-              }}
-            />
+              <TextField
+                  placeholder="Q"
+                  size="small"
+                  value={item.quantity}
+                  onChange={(e) => {
+                      const value = e.target.value;
+                      if (/^\d*$/.test(value)) {
+                          handleQuantityChange(index, value);
+                      }
+                  }}
+                  sx={{
+                      width: "3rem !important",
+                      "& .MuiOutlinedInput-root": {
+                          fontFamily: "var(--font-family) !important",
+                          borderRadius: "30px",
+                      },
+                  }}
+              />
             <CustomIconButton
               onClick={() => handleRemoveIngredient(index)}
               styles={{

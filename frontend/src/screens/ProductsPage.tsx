@@ -1,5 +1,5 @@
 import { Box, Stack } from "@mui/material";
-import {ColumnDef} from "@tanstack/react-table";
+import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
@@ -8,6 +8,7 @@ import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import { CreateProductModal } from "@/components/ProductModal/CreateProductModal.tsx";
 import { EditProductModal } from "@/components/ProductModal/EditProductModal.tsx";
 import { IngredientsProdModal } from "@/components/ProductModal/IngredientsProdModal.tsx";
+import { GestorButton } from "@/components/ProductsGestorModule/GestorButton.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
@@ -17,9 +18,8 @@ import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { PRODUCT_TYPE, ProductType } from "@/utils/constants/mappings.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { Product } from "@/utils/interfaces/components/productCard.ts";
+import { Product } from "@/utils/interfaces/components/cards.ts";
 import { ProductsResponse } from "@/utils/interfaces/services";
-import {GestorButton} from "@/components/ProductsGestorModule/GestorButton.tsx";
 
 export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product>();
@@ -50,10 +50,10 @@ export const ProductsPage = () => {
     }
   };
 
-  const handleOnClick = ({row} : any) => {
-      setOpenIModal(!openIModal);
-      setSelectedProduct(row.original);
-  }
+  const handleOnClick = ({ row }: any) => {
+    setOpenIModal(!openIModal);
+    setSelectedProduct(row.original);
+  };
 
   useEffect(() => {
     fetchData();
@@ -79,30 +79,31 @@ export const ProductsPage = () => {
     {
       accessorKey: "name",
       header: "Nombre",
-      cell: ({ row }) => <> {row.original.name ? shortName(row.original.name, 11) : '-'}</>,
+      cell: ({ row }) => <> {row.original.name ? shortName(row.original.name, 11) : "-"}</>,
     },
     { accessorKey: "price", header: "Precio" },
     { accessorKey: "stock", header: "Stock" },
     {
-        accessorKey: "description",
-        header: "Descripción",
-        cell: ({ row }) => <>{row.original.description ? shortName(row.original.description, 11) : '-'}</>,
+      accessorKey: "description",
+      header: "Descripción",
+      cell: ({ row }) => <>{row.original.description ? shortName(row.original.description, 11) : "-"}</>,
     },
     {
       accessorKey: "type",
       header: "Tipo",
       cell: ({ row }) => PRODUCT_TYPE[row.original.type as ProductType],
     },
-    { accessorKey: "photoUrl", header: "Imagen", cell: ({ row }) => <>{row.original.photoUrl ? shortName(row.original.photoUrl, 11) : '-'}</> },
+    {
+      accessorKey: "photoUrl",
+      header: "Imagen",
+      cell: ({ row }) => <>{row.original.photoUrl ? shortName(row.original.photoUrl, 11) : "-"}</>,
+    },
     {
       accessorKey: "ingredients",
       header: "Ingredientes",
       cell: ({ row }) =>
         row.original.type == "PREPARED" && (
-              <GestorButton
-                  onClick={() => handleOnClick({ row })}
-                  text="Ver ingredientes"
-              />
+          <GestorButton onClick={() => handleOnClick({ row })} text="Ver ingredientes" />
         ),
     },
     {
