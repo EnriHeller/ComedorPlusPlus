@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
-import {AuthFormProps} from "@/utils/interfaces/components/components.ts";
+
+import { AuthFormProps } from "@/utils/interfaces/components/components.ts";
 
 export function AuthForm({
   title,

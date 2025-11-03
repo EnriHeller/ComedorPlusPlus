@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { AuthForm, AuthToggleSection, ErrorMessage } from "@/components/Auth";
 import { useLogin, useSignup } from "@/services/UserServices";
 import "@/styles/AuthPage.css";
-import {AuthFormData} from "@/utils/interfaces/services.ts";
+import { AuthFormData } from "@/utils/interfaces/services.ts";
 
 export function AuthPage() {
   const [isSignUp, setIsSignUp] = useState(false);

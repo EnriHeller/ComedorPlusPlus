@@ -26,14 +26,14 @@ export const EditProductModal: FC<EditProductModalProps> = ({
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
-    const fields = [
-        { label: "Nombre", value: name, onChange: setName, multiline: false, required: false },
-        { label: "Precio", value: price, onChange: setPrice, multiline: false, required: false },
-        { label: "Descripción", value: description, onChange: setDescription, multiline: true, required: false },
-        ...(type === 'product'
-            ? [{ label: "Stock", value: stock, onChange: setStock, multiline: true, required: false }]
-            : [])
-    ];
+  const fields = [
+    { label: "Nombre", value: name, onChange: setName, multiline: false, required: false },
+    { label: "Precio", value: price, onChange: setPrice, multiline: false, required: false },
+    { label: "Descripción", value: description, onChange: setDescription, multiline: true, required: false },
+    ...(type === "product"
+      ? [{ label: "Stock", value: stock, onChange: setStock, multiline: true, required: false }]
+      : []),
+  ];
 
   const handleClose = () => {
     setName("");

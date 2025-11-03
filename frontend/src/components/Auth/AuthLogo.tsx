@@ -1,5 +1,5 @@
 import logoImage from "@/media/pictures/logo.png";
-import {AuthLogoProps} from "@/utils/interfaces/components/components.ts";
+import { AuthLogoProps } from "@/utils/interfaces/components/components.ts";
 
 export function AuthLogo({ isVisible }: AuthLogoProps) {
   return (

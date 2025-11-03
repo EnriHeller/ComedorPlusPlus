@@ -3,7 +3,7 @@ import React from "react";
 
 import Icon from "@/components/Icon/Icon.tsx";
 import { USER_ROLES } from "@/utils/constants/UserRoles.ts";
-import {ProtectedRouteProps} from "@/utils/interfaces/components/components.ts";
+import { ProtectedRouteProps } from "@/utils/interfaces/components/components.ts";
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, userRole, allowedRoles }) => {
   const isAuthorized = allowedRoles.includes(userRole);

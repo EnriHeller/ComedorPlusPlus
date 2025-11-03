@@ -306,7 +306,8 @@ body {
 }
 
 /* Estilos para los alerts de error y éxito */
-.forgot-password-page .MuiAlert-standardError, .error-message {
+.forgot-password-page .MuiAlert-standardError,
+.error-message {
   background-color: var(--color-light) !important;
   color: var(--color-secondary) !important;
   border: 2px solid var(--color-secondary) !important;

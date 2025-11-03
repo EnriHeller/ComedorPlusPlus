@@ -1,10 +1,10 @@
-import {AlertTitle} from "@mui/material";
+import { AlertTitle } from "@mui/material";
 import MuiAlert, { AlertProps } from "@mui/material/Alert";
 import Snackbar from "@mui/material/Snackbar";
 import React from "react";
 
 import Icon from "@/components/Icon/Icon.tsx";
-import {SnackbarProps} from "@/utils/interfaces/components/components.ts";
+import { SnackbarProps } from "@/utils/interfaces/components/components.ts";
 
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(props, ref) {
   return <MuiAlert ref={ref} elevation={6} variant="filled" {...props} />;
@@ -83,12 +83,7 @@ const CustomSnackbar: React.FC<SnackbarProps> = ({
   }
 
   return (
-    <Snackbar
-      anchorOrigin={{ vertical, horizontal }}
-      autoHideDuration={5000}
-      open={open}
-      onClose={handleClose}
-    >
+    <Snackbar anchorOrigin={{ vertical, horizontal }} autoHideDuration={5000} open={open} onClose={handleClose}>
       <Alert icon={alertIcon} {...alertProps} onClose={handleClose}>
         <AlertTitle>{message}</AlertTitle>
         {description !== "" && description}

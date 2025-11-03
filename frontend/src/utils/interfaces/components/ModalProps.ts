@@ -1,5 +1,5 @@
-import { IconName } from "@/components/Icon/Icon.tsx";
-import {SnackType} from "@/utils/interfaces/components/components.ts";
+import { SnackType } from "@/utils/interfaces/components/components.ts";
+import {IconName} from "@/utils/interfaces/components/icons.ts";
 
 export interface ModalProps {
   open: boolean;

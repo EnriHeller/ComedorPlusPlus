@@ -1,10 +1,10 @@
 import { Box, Typography } from "@mui/material";
 import { FC } from "react";
+
 import Icon from "@/components/Icon/Icon.tsx";
-import {EmptyListProps} from "@/utils/interfaces/components/components.ts";
+import { EmptyListProps } from "@/utils/interfaces/components/components.ts";
 
 const EmptyList: FC<EmptyListProps> = ({ iconName, title, description, customColor }) => {
-
   return (
     <Box
       sx={{
@@ -28,13 +28,26 @@ const EmptyList: FC<EmptyListProps> = ({ iconName, title, description, customCol
           width: "29.68rem",
         }}
       >
-        <Typography sx={{whiteSpace: 'pre-line', fontWeight: 700,
-            lineHeight: '2rem',
-            letterSpacing: '0.0125rem',
-            textAlign: 'center',  fontSize: '1.125rem',
-            fontFamily: 'var(--font-family)'}}>{title}</Typography>
-        {description && <Typography sx={{ whiteSpace: 'pre-line',  lineHeight: '1.375rem', fontSize: '1rem',
-            fontFamily: 'var(--font-family)'}}>{description}</Typography>}
+        <Typography
+          sx={{
+            whiteSpace: "pre-line",
+            fontWeight: 700,
+            lineHeight: "2rem",
+            letterSpacing: "0.0125rem",
+            textAlign: "center",
+            fontSize: "1.125rem",
+            fontFamily: "var(--font-family)",
+          }}
+        >
+          {title}
+        </Typography>
+        {description && (
+          <Typography
+            sx={{ whiteSpace: "pre-line", lineHeight: "1.375rem", fontSize: "1rem", fontFamily: "var(--font-family)" }}
+          >
+            {description}
+          </Typography>
+        )}
       </Box>
     </Box>
   );

@@ -5,8 +5,8 @@ import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx
 import Icon from "@/components/Icon/Icon.tsx";
 import { ingredientsService } from "@/services/IngredientService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { IngredientsSelectorProps } from "@/utils/interfaces/components/components.ts";
 import { IngredientsResponse } from "@/utils/interfaces/services.ts";
-import {IngredientsSelectorProps} from "@/utils/interfaces/components/components.ts";
 
 export const IngredientsSelector: FC<IngredientsSelectorProps> = ({ selectedIngredients, setSelectedIngredients }) => {
   const [availableIngredients, setAvailableIngredients] = useState<IngredientsResponse[]>([]);

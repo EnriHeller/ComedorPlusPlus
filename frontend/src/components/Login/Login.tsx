@@ -1,6 +1,6 @@
 import { useAppForm } from "@/config/use-app-form";
 import { LoginRequestSchema } from "@/models/Login";
-import {Props} from "@/utils/interfaces/components/components.ts";
+import { Props } from "@/utils/interfaces/components/components.ts";
 
 export function Login({ onSubmit, submitError }: Props) {
   const formData = useAppForm({

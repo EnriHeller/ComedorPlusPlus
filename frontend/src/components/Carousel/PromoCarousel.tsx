@@ -1,6 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
-import {PromoCarouselProps} from "@/utils/interfaces/components/components.ts";
+
+import { PromoCarouselProps } from "@/utils/interfaces/components/components.ts";
 
 const AUTO_INTERVAL = 4000;
 

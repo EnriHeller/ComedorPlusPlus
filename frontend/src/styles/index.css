@@ -1,16 +1,16 @@
 :root {
   /* Paleta de colores del proyecto */
-  --color-primary: #241023;     /* Púrpura oscuro - Principal */
-  --color-secondary: #6B0504;   /* Rojo oscuro - Secundario */
-  --color-light: #EFDCD1;       /* Beige claro - Fondos */
-  --color-neutral: #686963;     /* Gris - Textos */
-  --color-accent: #81717A;      /* Gris-púrpura - Acentos */
-  --color-cream: #FFF7EE;
-  
+  --color-primary: #241023; /* Púrpura oscuro - Principal */
+  --color-secondary: #6b0504; /* Rojo oscuro - Secundario */
+  --color-light: #efdcd1; /* Beige claro - Fondos */
+  --color-neutral: #686963; /* Gris - Textos */
+  --color-accent: #81717a; /* Gris-púrpura - Acentos */
+  --color-cream: #fff7ee;
+
   /* Gradientes */
   --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
   --gradient-accent: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
-  
+
   /* Tipografía */
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -87,7 +87,8 @@ ul {
 }
 
 /* Estilos adicionales para elementos comunes */
-input, textarea {
+input,
+textarea {
   border: 2px solid var(--color-accent);
   border-radius: 8px;
   padding: 10px 15px;
@@ -98,14 +99,19 @@ input, textarea {
   transition: all 0.3s ease;
 }
 
-input:focus, textarea:focus {
+input:focus,
+textarea:focus {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(36, 16, 35, 0.1);
 }
 
 /* Elementos de texto */
-h2, h3, h4, h5, h6 {
+h2,
+h3,
+h4,
+h5,
+h6 {
   color: var(--color-primary);
 }
 
@@ -119,7 +125,7 @@ h2, h3, h4, h5, h6 {
   body {
     padding: 10px;
   }
-  
+
   button {
     padding: 0.8em 1.5em;
     font-size: 0.95em;
