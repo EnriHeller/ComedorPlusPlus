@@ -102,8 +102,12 @@ const CustomModal: FC<ModalProps> = ({open,
                                 sx={{
                                     textAlign: centeredTitle ? 'center' : 'left',
                                     paddingTop: '.3rem',
+                                    lineHeight: '1.5rem',
+                                    fontWeight: 600,
+                                    letterSpacing: '0.00225rem',
+                                    fontSize: '1.125rem',
+                                    fontFamily: 'var(--font-family)'
                                 }}
-                                variant="modalTitle"
                             >
                                 {title}
                             </Typography>

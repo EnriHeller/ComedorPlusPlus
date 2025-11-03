@@ -15,7 +15,7 @@ import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/To
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { Ingredient } from "@/utils/interfaces/components/ingredientCard";
+import { Ingredient } from "@/utils/interfaces/components/cards.ts";
 import { IngredientsResponse } from "@/utils/interfaces/services";
 
 export const IngredientsPage = () => {

@@ -1,15 +1,7 @@
 import { AuthLogo } from './AuthLogo';
+import {AuthToggleSectionProps} from "@/utils/interfaces/components/components.ts";
 
-interface AuthToggleSectionProps {
-  title: string;
-  buttonText: string;
-  isButtonVisible: boolean;
-  isLogoVisible: boolean;
-  isTitleVisible: boolean;
-  onToggle: () => void;
-}
-
-export function AuthToggleSection({ 
+export function AuthToggleSection({
   title, 
   buttonText, 
   isButtonVisible, 

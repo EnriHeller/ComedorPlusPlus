@@ -35,7 +35,7 @@ const Modals = () => {
       isSuccessModal: true,
       iconColor: "primary.900",
       title: "¡Todo listo!",
-      content: <Typography variant="content">{m}</Typography>,
+      content: <Typography sx={{lineHeight: '1.5rem', fontWeight: 500, letterSpacing: '0.00225rem', fontSize: '1.125rem', fontFamily: 'var(--font-family)' }}> {m} </Typography>,
       cancelOption: false,
       handleSubmit: () => {
         hideModal();
@@ -58,8 +58,7 @@ const Modals = () => {
       showButtons: false,
       content: (
         <Typography
-          sx={{ display: "flex", alignItems: "center", margin: "auto", textAlign: "center", width: "100%" }}
-          variant="content"
+          sx={{ display: "flex", alignItems: "center", margin: "auto", textAlign: "center", width: "100%",  lineHeight: '1.5rem', fontWeight: 500, letterSpacing: '0.00225rem', fontSize: '1.125rem', fontFamily: 'var(--font-family)' }}
         >
           {" "}
           {m}{" "}

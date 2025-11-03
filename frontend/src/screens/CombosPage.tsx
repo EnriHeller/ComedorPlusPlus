@@ -16,10 +16,10 @@ import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/To
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { Product } from "@/utils/interfaces/components/productCard.ts";
 import { ProductsResponse } from "@/utils/interfaces/services.ts";
 import {GestorButton} from "@/components/ProductsGestorModule/GestorButton.tsx";
 import {ComboProdModal} from "@/components/ProductModal/ComboProdModal.tsx";
+import {Product} from "@/utils/interfaces/components/cards.ts";
 
 export const CombosPage = () => {
   const [selectedCombo, setSelectedCombo] = useState<Product>();

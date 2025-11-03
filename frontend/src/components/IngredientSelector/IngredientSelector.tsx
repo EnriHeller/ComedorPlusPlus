@@ -1,4 +1,3 @@
-// IngredientsSelector.tsx
 import { Autocomplete, Box, Stack, TextField, Typography } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 
@@ -7,16 +6,7 @@ import Icon from "@/components/Icon/Icon.tsx";
 import { ingredientsService } from "@/services/IngredientService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { IngredientsResponse } from "@/utils/interfaces/services.ts";
-
-export interface SelectedIngredient {
-  ingredient: IngredientsResponse | null;
-  quantity: string;
-}
-
-interface IngredientsSelectorProps {
-  selectedIngredients: SelectedIngredient[];
-  setSelectedIngredients: (ingredients: SelectedIngredient[]) => void;
-}
+import {IngredientsSelectorProps} from "@/utils/interfaces/components/components.ts";
 
 export const IngredientsSelector: FC<IngredientsSelectorProps> = ({ selectedIngredients, setSelectedIngredients }) => {
   const [availableIngredients, setAvailableIngredients] = useState<IngredientsResponse[]>([]);

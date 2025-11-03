@@ -3,8 +3,8 @@ import Icon from "@/components/Icon/Icon.tsx";
 import {useCart} from "@/context/cartContext.tsx";
 import { Drawer, Stack, Typography, Button, Divider, Box } from "@mui/material";
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
-import {CartButtonProps, CartDrawerProps} from "@/utils/interfaces/components/IconButtonProps.ts";
 import {useLocation} from "wouter";
+import {CartButtonProps, CartDrawerProps} from "@/utils/interfaces/components/buttons.ts";
 
 export const CartButton = ({ onClick }: CartButtonProps) => {
     const { getTotalItems } = useCart();

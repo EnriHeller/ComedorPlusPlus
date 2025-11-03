@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { SnackbarShortProps, SnackType } from "@/utils/interfaces/components/SnackbarProps";
+import {SnackbarShortProps, SnackType} from "@/utils/interfaces/components/components.ts";
 
 export const useSnackbar = () => {
     const [snackBarProps, setSnackBarProps] = useState<SnackbarShortProps>({

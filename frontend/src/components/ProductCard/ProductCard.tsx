@@ -1,9 +1,9 @@
 import {Button, Card, CardContent, CardMedia, Stack, Typography} from "@mui/material";
-import {ProductCardProps} from "@/utils/interfaces/components/productCard.ts";
 import {shortName} from "@/utils/helpers/shortName.ts";
 import Icon from "@/components/Icon/Icon.tsx";
 import {useCart} from "@/context/cartContext.tsx";
 import {useSnackbar} from "@/utils/helpers/snackbarHelper.ts";
+import {ProductCardProps} from "@/utils/interfaces/components/cards.ts";
 
 const ProductCard = ({ id, name, price, photo, setOpenModal }: ProductCardProps) => {
     const { addItem } = useCart();

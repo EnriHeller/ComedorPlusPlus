@@ -1,4 +1,4 @@
-import {AsideButtonProps} from "@/utils/interfaces/components/asideButton.ts";
+import {AsideButtonProps} from "@/utils/interfaces/components/buttons.ts";
 import {FC} from "react";
 import { useLocation } from "wouter";
 import {Stack, Typography} from "@mui/material";

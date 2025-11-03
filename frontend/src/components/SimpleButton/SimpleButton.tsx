@@ -1,8 +1,7 @@
 import { FC } from 'react';
 import { Button, CircularProgress } from '@mui/material';
-import { ButtonsBaseProps } from '@/utils/interfaces/components/IconButtonProps';
 import Icon from '../Icon/Icon';
-
+import {ButtonsBaseProps} from "@/utils/interfaces/components/buttons.ts";
 
 const SimpleButton: FC<ButtonsBaseProps> = ({
   variant,

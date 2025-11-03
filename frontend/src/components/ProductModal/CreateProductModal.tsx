@@ -3,14 +3,15 @@ import { FC, useState } from "react";
 
 import { CloseButton, FieldsInput, FinalButton, ModalTitle, TypeSelector } from "@/components/CustomModal/Utils.tsx";
 import { UploadImage } from "@/components/CustomModal/uploadImage.tsx";
-import { IngredientsSelector, SelectedIngredient } from "@/components/IngredientSelector/IngredientSelector.tsx";
+import { IngredientsSelector } from "@/components/IngredientSelector/IngredientSelector.tsx";
 import { combosService } from "@/services/CombosService.ts";
 import { ingredientsService } from "@/services/IngredientService.ts";
 import { productsService } from "@/services/ProductService.ts";
 import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
 import { toBase64 } from "@/utils/helpers/toBase64.ts";
 import { CustomModalProps } from "@/utils/interfaces/components/ModalProps.ts";
-import {ProductsSelector, SelectedProduct} from "@/components/ProductsSelector/ProductsSelector.tsx";
+import {ProductsSelector} from "@/components/ProductsSelector/ProductsSelector.tsx";
+import {SelectedIngredient, SelectedProduct} from "@/utils/interfaces/components/components.ts";
 
 export const CreateProductModal: FC<CustomModalProps> = ({ setOpenModal, open, type, onSuccess, showSnackbar }) => {
   const [name, setName] = useState("");

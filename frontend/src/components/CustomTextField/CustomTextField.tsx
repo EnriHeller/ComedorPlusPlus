@@ -1,12 +1,7 @@
 import {FC} from "react";
 import {TextField} from "@mui/material";
-interface CustomTextFieldProps {
-    label: string,
-    value: string,
-    onChange: (open: string) => void;
-    multiline: boolean;
-    required: boolean;
-}
+import {CustomTextFieldProps} from "@/utils/interfaces/components/components.ts";
+
 export const CustomTextField: FC<CustomTextFieldProps> = ({label, value, onChange, multiline, required}) => {
     return(
         <TextField

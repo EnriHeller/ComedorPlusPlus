@@ -17,9 +17,9 @@ import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { PRODUCT_TYPE, ProductType } from "@/utils/constants/mappings.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { Product } from "@/utils/interfaces/components/productCard.ts";
 import { ProductsResponse } from "@/utils/interfaces/services";
 import {GestorButton} from "@/components/ProductsGestorModule/GestorButton.tsx";
+import {Product} from "@/utils/interfaces/components/cards.ts";
 
 export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product>();

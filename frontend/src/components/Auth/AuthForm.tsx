@@ -1,24 +1,5 @@
-import React from "react";
 import { useLocation } from "wouter";
-
-interface AuthFormField {
-  name: string;
-  type: string;
-  placeholder: string;
-  required?: boolean;
-}
-
-interface AuthFormProps {
-  title: string;
-  fields: AuthFormField[];
-  formData: Record<string, any>;
-  onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onSubmit: (e: React.FormEvent) => void;
-  submitText: string;
-  isLoading?: boolean;
-  className?: string;
-  showForgotPassword?: boolean;
-}
+import {AuthFormProps} from "@/utils/interfaces/components/components.ts";
 
 export function AuthForm({
   title,

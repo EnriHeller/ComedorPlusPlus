@@ -6,16 +6,7 @@ import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext
 import {ProductsResponse} from "@/utils/interfaces/services.ts";
 import {productsService} from "@/services/ProductService.ts";
 import Icon from "@/components/Icon/Icon.tsx";
-
-export interface SelectedProduct {
-    product: ProductsResponse | null;
-    quantity: string;
-}
-
-interface ProductsSelectorProps {
-    selectedProducts: SelectedProduct[];
-    setSelectedProducts: (products: SelectedProduct[]) => void;
-}
+import {ProductsSelectorProps} from "@/utils/interfaces/components/components.ts";
 
 export const ProductsSelector: FC<ProductsSelectorProps> = ({ selectedProducts, setSelectedProducts }) => {
     const [availableProducts, setAvailableProducts] = useState<ProductsResponse[]>([]);

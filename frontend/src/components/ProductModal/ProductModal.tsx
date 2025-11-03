@@ -3,12 +3,11 @@ import { FC, useEffect, useState } from "react";
 
 import { ingredientsService } from "@/services/IngredientService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
-import { ProductIngredientResponse } from "@/utils/interfaces/components/ingredientCard.ts";
-import { ProductModalProps } from "@/utils/interfaces/components/productCard";
 
 import { CloseButton } from "../CustomModal/Utils";
 import {combosService} from "@/services/CombosService.ts";
-import {ComboProductsResponse} from "@/utils/interfaces/services.ts";
+import {ComboProductsResponse, ProductIngredientResponse} from "@/utils/interfaces/services.ts";
+import {ProductModalProps} from "@/utils/interfaces/components/cards.ts";
 
 export const ProductModal: FC<ProductModalProps> = ({
   id,

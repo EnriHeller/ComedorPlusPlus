@@ -1,8 +1,7 @@
 import SearchIcon from "@mui/icons-material/Search";
 import { IconButton, InputBase, Paper } from "@mui/material";
 import {FC, useState} from "react";
-
-import { SearchBarProps } from "@/utils/interfaces/components/SearchBarProps.ts";
+import {SearchBarProps} from "@/utils/interfaces/components/components.ts";
 
 const SearchBar: FC<SearchBarProps> = ({ placeholder = "Buscar...", onSearch }) => {
     const [searchValue, setSearchValue] = useState("");
