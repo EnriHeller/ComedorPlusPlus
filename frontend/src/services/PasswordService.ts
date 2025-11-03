@@ -8,13 +8,9 @@ class PasswordService extends Service {
     }
 
     async forgotPassword(email: string): Promise<Response> {
-        console.log("BASE_API_URL =", BASE_API_URL);
-
         const body = {
             email: email,
-            frontendBaseUrl: BASE_API_URL
         };
-        console.log("body enviado:", body);
         return this.request("POST", `/email/forgot-password`,"", body);
     }
 
