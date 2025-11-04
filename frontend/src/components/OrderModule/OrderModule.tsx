@@ -40,11 +40,72 @@ export const OrderModule = () => {
 
   const totalPrice = getTotalPrice();
 
+  const validateCardData = () => {
+    if (paymentMethod === "tarjeta") {
+      // Validar numero
+      if (cardNumber.replace(/\s/g, "").length !== 16) {
+        showSnackbar("Número de tarjeta inválido", "error");
+        return false;
+      }
+
+      // Validar nombre
+      const trimmedName = cardName.trim();
+
+      if (trimmedName.length < 5) {
+        showSnackbar("Nombre del titular muy corto", "error");
+        return false;
+      }
+
+      const nameParts = trimmedName.split(/\s+/); // separa por espacios
+      if (nameParts.length < 2) {
+        showSnackbar("Ingrese nombre y apellido del titular", "error");
+        return false;
+      }
+
+      // Validar vencimiento
+      if (!/^\d{2}\/\d{2}$/.test(cardExpiry)) {
+        showSnackbar("Formato de vencimiento inválido", "error");
+        return false;
+      }
+
+      const [monthStr, yearStr] = cardExpiry.split("/");
+      const month = parseInt(monthStr, 10);
+      const year = parseInt(yearStr, 10);
+
+      // Mes valido
+      if (month < 1 || month > 12) {
+        showSnackbar("Mes de vencimiento inválido", "error");
+        return false;
+      }
+
+      // Que no este vencida
+      const currentDate = new Date();
+      const currentMonth = currentDate.getMonth() + 1; // getMonth() empieza en 0
+      const currentYear = currentDate.getFullYear() % 100; // toma solo los ultimos 2 dígitos
+
+      if (year < currentYear || (year === currentYear && month < currentMonth)) {
+        showSnackbar("La tarjeta está vencida", "error");
+        return false;
+      }
+
+      // Validar CVV (Existen de 3 y 4 caracteres)
+      if (cardCvv.length < 3 || cardCvv.length > 4) {
+        showSnackbar("CVV inválido", "error");
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+
   const handleSubmitOrder = async () => {
     if (items.length === 0) {
       showSnackbar("Carrito vacío", "error", "Agregue productos antes de realizar el pedido");
       return;
     }
+
+    if (!validateCardData()) return;
 
     try {
       setLoading(true);
