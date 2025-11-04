@@ -1,0 +1,23 @@
+import { BASE_API_URL } from "@/config/app-query-client.ts";
+import Service from "@/services/baseService.ts";
+
+class UserService extends Service {
+    constructor() {
+        super(BASE_API_URL || "", {});
+    }
+
+    async getUsers(token: string): Promise<Response> {
+        return this.request("GET", "/users", token);
+    }
+
+    async getUserById(token: string, id: string): Promise<Response> {
+        return this.request("GET", `/users/${id}`, token);
+    }
+
+    async updateUser(token: string, id: string, body: any): Promise<Response> {
+        return this.request("PATCH", `/users/${id}`, token, body);
+    }
+
+}
+
+export const userService = new UserService();

@@ -37,13 +37,13 @@ export interface OrdersReq {
 }
 
 export interface UserData {
-  name: string;
-  surname: string;
-  email: string;
-  pfp: string;
-  age: number;
-  gender: string;
-  address: string;
+    username?: string;
+    surname?: string;
+    email?: string;
+    photo?: string;
+    age?: number;
+    gender?: string;
+    address?: string;
 }
 
 export interface ComboProductsResponse {

@@ -65,10 +65,11 @@ async function auth(method: "PUT" | "POST", endpoint: string, data: object): Pro
 
   const tokens = AuthResponseSchema.parse(await response.json());
 
-  const decoded = jwtDecode<{ role: string }>(tokens.accessToken);
+  const decoded = jwtDecode<{ role: string, id: number }>(tokens.accessToken);
 
   return {
     ...tokens,
     role: decoded.role,
+    id: decoded.id
   };
 }

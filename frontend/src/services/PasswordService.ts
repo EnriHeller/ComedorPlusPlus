@@ -2,20 +2,21 @@ import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
 
 class PasswordService extends Service {
-  constructor() {
-    super(BASE_API_URL || "", {});
-  }
+    constructor() {
+        super(BASE_API_URL || "", {});
+    }
 
-  async forgotPassword(email: string): Promise<Response> {
-    const body = {
-      email: email,
-    };
-    return this.request("POST", `/email/forgot-password`, "", body);
-  }
+    async forgotPassword(email: string): Promise<Response> {
+        const body = {
+            email: email,
+        };
+        return this.request("POST", `/email/forgot-password`, "", body);
+    }
 
-  async resetPassword(token: string, newPassword: string): Promise<Response> {
-    return this.request("POST", `/email/reset-password?token=${token}&newPassword=${newPassword}`, "");
-  }
+    async resetPassword(token: string, newPassword: string): Promise<Response> {
+        return this.request("POST", `/email/reset-password?token=${token}&newPassword=${newPassword}`, "");
+    }
 }
 
 export const passwordsService = new PasswordService();
+

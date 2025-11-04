@@ -10,11 +10,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/users")
@@ -36,5 +34,59 @@ class UserRestController {
             throws MethodArgumentNotValidException {
         return userService.createUser(data).map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
                 .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
+    }
+
+    @GetMapping
+    @Operation(summary = "List all users")
+    public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
+        List<UserResponseDTO> users = userService.findAll().stream()
+                .map(user -> new UserResponseDTO(
+                        user.getUsername(),
+                        user.getSurname(),
+                        user.getEmail(),
+                        user.getAge(),
+                        user.getAddress(),
+                        user.getGender(),
+                        user.getPhoto()
+                ))
+                .toList();
+        return ResponseEntity.ok(users);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get user by ID")
+    public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id) {
+        return userService.findById(id)
+                .map(user -> new UserResponseDTO(
+                        user.getUsername(),
+                        user.getSurname(),
+                        user.getEmail(),
+                        user.getAge(),
+                        user.getAddress(),
+                        user.getGender(),
+                        user.getPhoto()
+                ))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(summary = "Update user fields by ID (partial update)")
+    public ResponseEntity<UserResponseDTO> updateUser(
+            @PathVariable Long id,
+            @RequestBody UserUpdateDTO data
+    ) {
+        return userService.updateUser(id, data)
+                .map(user -> new UserResponseDTO(
+                        user.getUsername(),
+                        user.getSurname(),
+                        user.getEmail(),
+                        user.getAge(),
+                        user.getAddress(),
+                        user.getGender(),
+                        user.getPhoto()
+                ))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

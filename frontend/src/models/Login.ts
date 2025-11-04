@@ -29,10 +29,12 @@ export interface AuthResponseWithRole {
   accessToken: string;
   refreshToken: string;
   role: string;
+  id: number;
 }
 
 export const AuthRoleSchema = z.object({
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1),
   role: z.string().min(1),
+    id: z.number(),
 });
