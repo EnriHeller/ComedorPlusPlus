@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.user;
 import java.util.Collection;
 import java.util.List;
 
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,6 +18,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity(name = "users")
+@Getter
 @NoArgsConstructor
 public class User implements UserDetails, UserCredentials {
 

@@ -23,7 +23,6 @@ export function AuthPage() {
   const loginMutation = useLogin();
   const signupMutation = useSignup();
 
-  // Configuración de campos de formulario
   const loginFields = [
     { name: "email", type: "email", placeholder: "Correo electrónico", required: true },
     { name: "password", type: "password", placeholder: "Contraseña", required: true },
