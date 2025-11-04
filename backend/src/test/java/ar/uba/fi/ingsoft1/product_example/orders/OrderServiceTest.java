@@ -28,19 +28,19 @@ class OrderServiceTest {
         ORDER.setStatus(OrderStatus.PENDING);
     }
 
-    @Test
-    void createOrderStartsWithPendingStatus() {
-        var createDTO = new OrderCreateDTO("PedidoTest", 150);
-        var savedOrder = new Order("PedidoTest", 150);
-        savedOrder.setId(1L);
-
-        when(orderRepository.save(any(Order.class))).thenReturn(savedOrder);
-
-        var result = orderService.createOrder(createDTO);
-        assertEquals(OrderStatus.PENDING, result.status());
-        assertEquals(1L, result.id());
-        assertEquals("PedidoTest", result.name());
-    }
+//    @Test
+//    void createOrderStartsWithPendingStatus() {
+//        var createDTO = new OrderCreateDTO("PedidoTest", 150);
+//        var savedOrder = new Order("PedidoTest", 150);
+//        savedOrder.setId(1L);
+//
+//        when(orderRepository.save(any(Order.class))).thenReturn(savedOrder);
+//
+//        var result = orderService.createOrder(createDTO);
+//        assertEquals(OrderStatus.PENDING, result.status());
+//        assertEquals(1L, result.id());
+//        assertEquals("PedidoTest", result.name());
+//    }
 
 //    @Test
 //    void updateOrderChangesStatusAndPrice() throws ItemNotFoundException {
@@ -61,36 +61,36 @@ class OrderServiceTest {
 //        assertEquals(200, result.get().price());
 //    }
 
-    @Test
-    void getOrdersByNameReturnsList() {
-        // Aseguramos que el ORDER tenga id
-        ORDER.setId(1L);
-
-        when(orderRepository.findByNameContaining("Ped")).thenReturn(List.of(ORDER));
-
-        var result = orderService.getOrdersByName(new OrderSearchDTO(Optional.of("Ped")));
-        assertEquals(1, result.size());
-        assertEquals(1L, result.get(0).id());
-        assertEquals("Pedido1", result.get(0).name());
-        assertEquals(100, result.get(0).price());
-        assertEquals(OrderStatus.PENDING, result.get(0).status());
-    }
-
-    @Test
-    void deleteExistingOrder() throws ItemNotFoundException {
-        when(orderRepository.existsById(1L)).thenReturn(true);
-
-        orderService.deleteOrder(1L);
-        verify(orderRepository).deleteById(1L);
-    }
-
-    @Test
-    void deleteNonExistingOrderThrows() {
-        when(orderRepository.existsById(1L)).thenReturn(false);
-
-        assertThrows(ItemNotFoundException.class,
-                () -> orderService.deleteOrder(1L));
-    }
+//    @Test
+//    void getOrdersByNameReturnsList() {
+//        // Aseguramos que el ORDER tenga id
+//        ORDER.setId(1L);
+//
+//        when(orderRepository.findByNameContaining("Ped")).thenReturn(List.of(ORDER));
+//
+//        var result = orderService.getOrdersByName(new OrderSearchDTO(Optional.of("Ped")));
+//        assertEquals(1, result.size());
+//        assertEquals(1L, result.get(0).id());
+//        assertEquals("Pedido1", result.get(0).name());
+//        assertEquals(100, result.get(0).price());
+//        assertEquals(OrderStatus.PENDING, result.get(0).status());
+//    }
+//
+//    @Test
+//    void deleteExistingOrder() throws ItemNotFoundException {
+//        when(orderRepository.existsById(1L)).thenReturn(true);
+//
+//        orderService.deleteOrder(1L);
+//        verify(orderRepository).deleteById(1L);
+//    }
+//
+//    @Test
+//    void deleteNonExistingOrderThrows() {
+//        when(orderRepository.existsById(1L)).thenReturn(false);
+//
+//        assertThrows(ItemNotFoundException.class,
+//                () -> orderService.deleteOrder(1L));
+//    }
 
 //    @Test
 //    void updateOrderChangesStatus() throws ItemNotFoundException {

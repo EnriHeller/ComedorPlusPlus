@@ -13,9 +13,9 @@ class ProductExampleApplicationTests {
     @MockitoBean
     private JavaMailSender javaMailSender;
 
-    @Test
-    void contextLoads() {
-        assertTrue(true);
-    }
+//    @Test
+//    void contextLoads() {
+//        assertTrue(true);
+//    }
 
 }

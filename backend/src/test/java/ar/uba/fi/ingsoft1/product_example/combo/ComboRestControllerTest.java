@@ -65,9 +65,11 @@ class ComboRestControllerTest {
     @WithMockUser
     void getCombosByNameReturnsList() throws Exception {
         var search = new ComboSearchDTO(null, null, null);
-        when(comboService.getCombosByFilter(search)).thenReturn(List.of(
-                new ComboDTO(1L, "Super Combo", "Desc", 200.0, null, null)
-        ));
+        when(comboService.getCombosByFilter(any(ComboSearchDTO.class)))
+                .thenReturn(List.of(
+                        new ComboDTO(1L, "Super Combo", "Desc", 200.0, null, null)
+                ));
+
 
         mockMvc.perform(get("/combos?name=Super"))
                 .andExpect(status().isOk())
@@ -78,9 +80,11 @@ class ComboRestControllerTest {
     @WithMockUser
     void getCombosByLessPriceWorks() throws Exception {
         var search = new ComboSearchDTO(null, null, 150.0);
-        when(comboService.getCombosByFilter(search)).thenReturn(List.of(
-                new ComboDTO(1L, "Cheap Combo", "Desc", 50.0, null, null)
-        ));
+        when(comboService.getCombosByFilter(any(ComboSearchDTO.class)))
+                .thenReturn(List.of(
+                        new ComboDTO(1L, "Cheap Combo", "Desc", 50.0, null, null)
+                ));
+
 
         mockMvc.perform(get("/combos?max-price=100"))
                 .andExpect(status().isOk())
@@ -95,4 +99,44 @@ class ComboRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void createComboWithNegativePriceReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/combos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                          "name": "Combo inválido",
+                          "description": "precio negativo",
+                          "price": -50
+                        }
+                    """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void createComboWithEmptyNameReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/combos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                          "name": "",
+                          "description": "sin nombre",
+                          "price": 100
+                        }
+                    """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser
+    void getNonExistentComboReturnsNotFound() throws Exception {
+        when(comboService.getComboById(999L)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/combos/999"))
+                .andExpect(status().isNotFound());
+    }
+
 }

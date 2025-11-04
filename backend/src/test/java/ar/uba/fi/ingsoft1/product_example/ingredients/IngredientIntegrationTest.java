@@ -18,7 +18,12 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@SpringBootTest
+@SpringBootTest(
+        properties = {
+                "spring.datasource.url=jdbc:h2:mem:testdb",
+                "spring.jpa.hibernate.ddl-auto=create-drop"
+        }
+)
 @AutoConfigureMockMvc
 class IngredientIntegrationTest {
 
@@ -28,12 +33,12 @@ class IngredientIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean
+    @MockitoBean  // ← AGREGAR ESTO
     private JavaMailSender javaMailSender;
 
     @BeforeEach
-    void setup() {
-        // Podria limpiarse la db si fuera necesario
+    void setUp() {
+        // Limpia la base de datos antes de cada test si es necesario
     }
 
     @Test
@@ -43,12 +48,17 @@ class IngredientIntegrationTest {
         var quantity = 5;
         ingredientService.createIngredient(new IngredientCreateDTO(name, quantity));
 
-        mockMvc.perform(get("/ingredients").contentType(MediaType.APPLICATION_JSON)).andExpectAll(status().isOk(),
-                jsonPath("$[0].id").isNumber(), jsonPath("$[0].name").value("Tomate"),
-                jsonPath("$[0].quantity").value(5));
+        mockMvc.perform(get("/ingredients").contentType(MediaType.APPLICATION_JSON))
+                .andExpectAll(
+                        status().isOk(),
+                        jsonPath("$[0].id").isNumber(),
+                        jsonPath("$[0].name").value("Tomate"),
+                        jsonPath("$[0].quantity").value(5)
+                );
     }
 
     @Test
+    @WithMockUser(username = "user")  // ← AGREGAR ESTO también
     void getReturnsLatestUpdate() {
         var name1 = "Lechuga";
         var name2 = "Lechuga fresca";
