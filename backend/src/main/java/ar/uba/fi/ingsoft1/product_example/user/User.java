@@ -37,7 +37,7 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = true)
     private String address;
 
-    @Column(name = "photo", columnDefinition = "text")
+    @Column(name = "photo", columnDefinition = "text", nullable = true)
     private String photo;
 
     @Setter
