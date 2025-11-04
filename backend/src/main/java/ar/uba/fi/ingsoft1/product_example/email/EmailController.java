@@ -37,20 +37,19 @@ public class EmailController {
 
         // Validar que el usuario existe antes de enviar el correo
         Optional<User> userOpt = userRepository.findByEmail(email);
-        if (userOpt.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "No se encontró una cuenta con ese correo electrónico");
-        }
 
-        PasswordResetToken token = new PasswordResetToken(email);
+        if (!userOpt.isEmpty()) {
+            PasswordResetToken token = new PasswordResetToken(email);
         tokenRepository.save(token);
 
-        String resetLink = frontendBaseUrl + "/reset-password?token=" + token.getToken();
-        String subject = "Restablecer contraseña";
-        String message = "Hacé clic para cambiar tu contraseña: " + resetLink;
+            String resetLink = frontendBaseUrl + "/reset-password?token=" + token.getToken();
+            String subject = "Restablecer contraseña";
+            String message = "Hacé clic para cambiar tu contraseña: " + resetLink;
 
-        emailService.sendEmail(email, subject, message);
-        return "Correo enviado a " + email;
+            emailService.sendEmail(email, subject, message);
+        }
+
+        return "De exístir cuenta con el email ingresado, recibirá un correo con instrucciones de restablecimiento. Verifique su casilla.";
     }
 
     @PostMapping("/reset-password")
