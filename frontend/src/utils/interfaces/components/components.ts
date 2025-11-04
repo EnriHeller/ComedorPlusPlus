@@ -36,10 +36,11 @@ export interface EmptyListProps {
 }
 
 export interface AuthFormField {
-  name: string;
-  type: string;
-  placeholder: string;
-  required?: boolean;
+    name: string;
+    type: string;
+    placeholder: string;
+    required?: boolean;
+    options?: { label: string; value: string }[];
 }
 
 export interface AuthFormProps {
