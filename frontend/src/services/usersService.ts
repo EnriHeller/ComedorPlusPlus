@@ -10,8 +10,12 @@ class UserService extends Service {
         return this.request("GET", "/users", token);
     }
 
-    async getUsersById(token: string, id: string): Promise<Response> {
+    async getUserById(token: string, id: string): Promise<Response> {
         return this.request("GET", `/users/${id}`, token);
+    }
+
+    async updateUser(token: string, id: string, body: any): Promise<Response> {
+        return this.request("PATCH", `/users/${id}`, token, body);
     }
 
 }

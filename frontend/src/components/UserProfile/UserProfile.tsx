@@ -18,6 +18,8 @@ import {useEffect, useState} from "react";
 import {UserData} from "@/utils/interfaces/services.ts";
 import {useAccessTokenGetter, useHandleResponse, useToken} from "@/services/TokenContext.tsx";
 import { userService } from "@/services/usersService";
+import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
+import {useSnackbar} from "@/utils/helpers/snackbarHelper.ts";
 
 export const UserProfile = () => {
     const [isEditing, setIsEditing] = useState(false);
@@ -27,6 +29,8 @@ export const UserProfile = () => {
     const getToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();
     const [editedData, setEditedData] = useState<UserData | undefined>(userData);
+    const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
+
 
     const getGenderLabel = (gender: string | undefined) => {
         const genderMap: { [key: string]: string } = {
@@ -52,13 +56,34 @@ export const UserProfile = () => {
         }
         try {
             const token = await getToken();
-            const res = await userService.getUsersById(token, String(id));
+            const res = await userService.getUserById(token, String(id));
             const data = await handleResponse(res, (json) => json as UserData);
             setUserData(data);
         } catch (err) {
-            setUserData(undefined);
+            showSnackbar(
+                "No se pudieron obtener tus datos",
+                "error",
+                "Por favor, intente nuevamente más tarde.",
+            );
         }
     };
+
+    const updateUser = async () => {
+        if (!id) {
+            return;
+        }
+        try {
+            const token = await getToken();
+            const res = await userService.updateUser(token, String(id), editedData);
+            await handleResponse(res, (json) => json as UserData);
+        } catch (err) {
+            showSnackbar(
+                "No se pudieron editar tus datos",
+                "error",
+                "Por favor, intente nuevamente más tarde.",
+            );
+        }
+    }
 
     useEffect(() => {
         fetchUser();
@@ -94,7 +119,7 @@ export const UserProfile = () => {
             label: "Género",
             value: isEditing ? getGenderLabel(editedData?.gender) : getGenderLabel(userData?.gender),
             onChange: (e: { target: { value: string | number } }) => handleChange("gender", e.target.value),
-            isGender: true, // Flag para identificar el campo de género
+            isGender: true,
         },
     ];
 
@@ -106,6 +131,7 @@ export const UserProfile = () => {
     const handleSave = () => {
         setUserData(editedData);
         setIsEditing(false);
+        updateUser();
     };
 
     const handleCancel = () => {
@@ -138,6 +164,15 @@ export const UserProfile = () => {
                 p: { xs: 2, sm: 3, md: 4 },
             }}
         >
+            <CustomSnackbar
+                description={snackBarProps.description}
+                horizontal="center"
+                message={snackBarProps.message}
+                open={snackBarProps.open}
+                type={snackBarProps.type}
+                vertical="top"
+                onClose={closeSnackbar}
+            />
             <Paper
                 elevation={3}
                 sx={{

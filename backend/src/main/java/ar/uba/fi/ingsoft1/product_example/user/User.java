@@ -19,6 +19,7 @@ import lombok.Setter;
 
 @Entity(name = "users")
 @Getter
+@Setter
 @NoArgsConstructor
 public class User implements UserDetails, UserCredentials {
 

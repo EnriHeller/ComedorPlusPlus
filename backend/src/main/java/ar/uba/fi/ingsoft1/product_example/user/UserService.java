@@ -74,4 +74,17 @@ class UserService implements UserDetailsService {
     public Optional<User> findById(Long id) {
         return userRepository.findById(id);
     }
+
+    public Optional<User> updateUser(Long id, UserUpdateDTO data) {
+        return userRepository.findById(id).map(user -> {
+            if (data.username() != null) user.setUsername(data.username());
+            if (data.surname() != null) user.setSurname(data.surname());
+            if (data.email() != null) user.setEmail(data.email());
+            if (data.age() != null) user.setAge(data.age());
+            if (data.address() != null) user.setAddress(data.address());
+            if (data.gender() != null) user.setGender(data.gender());
+            if (data.photo() != null) user.setPhoto(data.photo());
+            return userRepository.save(user);
+        });
+    }
 }

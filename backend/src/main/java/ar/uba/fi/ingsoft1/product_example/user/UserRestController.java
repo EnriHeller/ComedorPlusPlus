@@ -69,4 +69,24 @@ class UserRestController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
+
+    @PatchMapping("/{id}")
+    @Operation(summary = "Update user fields by ID (partial update)")
+    public ResponseEntity<UserResponseDTO> updateUser(
+            @PathVariable Long id,
+            @RequestBody UserUpdateDTO data
+    ) {
+        return userService.updateUser(id, data)
+                .map(user -> new UserResponseDTO(
+                        user.getUsername(),
+                        user.getSurname(),
+                        user.getEmail(),
+                        user.getAge(),
+                        user.getAddress(),
+                        user.getGender(),
+                        user.getPhoto()
+                ))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 }
