@@ -56,6 +56,11 @@ export const OrderModule = () => {
         return false;
       }
 
+      if (trimmedName.length > 255) {
+        showSnackbar("Nombre del titular muy largo", "error");
+        return false;
+      }
+
       const nameParts = trimmedName.split(/\s+/); // separa por espacios
       if (nameParts.length < 2) {
         showSnackbar("Ingrese nombre y apellido del titular", "error");
