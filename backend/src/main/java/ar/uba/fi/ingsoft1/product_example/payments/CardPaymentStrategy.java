@@ -11,7 +11,7 @@ public class CardPaymentStrategy implements PaymentStrategy {
     public void processPayment(Payment payment) {
         // Simula una aprobacion o rechazo aleatorio
         boolean paymentApproved = Math.random() > 0.2; // 80% chance de aprobacion
-
         payment.setStatus(paymentApproved ? PaymentStatus.APPROVED : PaymentStatus.REJECTED);
+        payment.setUpdatedAt(java.time.LocalDateTime.now());
     }
 }

@@ -12,5 +12,6 @@ public class WalletPaymentStrategy implements PaymentStrategy {
         // Simula una aprobacion o rechazo aleatorio
         boolean approved = Math.random() > 0.1; // 90% de exito
         payment.setStatus(approved ? PaymentStatus.APPROVED : PaymentStatus.REJECTED);
+        payment.setUpdatedAt(java.time.LocalDateTime.now());
     }
 }
