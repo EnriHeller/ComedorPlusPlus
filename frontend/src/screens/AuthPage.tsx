@@ -83,7 +83,7 @@ export function AuthPage() {
     }
 
       const edad = formData.edad ? parseInt(formData.edad) : 0;
-      if (edad > 0 && edad < 18) {
+      if (edad < 18) {
           setErrorMessage("Debes ser mayor de 18 años para registrarte");
           return;
       }
