@@ -23,6 +23,7 @@ import { ordersService } from "@/services/OrderService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services.ts";
+import { paymentsService } from "@/services/PaymentsService.ts";
 
 export const OrderModule = () => {
   const { items, getTotalPrice, clearCart } = useCart();
@@ -41,104 +42,118 @@ export const OrderModule = () => {
   const totalPrice = getTotalPrice();
 
   const validateCardData = () => {
-    if (paymentMethod === "tarjeta") {
-      // Validar numero
-      if (cardNumber.replace(/\s/g, "").length !== 16) {
-        showSnackbar("Número de tarjeta inválido", "error");
-        return false;
-      }
+    // Validar numero
+    if (cardNumber.replace(/\s/g, "").length !== 16) {
+      showSnackbar("Número de tarjeta inválido", "error");
+      return false;
+    }
 
-      // Validar nombre
-      const trimmedName = cardName.trim();
+    // Validar nombre
+    const trimmedName = cardName.trim();
 
-      if (trimmedName.length < 5) {
-        showSnackbar("Nombre del titular muy corto", "error");
-        return false;
-      }
+    if (trimmedName.length < 5) {
+      showSnackbar("Nombre del titular muy corto", "error");
+      return false;
+    }
 
-      if (trimmedName.length > 255) {
-        showSnackbar("Nombre del titular muy largo", "error");
-        return false;
-      }
+    if (trimmedName.length > 255) {
+      showSnackbar("Nombre del titular muy largo", "error");
+      return false;
+    }
 
-      const nameParts = trimmedName.split(/\s+/); // separa por espacios
-      if (nameParts.length < 2) {
-        showSnackbar("Ingrese nombre y apellido del titular", "error");
-        return false;
-      }
+    const nameParts = trimmedName.split(/\s+/); // separa por espacios
+    if (nameParts.length < 2) {
+      showSnackbar("Ingrese nombre y apellido del titular", "error");
+      return false;
+    }
 
-      // Validar vencimiento
-      if (!/^\d{2}\/\d{2}$/.test(cardExpiry)) {
-        showSnackbar("Formato de vencimiento inválido", "error");
-        return false;
-      }
+    // Validar vencimiento
+    if (!/^\d{2}\/\d{2}$/.test(cardExpiry)) {
+      showSnackbar("Formato de vencimiento inválido", "error");
+      return false;
+    }
 
-      const [monthStr, yearStr] = cardExpiry.split("/");
-      const month = parseInt(monthStr, 10);
-      const year = parseInt(yearStr, 10);
+    const [monthStr, yearStr] = cardExpiry.split("/");
+    const month = parseInt(monthStr, 10);
+    const year = parseInt(yearStr, 10);
 
-      // Mes valido
-      if (month < 1 || month > 12) {
-        showSnackbar("Mes de vencimiento inválido", "error");
-        return false;
-      }
+    // Mes valido
+    if (month < 1 || month > 12) {
+      showSnackbar("Mes de vencimiento inválido", "error");
+      return false;
+    }
 
-      // Que no este vencida
-      const currentDate = new Date();
-      const currentMonth = currentDate.getMonth() + 1; // getMonth() empieza en 0
-      const currentYear = currentDate.getFullYear() % 100; // toma solo los ultimos 2 dígitos
+    // Que no este vencida
+    const currentDate = new Date();
+    const currentMonth = currentDate.getMonth() + 1; // getMonth() empieza en 0
+    const currentYear = currentDate.getFullYear() % 100; // toma solo los ultimos 2 dígitos
 
-      if (year < currentYear || (year === currentYear && month < currentMonth)) {
-        showSnackbar("La tarjeta está vencida", "error");
-        return false;
-      }
+    if (year < currentYear || (year === currentYear && month < currentMonth)) {
+      showSnackbar("La tarjeta está vencida", "error");
+      return false;
+    }
 
-      // Validar CVV (Existen de 3 y 4 caracteres)
-      if (cardCvv.length < 3 || cardCvv.length > 4) {
-        showSnackbar("CVV inválido", "error");
-        return false;
-      }
+    // Validar CVV (Existen de 3 y 4 caracteres)
+    if (cardCvv.length < 3 || cardCvv.length > 4) {
+      showSnackbar("CVV inválido", "error");
+      return false;
     }
 
     return true;
   };
 
-
   const handleSubmitOrder = async () => {
     if (items.length === 0) {
-      showSnackbar("Carrito vacío", "error", "Agregue productos antes de realizar el pedido");
+      showSnackbar("Carrito vacío", "error");
       return;
     }
 
-    if (!validateCardData()) return;
+    if (paymentMethod === "tarjeta" && !validateCardData()) return;
 
     try {
       setLoading(true);
       const token = await getToken();
 
+      // Crear orden
       const orderData = {
         name: "order_id",
         price: totalPrice,
+        notes,
         items: items.map((item) => ({
           id: item.id,
           name: item.name,
           quantity: item.quantity,
           price: item.price,
         })),
-        paymentMethod,
-        notes,
       };
 
-      const response = await ordersService.createOrder(token, orderData as any);
-      await handleResponse(response, (json) => json as OrdersResponse[]);
-      showSnackbar("¡Pedido realizado!", "success", "Tu pedido fue enviado correctamente");
+      const orderResponse = await ordersService.createOrder(token, orderData);
+      const order = await handleResponse(orderResponse, (json) => json as OrdersResponse);
+
+      // Crear pago
+      const paymentType =
+        paymentMethod === "tarjeta" ? "CARD" :
+        paymentMethod === "billetera" ? "WALLET" : "CASH";
+
+      const paymentPayload = {
+        orderId: order.id,
+        studentId: 1, // dummy value, el back puede hallar el id real usando el token
+        amount: totalPrice,
+        type: paymentType,
+      };
+
+      await paymentsService.createPayment(token, paymentPayload);
+
+      showSnackbar("¡Pedido realizado correctamente!", "success");
       clearCart();
+      setPath("/orders");
     } catch (error) {
-      showSnackbar("Error al procesar", "error", "No se pudo realizar el pedido. Intente nuevamente");
+      showSnackbar("Error al procesar el pedido", "error");
     } finally {
       setLoading(false);
     }
   };
+
 
   if (items.length === 0) {
     return (

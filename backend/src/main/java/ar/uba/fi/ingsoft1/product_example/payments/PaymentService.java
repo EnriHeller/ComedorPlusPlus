@@ -43,6 +43,12 @@ public class PaymentService {
             orderRepository.save(order);
         }
 
+        // Si el pago fue rechazado y no es efectivo
+        if (payment.getStatus() == PaymentStatus.REJECTED && dto.type() != PaymentType.CASH) {
+            order.setStatus(OrderStatus.CANCELED);
+            orderRepository.save(order);
+        }
+
         paymentRepository.save(payment);
         return new PaymentDTO(payment);
     }

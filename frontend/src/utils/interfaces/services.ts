@@ -32,9 +32,16 @@ export interface OrdersResponse {
 
 export interface OrdersReq {
   name: string;
-  status: string;
-  price: number | null;
+  price: number;
+  notes?: string;
+  items: {
+    id: string;
+    name: string;
+    quantity: number;
+    price: number;
+  }[];
 }
+
 
 export interface UserData {
   name: string;
