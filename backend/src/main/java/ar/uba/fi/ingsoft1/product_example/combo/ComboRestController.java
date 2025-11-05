@@ -40,8 +40,15 @@ class ComboRestController {
         return comboService.updateCombo(id, data);
     }
     @DeleteMapping("/{id}")
-    public void deleteCombo(@PathVariable Long id) throws ItemNotFoundException {
-        comboService.deleteCombo(id);
+    public ResponseEntity<String> deleteCombo(@PathVariable Long id) {
+        try {
+            comboService.deleteCombo(id);
+            return ResponseEntity.noContent().build();
+        } catch (ItemNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 
 }
