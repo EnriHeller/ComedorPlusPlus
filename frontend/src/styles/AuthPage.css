@@ -436,3 +436,37 @@ body {
     left: 10vw;
   }
 }
+
+.auth-form-container select {
+    padding: 15px 20px;
+    border: 2px solid var(--color-accent);
+    border-radius: 10px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: white;
+    color: var(--color-neutral);
+    cursor: pointer;
+    appearance: none; /* Elimina el estilo nativo del navegador */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23686963' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    padding-right: 40px;
+}
+
+.auth-form-container select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(36, 16, 35, 0.1);
+}
+
+.auth-form-container select:hover {
+    border-color: var(--color-primary);
+}
+
+/* Estilos para las opciones del select */
+.auth-form-container select option {
+    padding: 10px;
+    background: white;
+    color: var(--color-neutral);
+}
