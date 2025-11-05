@@ -25,15 +25,7 @@ class OrderService {
 
     public OrderDTO createOrder(OrderCreateDTO dto) {
         Order order = dto.asOrder();
-
-        // Si es un pago en efectivo, el empleado debe revisar y aprobar el pedido manualmente
-        // despues del pago.
-        // Si es con tarjeta o wallet, se procesa automáticamente.
-        switch (dto.paymentMethod()) {
-            case CASH -> order.setStatus(OrderStatus.PENDING);
-            case CARD, WALLET -> order.setStatus(OrderStatus.PROCESSING);
-        }
-
+        order.setStatus(OrderStatus.PENDING);
         orderRepository.save(order);
         return new OrderDTO(order);
     }

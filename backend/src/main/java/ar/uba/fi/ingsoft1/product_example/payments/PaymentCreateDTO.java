@@ -1,9 +1,10 @@
 package ar.uba.fi.ingsoft1.product_example.payments;
 
-import jakarta.validation.constraints.NotNull;
+import lombok.NonNull;
 
 public record PaymentCreateDTO(
-        @NotNull Long orderId,
-        @NotNull Long studentId,
-        @NotNull PaymentType type
+        @NonNull Long orderId,
+        @NonNull Long studentId,
+        @NonNull Double amount,
+        @NonNull PaymentType type
 ) {}
