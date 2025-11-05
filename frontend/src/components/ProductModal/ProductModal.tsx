@@ -6,7 +6,7 @@ import { ingredientsService } from "@/services/IngredientService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { ProductModalProps } from "@/utils/interfaces/components/cards.ts";
 import { ComboProductsResponse, ProductIngredientResponse } from "@/utils/interfaces/services.ts";
-
+import defaultImage from "@/media/pictures/default.jpg";
 import { CloseButton } from "../CustomModal/Utils";
 
 export const ProductModal: FC<ProductModalProps> = ({
@@ -90,7 +90,7 @@ export const ProductModal: FC<ProductModalProps> = ({
 
         <Box
           component="img"
-          src={photo}
+          src={photo || defaultImage}
           sx={{
             width: "100%",
             height: { xs: "150px", sm: "180px", md: "200px" },
