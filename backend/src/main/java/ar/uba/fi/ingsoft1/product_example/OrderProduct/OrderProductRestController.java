@@ -30,8 +30,7 @@ class OrderProductRestController {
     }
 
     @GetMapping("/{orderId}/{productId}")
-    public OrderProductDTO getByIds(@PathVariable Long orderId, @PathVariable Long productId)
-            throws ItemNotFoundException {
+    public List<OrderProductDTO> getByIds(@PathVariable Long orderId, @PathVariable Long productId) {
         return orderProductService.getByIds(orderId, productId);
     }
 

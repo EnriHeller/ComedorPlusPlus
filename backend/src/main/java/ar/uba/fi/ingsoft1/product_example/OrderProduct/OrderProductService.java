@@ -31,10 +31,9 @@ class OrderProductService {
         return orderProductRepository.findByOrder_Name(name).stream().map(OrderProductDTO::new).toList();
     }
 
-    public OrderProductDTO getByIds(Long orderId, Long productId) throws ItemNotFoundException {
+    public List<OrderProductDTO> getByIds(Long orderId, Long productId) {
         var id = new OrderProductPK(orderId, productId);
-        var op = orderProductRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("OrderProduct", id));
-        return new OrderProductDTO(op);
+        return orderProductRepository.findById(id).map(OrderProductDTO::new).stream().toList();
     }
 
     public OrderProductDTO update(Long orderId, Long productId, OrderProductUpdateDTO data)
