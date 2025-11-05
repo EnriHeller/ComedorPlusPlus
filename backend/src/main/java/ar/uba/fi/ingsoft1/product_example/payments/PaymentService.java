@@ -20,31 +20,32 @@ public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
-    private final ApplicationContext context; // para obtener beans de estrategia dinámicamente
-
+    private final ApplicationContext context;
 
     public PaymentDTO createPayment(PaymentCreateDTO dto) {
         // Buscar la orden asociada
         Order order = orderRepository.findById(dto.orderId())
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
-        Payment payment = new Payment(order, dto.studentId(), order.getPrice().doubleValue());
+        // Crear pago
+        Payment payment = new Payment(order, dto.studentId(), dto.amount());
         payment.setType(dto.type());
-        payment.setCreatedAt(LocalDateTime.now());
-        payment.setStatus(PaymentStatus.PENDING);
 
-        // Buscar estrategia según el tipo de pago
+        // Obtener y ejecutar estrategia (cardPaymentStrategy, walletPaymentStrategy, etc.)
         String strategyBeanName = dto.type().name().toLowerCase() + "PaymentStrategy";
         PaymentStrategy strategy = (PaymentStrategy) context.getBean(strategyBeanName);
-
-        // Procesar pago usando la estrategia correspondiente
         strategy.processPayment(payment);
-        payment.setUpdatedAt(LocalDateTime.now());
+
+        // Si el pago fue aprobado y no es efectivo, actualizo estado de orden
+        // Si es efectivo, la orden se actualiza cuando se confirma el pago manualmente
+        if (payment.getStatus() == PaymentStatus.APPROVED && dto.type() != PaymentType.CASH) {
+            order.setStatus(OrderStatus.PROCESSING);
+            orderRepository.save(order);
+        }
 
         paymentRepository.save(payment);
         return new PaymentDTO(payment);
     }
-
 
     public Optional<PaymentDTO> confirmPayment(Long id, boolean approved) {
         Optional<Payment> paymentOpt = paymentRepository.findById(id);
