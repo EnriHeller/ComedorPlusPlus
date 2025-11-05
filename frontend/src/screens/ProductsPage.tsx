@@ -65,6 +65,8 @@ export const ProductsPage = () => {
     try {
       const token = await getToken();
       await productsService.deleteProduct(token, selectedProduct.id);
+      await fetchData(); // Actualizar la tabla después de eliminar
+      showSnackbar("Producto eliminado", "success", "El producto se eliminó correctamente.");
     } catch (_e) {
       showSnackbar(
         "No se pudo eliminar el producto",
