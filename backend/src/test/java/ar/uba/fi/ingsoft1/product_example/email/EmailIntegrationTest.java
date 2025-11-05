@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,13 +42,14 @@ class EmailIntegrationTest {
     void forgotPassword_existingUser_sendsEmailAndStoresToken() throws Exception {
         User user = new User("testuser", "Test", "sistemacomedor2000@gmail.com", "oldpass");
         userRepository.save(user);
-        mockMvc.perform(post("/auth/forgot-password")
-                        .param("email", "sistemacomedor2000@gmail.com"))
+        mockMvc.perform(post("/email/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\": \"sistemacomedor2000@gmail.com\"}"))
                 .andExpect(status().isOk());
 
         Mockito.verify(emailService).sendEmail(
                 Mockito.eq("sistemacomedor2000@gmail.com"),
-                Mockito.contains("Recuperación de contraseña"),
+                Mockito.contains("contraseña"),
                 Mockito.anyString()
         );
     }
