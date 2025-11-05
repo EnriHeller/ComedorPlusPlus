@@ -23,10 +23,21 @@ class OrderService {
         return orderRepository.findById(id).map(OrderDTO::new);
     }
 
-    public OrderDTO createOrder(OrderCreateDTO data) {
-        var order = data.asOrder();
-        return new OrderDTO(orderRepository.save(order));
+    public OrderDTO createOrder(OrderCreateDTO dto) {
+        Order order = dto.asOrder();
+
+        // Si es un pago en efectivo, el empleado debe revisar y aprobar el pedido manualmente
+        // despues del pago.
+        // Si es con tarjeta o wallet, se procesa automáticamente.
+        switch (dto.paymentMethod()) {
+            case CASH -> order.setStatus(OrderStatus.PENDING);
+            case CARD, WALLET -> order.setStatus(OrderStatus.PROCESSING);
+        }
+
+        orderRepository.save(order);
+        return new OrderDTO(order);
     }
+
 
     public Optional<OrderDTO> updateOrder(Long id, OrderUpdateDTO update) throws ItemNotFoundException {
         if (!orderRepository.existsById(id)) {
