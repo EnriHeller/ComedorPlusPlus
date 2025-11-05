@@ -30,7 +30,7 @@ class OrderComboRestController {
     }
 
     @GetMapping("/{orderId}/{comboId}")
-    public OrderComboDTO getByIds(@PathVariable Long orderId, @PathVariable Long comboId) throws ItemNotFoundException {
+    public List<OrderComboDTO> getByIds(@PathVariable Long orderId, @PathVariable Long comboId) {
         return orderComboService.getByIds(orderId, comboId);
     }
 

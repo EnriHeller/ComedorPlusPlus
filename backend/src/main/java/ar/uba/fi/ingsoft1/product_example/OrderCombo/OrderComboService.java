@@ -31,10 +31,9 @@ class OrderComboService {
         return orderComboRepository.findByOrder_Name(name).stream().map(OrderComboDTO::new).toList();
     }
 
-    public OrderComboDTO getByIds(Long orderId, Long comboId) throws ItemNotFoundException {
+    public List<OrderComboDTO> getByIds(Long orderId, Long comboId) {
         var id = new OrderComboPK(orderId, comboId);
-        var oc = orderComboRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("OrderCombo", id));
-        return new OrderComboDTO(oc);
+        return orderComboRepository.findById(id).map(OrderComboDTO::new).stream().toList();
     }
 
     public OrderComboDTO update(Long orderId, Long comboId, OrderComboUpdateDTO data) throws ItemNotFoundException {
