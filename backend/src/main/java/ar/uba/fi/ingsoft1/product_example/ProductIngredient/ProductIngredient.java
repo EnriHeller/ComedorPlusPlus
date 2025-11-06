@@ -26,5 +26,5 @@ public class ProductIngredient {
     private Ingredient ingredient;
 
     @Column(nullable = false)
-    private double quantity;
+    private Integer quantity;
 }
