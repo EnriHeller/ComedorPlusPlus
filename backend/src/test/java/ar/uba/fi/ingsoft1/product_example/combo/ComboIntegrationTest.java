@@ -156,7 +156,7 @@ class ComboIntegrationTest {
 
         var updated = comboService.getComboById(combo.id());
         assertEquals("Nuevo Desc", updated.orElseThrow().description());
-        assertEquals(100.0, updated.orElseThrow().price()); // el precio no cambió
+        assertEquals(100.0, updated.orElseThrow().price());
     }
 
     @Test
@@ -195,24 +195,5 @@ class ComboIntegrationTest {
                 .andExpect(jsonPath("$.photo").value(photo))
                 .andExpect(jsonPath("$.photoUrl").value(photoUrl));
     }
-
-//    @Test
-//    @WithMockUser(roles = "ADMIN")
-//    void updateNonExistentComboReturnsNotFound() throws Exception {
-//        var updateBody = new java.util.HashMap<String, Object>();
-//        updateBody.put("name", "Combo Fantasma");
-//        updateBody.put("price", 999.99);
-//
-//        String json = new ObjectMapper().writeValueAsString(updateBody);
-//
-//        mockMvc.perform(patch("/combos/9999")
-//                        .with(csrf())
-//                        .contentType(MediaType.APPLICATION_JSON)
-//                        .content(json))
-//                .andDo(print())
-//                .andExpect(status().isNotFound());
-//    }
-
-
 
 }

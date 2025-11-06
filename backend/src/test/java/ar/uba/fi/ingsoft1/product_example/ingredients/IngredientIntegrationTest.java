@@ -37,7 +37,6 @@ class IngredientIntegrationTest {
     @MockitoBean
     private JavaMailSender javaMailSender;
 
-    // 🔹 Igual que en ComboIntegrationTest
     @BeforeEach
     void setup() {
         ingredientRepository.deleteAll();

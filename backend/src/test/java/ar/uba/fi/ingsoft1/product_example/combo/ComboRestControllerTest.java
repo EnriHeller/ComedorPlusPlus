@@ -64,7 +64,6 @@ class ComboRestControllerTest {
     @Test
     @WithMockUser
     void getCombosByNameReturnsList() throws Exception {
-        var search = new ComboSearchDTO(null, null, null);
         when(comboService.getCombosByFilter(any(ComboSearchDTO.class)))
                 .thenReturn(List.of(
                         new ComboDTO(1L, "Super Combo", "Desc", 200.0, null, null)
@@ -79,7 +78,6 @@ class ComboRestControllerTest {
     @Test
     @WithMockUser
     void getCombosByLessPriceWorks() throws Exception {
-        var search = new ComboSearchDTO(null, null, 150.0);
         when(comboService.getCombosByFilter(any(ComboSearchDTO.class)))
                 .thenReturn(List.of(
                         new ComboDTO(1L, "Cheap Combo", "Desc", 50.0, null, null)

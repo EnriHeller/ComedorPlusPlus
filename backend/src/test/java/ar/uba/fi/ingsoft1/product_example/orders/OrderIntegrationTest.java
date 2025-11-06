@@ -27,7 +27,7 @@ class OrderIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private OrderRepository orderRepository;        // <- inyectar repo
+    private OrderRepository orderRepository;
 
     @MockitoBean
     private JavaMailSender javaMailSender;
@@ -36,12 +36,10 @@ class OrderIntegrationTest {
 
     @BeforeEach
     void setup() {
-        // limpia la tabla orders antes de cada test
         orderRepository.deleteAll();
     }
 
 
-    // ✅ 1. Crear orden válida
     @Test
     @WithMockUser(roles = "ADMIN")
     void createValidOrderReturnsCreated() throws Exception {
@@ -58,7 +56,6 @@ class OrderIntegrationTest {
                 .andExpect(jsonPath("$.status").value("PENDING"));
     }
 
-    // ❌ 2. Crear orden con precio negativo
     @Test
     @WithMockUser(roles = "ADMIN")
     void createOrderWithNegativePriceReturnsBadRequest() throws Exception {
@@ -71,7 +68,6 @@ class OrderIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ❌ 3. Crear orden sin nombre
     @Test
     @WithMockUser(roles = "ADMIN")
     void createOrderWithoutNameReturnsBadRequest() throws Exception {
@@ -84,7 +80,6 @@ class OrderIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ✅ 4. Obtener orden existente por ID
     @Test
     @WithMockUser(roles = "ADMIN")
     void getExistingOrderByIdReturnsOrder() throws Exception {
@@ -105,7 +100,6 @@ class OrderIntegrationTest {
                 .andExpect(jsonPath("$.status").value("PENDING"));
     }
 
-    // ❌ 5. Obtener orden inexistente
     @Test
     @WithMockUser(roles = "ADMIN")
     void getNonexistentOrderReturnsNotFound() throws Exception {
@@ -113,7 +107,6 @@ class OrderIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ✅ 6. Actualizar estado de una orden existente
     @Test
     @WithMockUser(roles = "ADMIN")
     void updateOrderStatusReturnsUpdatedOrder() throws Exception {
@@ -135,7 +128,6 @@ class OrderIntegrationTest {
                 .andExpect(jsonPath("$.status").value("PROCESSING"));
     }
 
-    // ❌ 7. Actualizar orden con precio negativo
     @Test
     @WithMockUser(roles = "ADMIN")
     void updateOrderWithNegativePriceReturnsBadRequest() throws Exception {
@@ -156,7 +148,6 @@ class OrderIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ❌ 8. Actualizar orden inexistente
     @Test
     @WithMockUser(roles = "ADMIN")
     void updateNonExistentOrderReturnsNotFound() throws Exception {
@@ -167,7 +158,6 @@ class OrderIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ✅ 9. Borrar orden existente
     @Test
     @WithMockUser(roles = "ADMIN")
     void deleteExistingOrderReturnsNoContent() throws Exception {
@@ -185,7 +175,6 @@ class OrderIntegrationTest {
                 .andExpect(status().isOk());
     }
 
-    // ❌ 10. Borrar orden inexistente
     @Test
     @WithMockUser(roles = "ADMIN")
     void deleteNonExistentOrderReturnsNotFound() throws Exception {
@@ -193,7 +182,6 @@ class OrderIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ✅ 11. Buscar órdenes por nombre parcial
     @Test
     @WithMockUser(roles = "ADMIN")
     void searchOrdersByNameReturnsMatchingResults() throws Exception {
