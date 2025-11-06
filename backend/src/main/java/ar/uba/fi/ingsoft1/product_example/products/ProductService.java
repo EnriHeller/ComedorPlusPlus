@@ -35,8 +35,11 @@ class ProductService {
         return new ProductDTO(productRepository.save(product));
     }
 
-    public Optional<ProductDTO> updateProduct(Long id, ProductUpdateDTO update) {
-        return productRepository.findById(id).map(update::applyTo).map(productRepository::save).map(ProductDTO::new);
+    public Optional<ProductDTO> updateProduct(Long id, ProductUpdateDTO update) throws ItemNotFoundException {
+        var product = productRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("Product not found", id));
+        update.applyTo(product);
+        return Optional.of(new ProductDTO(productRepository.save(product)));
     }
 
     public void deleteProduct(Long id) throws ItemNotFoundException {

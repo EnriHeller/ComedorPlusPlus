@@ -47,7 +47,8 @@ class ProductRestController {
     }
 
     @PatchMapping("/{id}")
-    public Optional<ProductDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductUpdateDTO data) {
+    public Optional<ProductDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductUpdateDTO data)
+            throws ItemNotFoundException {
         return productService.updateProduct(id, data);
     }
 
