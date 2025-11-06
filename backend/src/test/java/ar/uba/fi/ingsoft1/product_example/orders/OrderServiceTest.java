@@ -115,7 +115,7 @@ class OrderServiceTest {
 
         assertThat(violations).isNotEmpty();
         assertThat(violations.iterator().next().getMessage())
-                .contains("debe ser mayor que o igual a 0");
+                .contains("must be greater than or equal to 0");
         verifyNoInteractions(orderRepository);
     }
 
@@ -158,7 +158,7 @@ class OrderServiceTest {
 
         assertThat(violations).isNotEmpty();
         assertThat(violations.iterator().next().getMessage())
-                .contains("debe ser mayor que o igual a 0");
+                .contains("must be greater than or equal to 0");
 
         when(orderRepository.existsById(1L)).thenReturn(true);
         when(orderRepository.findById(1L)).thenReturn(Optional.of(new Order("Test", 50.0)));

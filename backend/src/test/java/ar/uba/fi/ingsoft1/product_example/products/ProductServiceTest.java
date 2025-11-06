@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -32,8 +33,9 @@ class ProductServiceTest {
         productRepository = mock(ProductRepository.class);
         productIngredientRepository = mock(ProductIngredientRepository.class);
 
-        when(productRepository.save(any(Product.class)))
-                .thenReturn(new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, ""));
+        var savedProduct = new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, "");
+        savedProduct.setId(ID);
+        when(productRepository.save(any(Product.class))).thenReturn(savedProduct);
 
         productService = new ProductService(productRepository, productIngredientRepository);
     }
@@ -55,6 +57,7 @@ class ProductServiceTest {
     @Test
     void getProductByIdReturnsProductWhenExists() {
         var product = new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, "");
+        product.setId(ID);
         when(productRepository.findById(ID)).thenReturn(Optional.of(product));
 
         var result = productService.getProductById(ID);
@@ -77,12 +80,15 @@ class ProductServiceTest {
     @Test
     void updateProductChangesOnlyPresentFields() throws ItemNotFoundException {
         var original = new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, "");
+        original.setId(ID);
         when(productRepository.findById(ID)).thenReturn(Optional.of(original));
-        when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0)); // devuelve
-                                                                                                              // el
-                                                                                                              // mismo
-                                                                                                              // producto
-                                                                                                              // actualizado
+        when(productRepository.save(any(Product.class))).thenAnswer(invocation -> {
+            Product saved = invocation.getArgument(0);
+            if (saved.getId() == null) {
+                saved.setId(ID);
+            }
+            return saved;
+        });
 
         var updateDTO = new ProductUpdateDTO(Optional.of("Nuevo nombre"), Optional.empty(), Optional.empty(),
                 Optional.empty(), Optional.of(120.0), Optional.empty(), Optional.empty());
@@ -94,14 +100,17 @@ class ProductServiceTest {
     }
 
     @Test
-    void updateProductReturnsEmptyIfNotFound() throws ItemNotFoundException {
+    void updateProductReturnsEmptyIfNotFound() {
         when(productRepository.findById(ID)).thenReturn(Optional.empty());
 
         var updateDTO = new ProductUpdateDTO(Optional.of("Nuevo"), Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.of(200.0), Optional.empty(), Optional.empty());
-        var result = productService.updateProduct(ID, updateDTO);
-
-        assertTrue(result.isEmpty());
+        
+        var exception = assertThrows(ItemNotFoundException.class, () -> {
+            productService.updateProduct(ID, updateDTO);
+        });
+        
+        assertTrue(exception.getMessage().contains("Product not found"));
         verify(productRepository, never()).save(any());
     }
 }

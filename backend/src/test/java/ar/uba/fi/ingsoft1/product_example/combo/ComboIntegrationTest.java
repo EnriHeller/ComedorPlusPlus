@@ -129,7 +129,7 @@ class ComboIntegrationTest {
         );
 
         mockMvc.perform(delete("/combos/" + dto.id()))
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
 
         assertFalse(comboRepository.findById(dto.id()).isPresent());
     }

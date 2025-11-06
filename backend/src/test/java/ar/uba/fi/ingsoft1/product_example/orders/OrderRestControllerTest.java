@@ -20,6 +20,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig;
 
@@ -90,7 +91,8 @@ class OrderRestControllerTest {
     @Test
     @WithMockUser(roles = { "ADMIN" }) // Con privilegios de Admin
     void updateOrderStatusNotFound() throws Exception {
-        when(orderService.updateOrder(eq(99L), any(OrderUpdateDTO.class))).thenReturn(Optional.empty());
+        when(orderService.updateOrder(eq(99L), any(OrderUpdateDTO.class)))
+                .thenThrow(new ItemNotFoundException("Order not found", 99L));
 
         var request = patch("/orders/99")
                 .contentType(MediaType.APPLICATION_JSON)

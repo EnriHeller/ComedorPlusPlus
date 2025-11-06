@@ -29,11 +29,17 @@ class ProductIngredientServiceTest {
         private IngredientRepository ingredientRepository;
         private ProductIngredientService productIngredientService;
 
-        private final Product PRODUCT = new Product("Empanada", 10, "", "Carne", 50.0, ProductType.PREPARED, "");
+        private final Product PRODUCT;
         private final Ingredient INGREDIENT = new Ingredient(2L, "Carne", 10, new HashSet<>());
-        private final ProductIngredient PRODUCT_INGREDIENT = new ProductIngredient(new ProductIngredientPK(1L, 2L),
-                        PRODUCT,
-                        INGREDIENT, 5);
+        private final ProductIngredient PRODUCT_INGREDIENT;
+        
+        ProductIngredientServiceTest() {
+                PRODUCT = new Product("Empanada", 10, "", "Carne", 50.0, ProductType.PREPARED, "");
+                PRODUCT.setId(1L);
+                PRODUCT_INGREDIENT = new ProductIngredient(new ProductIngredientPK(1L, 2L),
+                                PRODUCT,
+                                INGREDIENT, 5);
+        }
 
         @BeforeEach
         void setup() {
