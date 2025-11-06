@@ -1,12 +1,12 @@
 package ar.uba.fi.ingsoft1.product_example.orders;
 
-import lombok.NonNull;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.NonNull;
 
 @Validated
-public record OrderCreateDTO(@NonNull String name, @NonNull @PositiveOrZero Integer price) {
+public record OrderCreateDTO(@NonNull String name, @NonNull @PositiveOrZero Double price) {
     public Order asOrder() {
         return new Order(name, price);
     }

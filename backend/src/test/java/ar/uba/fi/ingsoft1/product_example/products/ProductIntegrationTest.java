@@ -46,7 +46,7 @@ class ProductIntegrationTest {
     }
 
     @Test
-    void getReturnsLatestUpdate() {
+    void getReturnsLatestUpdate() throws Exception {
         var name1 = "First Name";
         var name2 = "Second Name";
         var description = "Description";

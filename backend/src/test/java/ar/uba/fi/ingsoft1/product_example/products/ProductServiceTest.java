@@ -1,17 +1,20 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
-import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientRepository;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.access.method.P;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.any;
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 
 class ProductServiceTest {
 
@@ -72,7 +75,7 @@ class ProductServiceTest {
     }
 
     @Test
-    void updateProductChangesOnlyPresentFields() {
+    void updateProductChangesOnlyPresentFields() throws ItemNotFoundException {
         var original = new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, "");
         when(productRepository.findById(ID)).thenReturn(Optional.of(original));
         when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0)); // devuelve
@@ -91,7 +94,7 @@ class ProductServiceTest {
     }
 
     @Test
-    void updateProductReturnsEmptyIfNotFound() {
+    void updateProductReturnsEmptyIfNotFound() throws ItemNotFoundException {
         when(productRepository.findById(ID)).thenReturn(Optional.empty());
 
         var updateDTO = new ProductUpdateDTO(Optional.of("Nuevo"), Optional.empty(), Optional.empty(), Optional.empty(),

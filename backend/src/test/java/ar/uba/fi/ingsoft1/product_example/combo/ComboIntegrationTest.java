@@ -36,7 +36,7 @@ class ComboIntegrationTest {
     }
 
     @Test
-    void getReturnsLatestUpdate() {
+    void getReturnsLatestUpdate() throws Exception {
         var id = comboService.createCombo(new ComboCreateDTO("First", "Desc", 100.0, null, null)).id();
         comboService.updateCombo(id, new ComboUpdateDTO(Optional.of("Updated"), Optional.of("New Desc"), Optional.of(150.0), Optional.empty(), Optional.empty()));
 

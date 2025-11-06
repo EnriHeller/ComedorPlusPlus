@@ -49,7 +49,7 @@ class IngredientIntegrationTest {
     }
 
     @Test
-    void getReturnsLatestUpdate() {
+    void getReturnsLatestUpdate() throws Exception {
         var name1 = "Lechuga";
         var name2 = "Lechuga fresca";
         var qty = 3;

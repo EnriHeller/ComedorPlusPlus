@@ -11,7 +11,8 @@ public record UserCreateDTO(@NotBlank String username, @NotBlank String surname,
         Gender gender, // Opcional
         String address, // Opcional
         String photo, // Opcional
-        @NotBlank @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres") String password) implements UserCredentials {
+        @NotBlank @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres") String password)
+        implements UserCredentials {
 
     @Override
     public String email() {

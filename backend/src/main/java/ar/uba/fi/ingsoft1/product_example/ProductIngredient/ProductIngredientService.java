@@ -1,13 +1,14 @@
 package ar.uba.fi.ingsoft1.product_example.ProductIngredient;
 
-import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
-import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @Transactional
@@ -67,8 +68,7 @@ public class ProductIngredientService {
                         new ProductIngredientPK(data.productId(), i.ingredientId()),
                         product,
                         ingredientRepository.getReferenceById(i.ingredientId()),
-                        i.quantity()
-                ))
+                        i.quantity()))
                 .toList();
 
         return productIngredientRepository.saveAll(productIngredients)

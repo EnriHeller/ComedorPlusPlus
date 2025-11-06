@@ -53,7 +53,7 @@ class IngredientServiceTest {
     }
 
     @Test
-    void updateIngredientChangesValues() {
+    void updateIngredientChangesValues() throws ItemNotFoundException {
         var ingredient = new Ingredient(1L, "Pan", 2, Set.of());
         when(ingredientRepository.findById(1L)).thenReturn(Optional.of(ingredient));
         when(ingredientRepository.save(any(Ingredient.class))).thenReturn(ingredient);
