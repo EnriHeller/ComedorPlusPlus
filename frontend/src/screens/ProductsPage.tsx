@@ -5,9 +5,8 @@ import { useEffect, useState } from "react";
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
-import { CreateProductModal } from "@/components/ProductModal/CreateProductModal.tsx";
-import { EditProductModal } from "@/components/ProductModal/EditProductModal.tsx";
 import { IngredientsProdModal } from "@/components/ProductModal/IngredientsProdModal.tsx";
+import { UpdateProductModal } from "@/components/ProductModal/UpdateProductModal.tsx";
 import { GestorButton } from "@/components/ProductsGestorModule/GestorButton.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
@@ -15,7 +14,8 @@ import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { productsService } from "@/services/ProductService.ts";
 import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext.tsx";
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
-import { PRODUCT_TYPE, ProductType } from "@/utils/constants/mappings.ts";
+import { ComponentType, ModalType, PRODUCT_TYPE, ProductType } from "@/utils/constants/mappings.ts";
+import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/cards.ts";
@@ -33,22 +33,15 @@ export const ProductsPage = () => {
   const { Modals } = ModalConfigs();
   const [tokenState] = useToken();
   const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
-
-  const fetchData = async () => {
-    try {
-      const token = await getToken();
-      const response = await productsService.getProducts(token);
-
-      const products = await handleResponse(response, (json) => json as ProductsResponse[]);
-      setData(products);
-    } catch (err) {
-      showSnackbar(
-        "No se pudieron obtener los productos",
-        "error",
-        "Por favor, verifique los datos e intente nuevamente más tarde.",
-      );
-    }
-  };
+  const fetchData = async () =>
+    fetchDataWithSnackbar<ProductsResponse>(
+      getToken,
+      handleResponse,
+      (token) => productsService.getProducts(token),
+      setData,
+      showSnackbar,
+      "No se pudieron obtener los productos",
+    );
 
   const handleOnClick = ({ row }: any) => {
     setOpenIModal(!openIModal);
@@ -152,20 +145,22 @@ export const ProductsPage = () => {
             openCreateModal={openCModal}
           />
         </Box>
-        <CreateProductModal
+        <UpdateProductModal
           open={openCModal}
           setOpenModal={setOpenCModal}
-          type={"product"}
+          type={ComponentType.PRODUCT}
           onSuccess={fetchData}
           showSnackbar={showSnackbar}
+          mode={ModalType.CREATE}
         />
-        <EditProductModal
-          id={selectedProduct?.id}
+        <UpdateProductModal
+          id={String(selectedProduct?.id)}
           open={openEModal}
           setOpenModal={setOpenEModal}
-          type={"product"}
+          type={ComponentType.PRODUCT}
           onSuccess={fetchData}
           showSnackbar={showSnackbar}
+          mode={ModalType.EDIT}
         />
         <IngredientsProdModal
           open={openIModal}

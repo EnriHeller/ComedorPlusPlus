@@ -23,11 +23,11 @@ class IngredientService extends Service {
     return this.request("DELETE", `/ingredients/${id}`, token);
   }
 
-  async editIngredient(token: string, id: number, ingredient: IngredientsReq) {
+  async editIngredient(token: string, id: string, ingredient: IngredientsReq) {
     return this.request("PATCH", `/ingredients/${id}`, token, ingredient);
   }
 
-  async getIngredientsOf(token: string, id: number) {
+  async getIngredientsOf(token: string, id: string) {
     return this.request("GET", `/products-ingredients/by-product/${id}`, token);
   }
 

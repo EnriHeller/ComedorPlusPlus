@@ -20,7 +20,7 @@ class ProductService extends Service {
     return this.request("DELETE", `/products/${id}`, token);
   }
 
-  async editProduct(token: string, id: number, product: ProductsReq) {
+  async editProduct(token: string, id: string, product: ProductsReq) {
     return this.request("PATCH", `/products/${id}`, token, product);
   }
 }

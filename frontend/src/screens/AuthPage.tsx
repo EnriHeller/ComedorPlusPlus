@@ -28,28 +28,28 @@ export function AuthPage() {
     { name: "password", type: "password", placeholder: "Contraseña", required: true },
   ];
 
-    const signupFields = [
-        { name: "nombre", type: "text", placeholder: "Nombre", required: true },
-        { name: "apellido", type: "text", placeholder: "Apellido", required: true },
-        { name: "email", type: "email", placeholder: "Correo electrónico", required: true },
-        { name: "password", type: "password", placeholder: "Contraseña", required: true },
-        { name: "repeatPassword", type: "password", placeholder: "Repetir contraseña", required: true },
-        { name: "edad", type: "number", placeholder: "Edad", required: false },
-        {
-            name: "genero",
-            type: "select",
-            placeholder: "Género",
-            required: false,
-            options: [
-                { label: "Seleccionar género", value: "" },
-                { label: "Femenino", value: "FEMALE" },
-                { label: "Masculino", value: "MALE" },
-                { label: "Otro", value: "OTHER" }
-            ]
-        },
-        { name: "domicilio", type: "text", placeholder: "Domicilio", required: false },
-        { name: "foto", type: "url", placeholder: "URL de foto (opcional)", required: false },
-    ];
+  const signupFields = [
+    { name: "nombre", type: "text", placeholder: "Nombre", required: true },
+    { name: "apellido", type: "text", placeholder: "Apellido", required: true },
+    { name: "email", type: "email", placeholder: "Correo electrónico", required: true },
+    { name: "password", type: "password", placeholder: "Contraseña", required: true },
+    { name: "repeatPassword", type: "password", placeholder: "Repetir contraseña", required: true },
+    { name: "edad", type: "number", placeholder: "Edad", required: false },
+    {
+      name: "genero",
+      type: "select",
+      placeholder: "Género",
+      required: false,
+      options: [
+        { label: "Seleccionar género", value: "" },
+        { label: "Femenino", value: "FEMALE" },
+        { label: "Masculino", value: "MALE" },
+        { label: "Otro", value: "OTHER" },
+      ],
+    },
+    { name: "domicilio", type: "text", placeholder: "Domicilio", required: false },
+    { name: "foto", type: "url", placeholder: "URL de foto (opcional)", required: false },
+  ];
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -82,11 +82,11 @@ export function AuthPage() {
       return;
     }
 
-      const edad = formData.edad ? parseInt(formData.edad) : 0;
-      if (edad < 18) {
-          setErrorMessage("Debes ser mayor de 18 años para registrarte");
-          return;
-      }
+    const edad = formData.edad ? parseInt(formData.edad) : 0;
+    if (edad < 18) {
+      setErrorMessage("Debes ser mayor de 18 años para registrarte");
+      return;
+    }
 
     try {
       const signupData = {
@@ -145,7 +145,6 @@ export function AuthPage() {
         />
       </div>
 
-      {/* Slider principal con los formularios */}
       <div className={`auth-slider ${isSignUp ? "signup-active" : "signin-active"}`}>
         <AuthForm
           className="signin"

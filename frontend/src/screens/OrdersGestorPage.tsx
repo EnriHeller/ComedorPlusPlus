@@ -12,6 +12,8 @@ import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { ordersService } from "@/services/OrderService";
 import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext";
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
+import { ComponentType } from "@/utils/constants/mappings.ts";
+import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services";
@@ -25,21 +27,15 @@ export const OrdersGestorPage = () => {
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const [tokenState] = useToken();
   const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
-
-  const fetchOrders = async () => {
-    try {
-      const token = await getToken();
-      const response = await ordersService.getOrders(token);
-      const orders = await handleResponse(response, (json) => json as OrdersResponse[]);
-      setData(orders);
-    } catch (err: any) {
-      showSnackbar(
-        "No se pudieron obtener los pedidos",
-        "error",
-        "Por favor, verifique los datos e intente nuevamente más tarde.",
-      );
-    }
-  };
+  const fetchOrders = async () =>
+    fetchDataWithSnackbar<OrdersResponse>(
+      getToken,
+      handleResponse,
+      (token) => ordersService.getOrders(token),
+      setData,
+      showSnackbar,
+      "No se pudieron obtener los pedidos",
+    );
 
   useEffect(() => {
     fetchOrders();
@@ -130,7 +126,7 @@ export const OrdersGestorPage = () => {
           id={selectedOrder?.id}
           open={openModal}
           setOpenModal={setOpenModal}
-          type={"order"}
+          type={ComponentType.ORDER}
           onSuccess={fetchOrders}
           showSnackbar={showSnackbar}
         />

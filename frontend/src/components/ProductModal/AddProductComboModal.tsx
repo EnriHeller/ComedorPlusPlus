@@ -5,9 +5,9 @@ import { CustomTextField } from "@/components/CustomTextField/CustomTextField.ts
 import Icon from "@/components/Icon/Icon.tsx";
 import { combosService } from "@/services/CombosService.ts";
 import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
-import { EditProductModalProps } from "@/utils/interfaces/components/ModalProps.ts";
+import { AddProductToComboModalProps } from "@/utils/interfaces/components/ModalProps.ts";
 
-export const AddProductComboModal: FC<EditProductModalProps> = ({
+export const AddProductComboModal: FC<AddProductToComboModalProps> = ({
   setOpenModal,
   open,
   onSuccess,

@@ -1,6 +1,7 @@
 import React from "react";
 
 import { LoginRequest } from "@/models/Login.ts";
+import { ModalType } from "@/utils/constants/mappings.ts";
 import { IconName } from "@/utils/interfaces/components/icons.ts";
 import { IngredientsResponse, ProductsResponse } from "@/utils/interfaces/services.ts";
 
@@ -36,11 +37,11 @@ export interface EmptyListProps {
 }
 
 export interface AuthFormField {
-    name: string;
-    type: string;
-    placeholder: string;
-    required?: boolean;
-    options?: { label: string; value: string }[];
+  name: string;
+  type: string;
+  placeholder: string;
+  required?: boolean;
+  options?: { label: string; value: string }[];
 }
 
 export interface AuthFormProps {
@@ -90,9 +91,33 @@ export interface CustomTextFieldProps {
   required: boolean;
 }
 
-export interface SelectedIngredient {
-  ingredient: IngredientsResponse | null;
+export interface SelectedItem<T> {
+  item: T | null;
   quantity: string;
+}
+
+export type SelectedIngredient = SelectedItem<IngredientsResponse>;
+export type SelectedProduct = SelectedItem<ProductsResponse>;
+
+export type Props = {
+  onSubmit: (value: LoginRequest) => void;
+  submitError: Error | null;
+};
+
+export interface ProtectedRouteProps {
+  children: React.ReactNode;
+  userRole: string;
+  allowedRoles: string[];
+  fallback?: React.ReactNode;
+}
+
+export interface IngredientModalProps {
+  open: boolean;
+  setOpenModal: (open: boolean) => void;
+  mode: ModalType;
+  id?: string;
+  onSuccess?: () => void;
+  showSnackbar: (msg: string, type: SnackType, desc: string) => void;
 }
 
 export interface IngredientsSelectorProps {
@@ -100,24 +125,15 @@ export interface IngredientsSelectorProps {
   setSelectedIngredients: (ingredients: SelectedIngredient[]) => void;
 }
 
-export type Props = {
-  onSubmit: (value: LoginRequest) => void;
-  submitError: Error | null;
-};
-
-export interface SelectedProduct {
-  product: ProductsResponse | null;
-  quantity: string;
+export interface GenericSelectorProps<T> {
+  title: string;
+  placeholder: string;
+  selectedItems: SelectedItem<T>[];
+  setSelectedItems: (items: SelectedItem<T>[]) => void;
+  service: (token: string) => Promise<Response>;
 }
 
 export interface ProductsSelectorProps {
   selectedProducts: SelectedProduct[];
   setSelectedProducts: (products: SelectedProduct[]) => void;
-}
-
-export interface ProtectedRouteProps {
-  children: React.ReactNode;
-  userRole: string;
-  allowedRoles: string[];
-  fallback?: React.ReactNode;
 }

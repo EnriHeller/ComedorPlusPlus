@@ -20,7 +20,7 @@ class CombosService extends Service {
     return this.request("DELETE", `/combos/${id}`, token);
   }
 
-  async editCombo(token: string, id: number, product: ProductsReq) {
+  async editCombo(token: string, id: string, product: ProductsReq) {
     return this.request("PATCH", `/combos/${id}`, token, product);
   }
 
@@ -33,7 +33,7 @@ class CombosService extends Service {
     return this.request("POST", `/combos-products`, token, body);
   }
 
-  async getProductsOf(token: string, comboId: number) {
+  async getProductsOf(token: string, comboId: string) {
     return this.request("GET", `/combos-products/by-combo/${comboId}`, token);
   }
 

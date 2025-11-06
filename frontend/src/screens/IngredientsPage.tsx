@@ -5,14 +5,15 @@ import { useEffect, useState } from "react";
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs";
-import { CreateIngredientModal } from "@/components/IngredientModal/CreateIngredientModal";
-import { EditIngredientModal } from "@/components/IngredientModal/EditIngredientModal.tsx";
+import { IngredientModal } from "@/components/IngredientModal/IngredientModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { ingredientsService } from "@/services/IngredientService";
 import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext";
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
+import { ModalType } from "@/utils/constants/mappings.ts";
+import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Ingredient } from "@/utils/interfaces/components/cards.ts";
@@ -29,21 +30,15 @@ export const IngredientsPage = () => {
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const [tokenState] = useToken();
   const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
-
-  const fetchIngredients = async () => {
-    try {
-      const token = await getToken();
-      const response = await ingredientsService.getIngredients(token);
-      const ingredients = await handleResponse(response, (json) => json as IngredientsResponse[]);
-      setData(ingredients);
-    } catch (err) {
-      showSnackbar(
-        "No se pudieron obtener los ingredientes",
-        "error",
-        "Por favor, verifique los datos e intente nuevamente más tarde.",
-      );
-    }
-  };
+  const fetchIngredients = async () =>
+    fetchDataWithSnackbar<IngredientsResponse>(
+      getToken,
+      handleResponse,
+      (token) => ingredientsService.getIngredients(token),
+      setData,
+      showSnackbar,
+      "No se pudieron obtener los ingredientes",
+    );
 
   useEffect(() => {
     fetchIngredients();
@@ -114,18 +109,18 @@ export const IngredientsPage = () => {
             openCreateModal={openCModal}
           />
         </Box>
-        <CreateIngredientModal
+        <IngredientModal
           open={openCModal}
           setOpenModal={setOpenCModal}
-          type={"ingredient"}
+          mode={ModalType.CREATE}
           onSuccess={fetchIngredients}
           showSnackbar={showSnackbar}
         />
-        <EditIngredientModal
-          id={selectedIngredient?.id}
+        <IngredientModal
+          id={String(selectedIngredient?.id)}
           open={openEModal}
           setOpenModal={setOpenEModal}
-          type={"ingredient"}
+          mode={ModalType.EDIT}
           onSuccess={fetchIngredients}
           showSnackbar={showSnackbar}
         />

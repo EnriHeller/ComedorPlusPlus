@@ -4,9 +4,15 @@ import { FC, useState } from "react";
 import { CloseButton, FieldsInput, FinalButton, ModalTitle } from "@/components/CustomModal/Utils.tsx";
 import { ordersService } from "@/services/OrderService.ts";
 import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
-import { EditProductModalProps } from "@/utils/interfaces/components/ModalProps.ts";
+import { AddProductToComboModalProps } from "@/utils/interfaces/components/ModalProps.ts";
 
-export const EditOrderModal: FC<EditProductModalProps> = ({ setOpenModal, open, id, onSuccess, showSnackbar }) => {
+export const EditOrderModal: FC<AddProductToComboModalProps> = ({
+  setOpenModal,
+  open,
+  id,
+  onSuccess,
+  showSnackbar,
+}) => {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const getToken = useAccessTokenGetter();
