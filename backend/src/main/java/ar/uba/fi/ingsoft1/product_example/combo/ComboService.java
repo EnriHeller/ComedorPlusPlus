@@ -37,8 +37,10 @@ class ComboService {
         return new ComboDTO(comboRepository.save(combo));
     }
 
-    public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) {
-        return comboRepository.findById(id).map(update::applyTo).map(comboRepository::save).map(ComboDTO::new);
+    public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) throws ItemNotFoundException {
+        var combo = comboRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("Combo not found", id));
+        update.applyTo(combo);
+        return Optional.of(new ComboDTO(comboRepository.save(combo)));
     }
 
     public void deleteCombo(Long id) throws ItemNotFoundException {

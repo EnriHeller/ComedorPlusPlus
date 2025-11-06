@@ -48,7 +48,8 @@ class ComboRestController {
     }
 
     @PatchMapping("/{id}")
-    public Optional<ComboDTO> updateCombo(@PathVariable Long id, @Valid @RequestBody ComboUpdateDTO data) {
+    public Optional<ComboDTO> updateCombo(@PathVariable Long id, @Valid @RequestBody ComboUpdateDTO data)
+            throws ItemNotFoundException {
         return comboService.updateCombo(id, data);
     }
 
