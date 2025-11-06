@@ -11,14 +11,14 @@ import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { combosService } from "@/services/CombosService.ts";
 import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext.tsx";
+import { getCombosColumns } from "@/utils/columns/combosColumns.tsx";
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ComponentType, ModalType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/cards.ts";
 import { ProductsResponse } from "@/utils/interfaces/services.ts";
-import {getCombosColumns} from "@/utils/columns/combosColumns.tsx";
-import {handleDeleteWithSnackbar} from "@/utils/helpers/handlers.ts";
 
 export const CombosPage = () => {
   const [selectedCombo, setSelectedCombo] = useState<Product>();
@@ -53,24 +53,25 @@ export const CombosPage = () => {
     fetchData();
   }, []);
 
-    const handleDelete = () =>
-        handleDeleteWithSnackbar(
-            getToken,
-            (token, id) => combosService.deleteCombo(token, String(id)),
-            selectedCombo?.id,
-            fetchData,
-            showSnackbar,
-            "No se pudo eliminar el combo"
-        );
+  const handleDelete = () =>
+    handleDeleteWithSnackbar(
+      getToken,
+      (token, id) => combosService.deleteCombo(token, String(id)),
+      selectedCombo?.id,
+      fetchData,
+      showSnackbar,
+      "No se pudo eliminar el combo",
+    );
 
   const columns = getCombosColumns(
-      handleOnClick,
-      handleDelete,
-      setSelectedCombo,
-      setOpenEModal,
-      openEModal,
-      setOpenAModal, openAModal
-  )
+    handleOnClick,
+    handleDelete,
+    setSelectedCombo,
+    setOpenEModal,
+    openEModal,
+    setOpenAModal,
+    openAModal,
+  );
 
   return (
     <Stack flexDirection={"row"} margin={0} height={"100%"}>

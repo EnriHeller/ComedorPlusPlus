@@ -1,5 +1,6 @@
 import { Box, Stack } from "@mui/material";
 import { useEffect, useState } from "react";
+
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs.tsx";
 import { IngredientsProdModal } from "@/components/ProductModal/IngredientsProdModal.tsx";
@@ -9,14 +10,14 @@ import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { productsService } from "@/services/ProductService.ts";
 import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext.tsx";
+import { getProductsColumns } from "@/utils/columns/productsColumns.tsx";
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ComponentType, ModalType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/cards.ts";
 import { ProductsResponse } from "@/utils/interfaces/services";
-import {getProductsColumns} from "@/utils/columns/productsColumns.tsx";
-import {handleDeleteWithSnackbar} from "@/utils/helpers/handlers.ts";
 
 export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product>();
@@ -49,23 +50,17 @@ export const ProductsPage = () => {
     fetchData();
   }, []);
 
-    const handleDelete = () =>
-        handleDeleteWithSnackbar(
-            getToken,
-            (token, id) => productsService.deleteProduct(token, String(id)),
-            selectedProduct?.id,
-            fetchData,
-            showSnackbar,
-            "No se pudo eliminar el producto"
-        );
-
-    const columns = getProductsColumns(
-        handleOnClick,
-        handleDelete,
-        setSelectedProduct,
-        setOpenEModal,
-        openEModal
+  const handleDelete = () =>
+    handleDeleteWithSnackbar(
+      getToken,
+      (token, id) => productsService.deleteProduct(token, String(id)),
+      selectedProduct?.id,
+      fetchData,
+      showSnackbar,
+      "No se pudo eliminar el producto",
     );
+
+  const columns = getProductsColumns(handleOnClick, handleDelete, setSelectedProduct, setOpenEModal, openEModal);
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">

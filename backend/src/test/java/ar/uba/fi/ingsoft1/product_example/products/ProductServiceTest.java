@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.method.P;
@@ -15,6 +16,7 @@ import static org.mockito.ArgumentMatchers.any;
 class ProductServiceTest {
 
     private ProductRepository productRepository;
+    private ProductIngredientRepository productIngredientRepository;
     private ProductService productService;
 
     private static final long ID = 1L;
@@ -25,11 +27,12 @@ class ProductServiceTest {
     @BeforeEach
     void setup() {
         productRepository = mock(ProductRepository.class);
+        productIngredientRepository = mock(ProductIngredientRepository.class);
 
         when(productRepository.save(any(Product.class)))
-                .thenReturn(new Product(NAME, 10, "", DESCRIPTION,PRICE, ProductType.PREPARED, ""));
+                .thenReturn(new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, ""));
 
-        productService = new ProductService(productRepository);
+        productService = new ProductService(productRepository, productIngredientRepository);
     }
 
     @Test
@@ -48,7 +51,7 @@ class ProductServiceTest {
 
     @Test
     void getProductByIdReturnsProductWhenExists() {
-        var product = new Product(NAME, 10, "", DESCRIPTION,PRICE, ProductType.PREPARED, "");
+        var product = new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, "");
         when(productRepository.findById(ID)).thenReturn(Optional.of(product));
 
         var result = productService.getProductById(ID);
@@ -70,11 +73,16 @@ class ProductServiceTest {
 
     @Test
     void updateProductChangesOnlyPresentFields() {
-        var original = new Product(NAME, 10, "", DESCRIPTION,PRICE, ProductType.PREPARED, "");
+        var original = new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, "");
         when(productRepository.findById(ID)).thenReturn(Optional.of(original));
-        when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));  //devuelve el mismo producto actualizado
+        when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0)); // devuelve
+                                                                                                              // el
+                                                                                                              // mismo
+                                                                                                              // producto
+                                                                                                              // actualizado
 
-        var updateDTO = new ProductUpdateDTO(Optional.of("Nuevo nombre"), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(120.0), Optional.empty(), Optional.empty());
+        var updateDTO = new ProductUpdateDTO(Optional.of("Nuevo nombre"), Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.of(120.0), Optional.empty(), Optional.empty());
         var result = productService.updateProduct(ID, updateDTO);
 
         assertTrue(result.isPresent());
@@ -86,7 +94,8 @@ class ProductServiceTest {
     void updateProductReturnsEmptyIfNotFound() {
         when(productRepository.findById(ID)).thenReturn(Optional.empty());
 
-        var updateDTO = new ProductUpdateDTO(Optional.of("Nuevo"), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(200.0), Optional.empty(), Optional.empty());
+        var updateDTO = new ProductUpdateDTO(Optional.of("Nuevo"), Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.of(200.0), Optional.empty(), Optional.empty());
         var result = productService.updateProduct(ID, updateDTO);
 
         assertTrue(result.isEmpty());

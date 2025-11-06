@@ -82,6 +82,11 @@ export function AuthPage() {
       return;
     }
 
+    if (formData.password.length < 6) {
+      setErrorMessage("La contraseña debe tener al menos 6 caracteres");
+      return;
+    }
+
     const edad = formData.edad ? parseInt(formData.edad) : 0;
     if (edad < 18) {
       setErrorMessage("Debes ser mayor de 18 años para registrarte");

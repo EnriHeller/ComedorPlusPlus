@@ -30,14 +30,13 @@ class OrderProductRestController {
     }
 
     @GetMapping("/{orderId}/{productId}")
-    public OrderProductDTO getByIds(@PathVariable Long orderId, @PathVariable Long productId)
-            throws ItemNotFoundException {
+    public List<OrderProductDTO> getByIds(@PathVariable Long orderId, @PathVariable Long productId) {
         return orderProductService.getByIds(orderId, productId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderProductDTO create(@NonNull @RequestBody OrderProductCreateDTO data) {
+    public OrderProductDTO create(@jakarta.validation.Valid @NonNull @RequestBody OrderProductCreateDTO data) {
         return orderProductService.createOrderProduct(data);
     }
 

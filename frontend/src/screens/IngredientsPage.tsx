@@ -1,5 +1,6 @@
 import { Box, Stack } from "@mui/material";
 import { useEffect, useState } from "react";
+
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs";
 import { IngredientModal } from "@/components/IngredientModal/IngredientModal.tsx";
@@ -8,14 +9,14 @@ import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { ingredientsService } from "@/services/IngredientService";
 import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext";
+import { getIngredientsColumns } from "@/utils/columns/ingredientsColumns.tsx";
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ModalType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Ingredient } from "@/utils/interfaces/components/cards.ts";
 import { IngredientsResponse } from "@/utils/interfaces/services";
-import {getIngredientsColumns} from "@/utils/columns/ingredientsColumns.tsx";
-import {handleDeleteWithSnackbar} from "@/utils/helpers/handlers.ts";
 
 export const IngredientsPage = () => {
   const [selectedIngredient, setSelectedIngredient] = useState<Ingredient>();
@@ -42,22 +43,17 @@ export const IngredientsPage = () => {
     fetchIngredients();
   }, []);
 
-    const handleDelete = () =>
-        handleDeleteWithSnackbar(
-            getToken,
-            (token, id) => ingredientsService.deleteIngredient(token, String(id)),
-            selectedIngredient?.id,
-            fetchIngredients,
-            showSnackbar,
-            "No se pudo eliminar el ingrediente"
-        );
+  const handleDelete = () =>
+    handleDeleteWithSnackbar(
+      getToken,
+      (token, id) => ingredientsService.deleteIngredient(token, String(id)),
+      selectedIngredient?.id,
+      fetchIngredients,
+      showSnackbar,
+      "No se pudo eliminar el ingrediente",
+    );
 
-  const columns = getIngredientsColumns(
-      handleDelete,
-      setSelectedIngredient,
-      setOpenEModal,
-      openEModal
-  )
+  const columns = getIngredientsColumns(handleDelete, setSelectedIngredient, setOpenEModal, openEModal);
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">

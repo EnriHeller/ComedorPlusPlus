@@ -1,5 +1,6 @@
 import { Box, Stack } from "@mui/material";
 import { useEffect, useState } from "react";
+
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import { EditOrderModal } from "@/components/OrderModal/EditOrderModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
@@ -7,13 +8,13 @@ import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { ordersService } from "@/services/OrderService";
 import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext";
+import { getOrdersColumns } from "@/utils/columns/ordersGestorColumns.tsx";
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ComponentType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services";
-import {getOrdersColumns} from "@/utils/columns/ordersGestorColumns.tsx";
-import {handleDeleteWithSnackbar} from "@/utils/helpers/handlers.ts";
 
 export const OrdersGestorPage = () => {
   const [openModal, setOpenModal] = useState<boolean>(false);
@@ -57,23 +58,17 @@ export const OrdersGestorPage = () => {
     }
   };
 
-    const handleDelete = () =>
-        handleDeleteWithSnackbar(
-            getToken,
-            (token, id) => ordersService.deleteOrder(token, String(id)),
-            selectedOrder?.id,
-            fetchOrders,
-            showSnackbar,
-            "No se pudo eliminar el pedido"
-        );
-
-    const columns = getOrdersColumns(
-        handleStatusChange,
-        handleDelete,
-        setSelectedOrder,
-        setOpenModal,
-        openModal
+  const handleDelete = () =>
+    handleDeleteWithSnackbar(
+      getToken,
+      (token, id) => ordersService.deleteOrder(token, String(id)),
+      selectedOrder?.id,
+      fetchOrders,
+      showSnackbar,
+      "No se pudo eliminar el pedido",
     );
+
+  const columns = getOrdersColumns(handleStatusChange, handleDelete, setSelectedOrder, setOpenModal, openModal);
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
