@@ -29,9 +29,11 @@ class IngredientService {
         return new IngredientDTO(ingredientRepository.save(ingredient));
     }
 
-    public Optional<IngredientDTO> updateIngredient(Long id, IngredientUpdateDTO update) {
-        return ingredientRepository.findById(id).map(update::applyTo).map(ingredientRepository::save)
-                .map(IngredientDTO::new);
+    public Optional<IngredientDTO> updateIngredient(Long id, IngredientUpdateDTO update) throws ItemNotFoundException {
+        var ingredient = ingredientRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("Ingredient not found", id));
+        update.applyTo(ingredient);
+        return Optional.of(new IngredientDTO(ingredientRepository.save(ingredient)));
     }
 
     public void deleteIngredient(Long id) throws ItemNotFoundException {
