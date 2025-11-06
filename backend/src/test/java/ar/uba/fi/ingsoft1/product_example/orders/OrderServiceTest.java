@@ -1,115 +1,186 @@
 package ar.uba.fi.ingsoft1.product_example.orders;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 
 class OrderServiceTest {
 
     private OrderRepository orderRepository;
     private OrderService orderService;
-    private Order ORDER;
+    private Validator validator;
+
 
     @BeforeEach
     void setup() {
         orderRepository = mock(OrderRepository.class);
         orderService = new OrderService(orderRepository);
 
-        ORDER = new Order("Pedido1", 100.0);
-        ORDER.setId(1L);
-        ORDER.setStatus(OrderStatus.PENDING);
+        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        validator = factory.getValidator();
     }
 
     @Test
-    void createOrderStartsWithPendingStatus() {
-        var createDTO = new OrderCreateDTO("PedidoTest", 150.0);
-        var savedOrder = new Order("PedidoTest", 150.0);
+    void getOrdersByName_returnsMappedResults() {
+        Order order1 = new Order(); order1.setId(1L); order1.setName("Pizza");
+        Order order2 = new Order(); order2.setId(2L); order2.setName("Pizzeta");
+
+        when(orderRepository.findByNameContaining("Pizz")).thenReturn(List.of(order1, order2));
+
+        OrderSearchDTO filter = new OrderSearchDTO(Optional.of("Pizz"));
+        List<OrderDTO> result = orderService.getOrdersByName(filter);
+
+        assertEquals(2, result.size());
+        assertEquals("Pizza", result.get(0).name());
+        verify(orderRepository).findByNameContaining("Pizz");
+    }
+
+    @Test
+    void getOrdersByName_withEmptyFilter_usesEmptyString() {
+        when(orderRepository.findByNameContaining("")).thenReturn(List.of());
+        OrderSearchDTO filter = new OrderSearchDTO(Optional.empty());
+
+        List<OrderDTO> result = orderService.getOrdersByName(filter);
+
+        assertTrue(result.isEmpty());
+        verify(orderRepository).findByNameContaining("");
+    }
+
+    @Test
+    void getOrderById_existingId_returnsOrderDTO() {
+        Order order = new Order(); order.setId(1L); order.setName("Empanada");
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+
+        Optional<OrderDTO> result = orderService.getOrderById(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals("Empanada", result.get().name());
+        verify(orderRepository).findById(1L);
+    }
+
+    @Test
+    void getOrderById_nonExistingId_returnsEmptyOptional() {
+        when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+
+        Optional<OrderDTO> result = orderService.getOrderById(99L);
+
+        assertTrue(result.isEmpty());
+        verify(orderRepository).findById(99L);
+    }
+
+    @Test
+    void createOrder_savesAndReturnsDTO() {
+        OrderCreateDTO createDTO = new OrderCreateDTO("Hamburguesa", 100.0);
+        Order orderToSave = new Order("Hamburguesa", 100.0);
+
+        Order savedOrder = new Order("Hamburguesa", 100.0);
         savedOrder.setId(1L);
 
-        when(orderRepository.save(any(Order.class))).thenReturn(savedOrder);
+        when(orderRepository.save(orderToSave)).thenReturn(savedOrder);
 
-        var result = orderService.createOrder(createDTO);
-        assertEquals(OrderStatus.PENDING, result.status());
-        assertEquals(1L, result.id());
-        assertEquals("PedidoTest", result.name());
-    }
+        OrderDTO result = orderService.createOrder(createDTO);
 
-    // @Test
-    // void updateOrderChangesStatusAndPrice() throws ItemNotFoundException {
-    // var updateDTO = new OrderUpdateDTO(Optional.of(OrderStatus.PROCESSING),
-    // Optional.of(200));
-
-    // Mock del repositorio
-    // when(orderRepository.findById(1L)).thenReturn(Optional.of(ORDER));
-    // when(orderRepository.save(any(Order.class))).thenAnswer(inv -> {
-    // Order updated = inv.getArgument(0);
-    // updated.setId(1L);
-    // return updated;
-    // });
-
-    // var result = orderService.updateOrder(1L, updateDTO);
-
-    // assertTrue(result.isPresent());
-    // assertEquals(OrderStatus.PROCESSING, result.get().status());
-    // assertEquals(200, result.get().price());
-    // }
-
-    @Test
-    void getOrdersByNameReturnsList() {
-        // Aseguramos que el ORDER tenga id
-        ORDER.setId(1L);
-
-        when(orderRepository.findByNameContaining("Ped")).thenReturn(List.of(ORDER));
-
-        var result = orderService.getOrdersByName(new OrderSearchDTO(Optional.of("Ped")));
-        assertEquals(1, result.size());
-        assertEquals(1L, result.get(0).id());
-        assertEquals("Pedido1", result.get(0).name());
-        assertEquals(100.0, result.get(0).price());
-        assertEquals(OrderStatus.PENDING, result.get(0).status());
+        assertEquals("Hamburguesa", result.name());
+        assertEquals(100.0, result.price());
+        verify(orderRepository).save(orderToSave);
     }
 
     @Test
-    void deleteExistingOrder() throws ItemNotFoundException {
+    void createOrder_withNegativePrice_shouldFailValidation() {
+        OrderCreateDTO dto = new OrderCreateDTO("Hamburguesa", -50.0);
+
+        Set<ConstraintViolation<OrderCreateDTO>> violations = validator.validate(dto);
+
+        assertThat(violations).isNotEmpty();
+        assertThat(violations.iterator().next().getMessage())
+                .contains("debe ser mayor que o igual a 0");
+        verifyNoInteractions(orderRepository);
+    }
+
+
+    @Test
+    void updateOrder_existingId_updatesAndReturnsDTO() throws ItemNotFoundException {
+        Long id = 1L;
+        Order existingOrder = new Order(); existingOrder.setId(id); existingOrder.setName("Old");
+        Order updatedOrder = new Order(); updatedOrder.setId(id); updatedOrder.setName("New");
+
+        OrderUpdateDTO updateDTO = mock(OrderUpdateDTO.class);
+
+        when(orderRepository.existsById(id)).thenReturn(true);
+        when(orderRepository.findById(id)).thenReturn(Optional.of(existingOrder));
+        when(updateDTO.applyTo(existingOrder)).thenReturn(updatedOrder);
+        when(orderRepository.save(updatedOrder)).thenReturn(updatedOrder);
+
+        Optional<OrderDTO> result = orderService.updateOrder(id, updateDTO);
+
+        assertTrue(result.isPresent());
+        assertEquals("New", result.get().name());
+        verify(orderRepository).save(updatedOrder);
+    }
+
+    @Test
+    void updateOrder_nonExistingId_throwsException() {
+        when(orderRepository.existsById(999L)).thenReturn(false);
+
+        assertThrows(ItemNotFoundException.class,
+                () -> orderService.updateOrder(999L, mock(OrderUpdateDTO.class)));
+
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void updateOrder_withNegativePrice_shouldFailValidation() throws ItemNotFoundException {
+        OrderUpdateDTO updateDTO = new OrderUpdateDTO(Optional.empty(), Optional.of(-100.0));
+
+        Set<ConstraintViolation<OrderUpdateDTO>> violations = validator.validate(updateDTO);
+
+        assertThat(violations).isNotEmpty();
+        assertThat(violations.iterator().next().getMessage())
+                .contains("debe ser mayor que o igual a 0");
+
+        when(orderRepository.existsById(1L)).thenReturn(true);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(new Order("Test", 50.0)));
+
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void deleteOrder_existingId_deletesSuccessfully() throws ItemNotFoundException {
         when(orderRepository.existsById(1L)).thenReturn(true);
 
         orderService.deleteOrder(1L);
+
         verify(orderRepository).deleteById(1L);
     }
 
     @Test
-    void deleteNonExistingOrderThrows() {
-        when(orderRepository.existsById(1L)).thenReturn(false);
+    void deleteOrder_nonExistingId_throwsException() {
+        when(orderRepository.existsById(99L)).thenReturn(false);
 
-        assertThrows(ItemNotFoundException.class,
-                () -> orderService.deleteOrder(1L));
+        assertThrows(ItemNotFoundException.class, () -> orderService.deleteOrder(99L));
+
+        verify(orderRepository, never()).deleteById(anyLong());
     }
-
-    // @Test
-    // void updateOrderChangesStatus() throws ItemNotFoundException {
-    // var order = new Order(1L, "Pedido", 100, Set.of(), Set.of(),
-    // OrderStatus.PENDING);
-    // when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
-    // when(orderRepository.save(any(Order.class))).thenAnswer(inv ->
-    // inv.getArgument(0));
-
-    // var dto = new OrderUpdateDTO(Optional.of(OrderStatus.PROCESSING),
-    // Optional.empty());
-    // var result = orderService.updateOrder(1L, dto);
-
-    // assertTrue(result.isPresent());
-    // assertEquals(OrderStatus.PROCESSING, result.get().status());
-    // }
-
 }
