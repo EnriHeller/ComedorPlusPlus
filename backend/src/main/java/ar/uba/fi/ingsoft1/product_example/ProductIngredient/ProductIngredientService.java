@@ -33,11 +33,9 @@ public class ProductIngredientService {
                 .toList();
     }
 
-    public ProductIngredientDTO getByIds(Long productId, Long ingredientId) throws ItemNotFoundException {
+    public List<ProductIngredientDTO> getByIds(Long productId, Long ingredientId) {
         var id = new ProductIngredientPK(productId, ingredientId);
-        var pi = productIngredientRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("ProductIngredient", id));
-        return new ProductIngredientDTO(pi);
+        return productIngredientRepository.findById(id).map(ProductIngredientDTO::new).stream().toList();
     }
 
     public ProductIngredientDTO update(Long productId, Long ingredientId, ProductIngredientUpdateDTO data)

@@ -31,8 +31,7 @@ public class ProductIngredientRestController {
     }
 
     @GetMapping("/{productId}/{ingredientId}")
-    public ProductIngredientDTO getByIds(@PathVariable Long productId, @PathVariable Long ingredientId)
-            throws ItemNotFoundException {
+    public List<ProductIngredientDTO> getByIds(@PathVariable Long productId, @PathVariable Long ingredientId) {
         return productIngredientService.getByIds(productId, ingredientId);
     }
 
