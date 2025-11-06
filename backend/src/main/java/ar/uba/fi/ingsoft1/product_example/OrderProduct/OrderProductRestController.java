@@ -36,7 +36,7 @@ class OrderProductRestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderProductDTO create(@NonNull @RequestBody OrderProductCreateDTO data) {
+    public OrderProductDTO create(@jakarta.validation.Valid @NonNull @RequestBody OrderProductCreateDTO data) {
         return orderProductService.createOrderProduct(data);
     }
 
