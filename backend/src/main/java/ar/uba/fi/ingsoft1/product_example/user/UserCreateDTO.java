@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.function.Function;
 
@@ -10,7 +11,7 @@ public record UserCreateDTO(@NotBlank String username, @NotBlank String surname,
         Gender gender, // Opcional
         String address, // Opcional
         String photo, // Opcional
-        @NotBlank String password) implements UserCredentials {
+        @NotBlank @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres") String password) implements UserCredentials {
 
     @Override
     public String email() {
