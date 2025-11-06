@@ -19,7 +19,7 @@ class OrderService extends Service {
     return this.request("POST", "/orders", token, body);
   }
 
-  async deleteOrder(token: string, id: number) {
+  async deleteOrder(token: string, id: string) {
     return this.request("DELETE", `/orders/${id}`, token);
   }
 
