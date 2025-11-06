@@ -5,6 +5,7 @@ export interface ProductsResponse {
   price: number;
   photo: string;
   type: string;
+  photoUrl?: string;
 }
 
 export interface ProductsReq {

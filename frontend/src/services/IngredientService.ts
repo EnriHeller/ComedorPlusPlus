@@ -19,7 +19,7 @@ class IngredientService extends Service {
     return this.request("POST", "/ingredients", token, body);
   }
 
-  async deleteIngredient(token: string, id: number) {
+  async deleteIngredient(token: string, id: string) {
     return this.request("DELETE", `/ingredients/${id}`, token);
   }
 

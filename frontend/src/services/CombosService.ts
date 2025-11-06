@@ -16,7 +16,7 @@ class CombosService extends Service {
     return this.request("POST", "/combos", token, body);
   }
 
-  async deleteCombo(token: string, id: number) {
+  async deleteCombo(token: string, id: string) {
     return this.request("DELETE", `/combos/${id}`, token);
   }
 

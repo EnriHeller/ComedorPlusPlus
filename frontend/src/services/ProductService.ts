@@ -16,7 +16,7 @@ class ProductService extends Service {
     return this.request("POST", "/products", token, body);
   }
 
-  async deleteProduct(token: string, id: number) {
+  async deleteProduct(token: string, id: string) {
     return this.request("DELETE", `/products/${id}`, token);
   }
 

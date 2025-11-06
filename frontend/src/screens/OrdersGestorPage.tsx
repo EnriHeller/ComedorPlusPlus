@@ -1,10 +1,6 @@
 import { Box, Stack } from "@mui/material";
-import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
-
-import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
-import { OptionsCell } from "@/components/OptionsCell/OptionsCell";
 import { EditOrderModal } from "@/components/OrderModal/EditOrderModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
@@ -14,9 +10,10 @@ import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/To
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ComponentType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
-import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services";
+import {getOrdersColumns} from "@/utils/columns/ordersGestorColumns.tsx";
+import {handleDeleteWithSnackbar} from "@/utils/helpers/handlers.ts";
 
 export const OrdersGestorPage = () => {
   const [openModal, setOpenModal] = useState<boolean>(false);
@@ -60,44 +57,23 @@ export const OrdersGestorPage = () => {
     }
   };
 
-  const handleDelete = async () => {
-    if (!selectedOrder?.id) return;
+    const handleDelete = () =>
+        handleDeleteWithSnackbar(
+            getToken,
+            (token, id) => ordersService.deleteOrder(token, String(id)),
+            selectedOrder?.id,
+            fetchOrders,
+            showSnackbar,
+            "No se pudo eliminar el pedido"
+        );
 
-    try {
-      const token = await getToken();
-      await ordersService.deleteOrder(token, selectedOrder.id);
-      await fetchOrders();
-    } catch (_e) {
-      showSnackbar(
-        "No se pudo eliminar el pedido",
-        "error",
-        "Por favor, verifique los datos e intente nuevamente más tarde.",
-      );
-    }
-  };
-
-  const columns: ColumnDef<OrdersResponse>[] = [
-    { accessorKey: "name", header: "Nombre", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
-    { accessorKey: "price", header: "Precio" },
-    {
-      accessorKey: "status",
-      header: "Estado",
-      cell: ({ row }) => <OptionsCell row={row} onChangeStatus={handleStatusChange} />,
-    },
-    {
-      accessorKey: "actions",
-      header: "Acciones",
-      cell: ({ row }) => (
-        <ActionsCell
-          row={row}
-          handleDelete={handleDelete}
-          setSelectedProduct={setSelectedOrder}
-          setOpenEModal={setOpenModal}
-          openEModal={openModal}
-        />
-      ),
-    },
-  ];
+    const columns = getOrdersColumns(
+        handleStatusChange,
+        handleDelete,
+        setSelectedOrder,
+        setOpenModal,
+        openModal
+    );
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">

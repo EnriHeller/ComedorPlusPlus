@@ -1,8 +1,5 @@
 import { Box, Stack } from "@mui/material";
-import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
-
-import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import ModalConfigs from "@/components/CustomModal/ModalConfigs";
 import { IngredientModal } from "@/components/IngredientModal/IngredientModal.tsx";
@@ -14,10 +11,11 @@ import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/To
 import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ModalType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
-import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Ingredient } from "@/utils/interfaces/components/cards.ts";
 import { IngredientsResponse } from "@/utils/interfaces/services";
+import {getIngredientsColumns} from "@/utils/columns/ingredientsColumns.tsx";
+import {handleDeleteWithSnackbar} from "@/utils/helpers/handlers.ts";
 
 export const IngredientsPage = () => {
   const [selectedIngredient, setSelectedIngredient] = useState<Ingredient>();
@@ -44,39 +42,22 @@ export const IngredientsPage = () => {
     fetchIngredients();
   }, []);
 
-  const handleDelete = async () => {
-    if (!selectedIngredient?.id) return;
+    const handleDelete = () =>
+        handleDeleteWithSnackbar(
+            getToken,
+            (token, id) => ingredientsService.deleteIngredient(token, String(id)),
+            selectedIngredient?.id,
+            fetchIngredients,
+            showSnackbar,
+            "No se pudo eliminar el ingrediente"
+        );
 
-    try {
-      const token = await getToken();
-      await ingredientsService.deleteIngredient(token, selectedIngredient.id);
-      await fetchIngredients();
-    } catch (_e) {
-      showSnackbar(
-        "No se pudo eliminar el ingrediente",
-        "error",
-        "Por favor, verifique los datos e intente nuevamente más tarde.",
-      );
-    }
-  };
-
-  const columns: ColumnDef<IngredientsResponse>[] = [
-    { accessorKey: "name", header: "Nombre", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
-    { accessorKey: "quantity", header: "Stock" },
-    {
-      accessorKey: "actions",
-      header: "Acciones",
-      cell: ({ row }) => (
-        <ActionsCell
-          row={row}
-          handleDelete={handleDelete}
-          setSelectedProduct={setSelectedIngredient}
-          setOpenEModal={setOpenEModal}
-          openEModal={openEModal}
-        />
-      ),
-    },
-  ];
+  const columns = getIngredientsColumns(
+      handleDelete,
+      setSelectedIngredient,
+      setOpenEModal,
+      openEModal
+  )
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
