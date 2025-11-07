@@ -3,7 +3,6 @@ package ar.uba.fi.ingsoft1.product_example.products;
 import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.OrderProduct.OrderProduct;
 import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
-import ar.uba.fi.ingsoft1.product_example.cartItem.CartItem;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -16,7 +15,7 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Product implements CartItem {
+public class Product {
 
     @Id
     @GeneratedValue

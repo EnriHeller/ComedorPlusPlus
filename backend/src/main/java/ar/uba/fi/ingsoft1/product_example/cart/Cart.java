@@ -6,6 +6,7 @@ import ar.uba.fi.ingsoft1.product_example.user.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
@@ -17,9 +18,11 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Cart {
     @Id
     @GeneratedValue
+    @EqualsAndHashCode.Include
     private Long id;
 
     @OneToOne
@@ -41,14 +44,15 @@ public class Cart {
 
     public Double getTotalPrice() {
         double totalProducts = productItems.stream()
-                .mapToDouble(CartProductItem::getSubtotal)
+                .filter(item -> item != null && item.getProduct() != null)
+                .mapToDouble(item -> item.getProduct().getPrice() * item.getQuantity())
                 .sum();
         double totalCombos = comboItems.stream()
-                .mapToDouble(CartComboItem::getSubtotal)
+                .filter(item -> item != null && item.getCombo() != null)
+                .mapToDouble(item -> item.getCombo().getPrice() * item.getQuantity())
                 .sum();
         return totalProducts + totalCombos;
     }
-
     public void clear() {
         productItems.clear();
         comboItems.clear();
