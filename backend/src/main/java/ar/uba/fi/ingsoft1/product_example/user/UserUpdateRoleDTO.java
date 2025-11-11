@@ -1,7 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.user;
 
+import jakarta.validation.constraints.NotBlank;
+
 public record UserUpdateRoleDTO(
-        String username,
-        String surname,
-        String role
+        @NotBlank String role
 ) {}

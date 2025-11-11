@@ -29,6 +29,7 @@ export interface OrdersResponse {
   id: string;
   name: string;
   price: number | null;
+  status: string;
 }
 
 export interface OrdersReq {
@@ -38,13 +39,13 @@ export interface OrdersReq {
 }
 
 export interface UserData {
-    username?: string;
-    surname?: string;
-    email?: string;
-    photo?: string;
-    age?: number;
-    gender?: string;
-    address?: string;
+  username?: string;
+  surname?: string;
+  email?: string;
+  photo?: string;
+  age?: number;
+  gender?: string;
+  address?: string;
 }
 
 export interface ComboProductsResponse {
@@ -74,4 +75,10 @@ export interface AuthFormData {
   genero?: string;
   domicilio?: string;
   foto?: string;
+}
+
+export interface UsersResponse {
+  username: string;
+  surname: string;
+  role: string;
 }

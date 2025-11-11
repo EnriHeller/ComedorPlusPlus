@@ -137,3 +137,12 @@ export interface ProductsSelectorProps {
   selectedProducts: SelectedProduct[];
   setSelectedProducts: (products: SelectedProduct[]) => void;
 }
+
+export interface SelectableCellProps {
+    row: any;
+    valueKey: string;
+    options: { label: string; key: string }[];
+    onSelect: (id: string, newValue: string) => void;
+    getStyles?: (value: string) => { bg: string; border: string; hover: string; shadow: string };
+    currentLabel?: string;
+}

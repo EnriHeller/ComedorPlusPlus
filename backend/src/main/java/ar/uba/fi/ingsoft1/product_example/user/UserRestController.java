@@ -36,17 +36,19 @@ class UserRestController {
                 .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
     }
 
-    @GetMapping()
+    @GetMapping
     @Operation(summary = "List all users including role")
     public ResponseEntity<List<UserAdminResponseDTO>> getAllUsersWithRole() {
-        List<UserAdminResponseDTO> users = userService.findAll().stream()
+        List<User> users = userService.findAll();
+        List<UserAdminResponseDTO> usersDTO = users.stream()
                 .map(user -> new UserAdminResponseDTO(
+                        user.getId(),
                         user.getUsername(),
                         user.getSurname(),
                         user.getRole()
                 ))
                 .toList();
-        return ResponseEntity.ok(users);
+        return ResponseEntity.ok(usersDTO);
     }
 
     @GetMapping("/{id}")
@@ -87,13 +89,14 @@ class UserRestController {
     }
 
     @PatchMapping("/{id}/role")
-    @Operation(summary = "Update user role by ID")
     public ResponseEntity<UserAdminResponseDTO> updateUserRole(
             @PathVariable Long id,
             @RequestBody UserUpdateRoleDTO data
     ) {
+        System.out.println("PATCH /users/" + id + " -> role=" + data.role());
         return userService.updateUserRole(id, data.role())
                 .map(user -> new UserAdminResponseDTO(
+                        user.getId(),
                         user.getUsername(),
                         user.getSurname(),
                         user.getRole()
@@ -101,6 +104,4 @@ class UserRestController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-
-
 }
