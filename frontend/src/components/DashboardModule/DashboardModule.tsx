@@ -3,10 +3,10 @@ import { Grid, Stack } from "@mui/material";
 import DashboardCard from "@/components/DashboardCard/DashboardCard.tsx";
 import { DASHBOARD_CARDS } from "@/utils/constants/DashboardCards.ts";
 import { UserRoleKey } from "@/utils/constants/UserRoles.ts";
-import { getUserRole } from "@/utils/helpers/getRole.ts";
+import { useUserRole } from "@/utils/helpers/getRole.ts";
 
 const DashboardModule = () => {
-  const roleKey = getUserRole();
+  const roleKey = useUserRole();
 
   return (
     <Stack

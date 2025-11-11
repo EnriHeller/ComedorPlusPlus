@@ -5,11 +5,11 @@ import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
-import { getUserRole } from "@/utils/helpers/getRole.ts";
+import { useUserRole } from "@/utils/helpers/getRole.ts";
 
 export const PromotionsPage = () => {
   const [_openModal, setOpenModal] = useState<boolean>(false);
-  const roleKey = getUserRole();
+  const roleKey = useUserRole();
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">

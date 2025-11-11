@@ -15,7 +15,7 @@ import { getCombosColumns } from "@/utils/columns/combosColumns.tsx";
 import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ComponentType, ModalType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
-import { getUserRole } from "@/utils/helpers/getRole.ts";
+import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/cards.ts";
@@ -31,7 +31,7 @@ export const CombosPage = () => {
   const [openAModal, setOpenAModal] = useState<boolean>(false);
   const [openPModal, setOpenPModal] = useState<boolean>(false);
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
-  const roleKey = getUserRole();
+  const roleKey = useUserRole();
   const { Modals } = ModalConfigs();
 
   const fetchData = async () =>

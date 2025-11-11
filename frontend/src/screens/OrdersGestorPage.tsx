@@ -12,7 +12,7 @@ import { getOrdersColumns } from "@/utils/columns/ordersGestorColumns.tsx";
 import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ComponentType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
-import { getUserRole } from "@/utils/helpers/getRole.ts";
+import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services";
@@ -24,7 +24,7 @@ export const OrdersGestorPage = () => {
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
-  const roleKey = getUserRole();
+  const roleKey = useUserRole();
   const fetchOrders = async () =>
     fetchDataWithSnackbar<OrdersResponse>(
       getToken,

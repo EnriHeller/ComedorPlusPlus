@@ -10,7 +10,7 @@ import { userService } from "@/services/usersService.ts";
 import { getEmployeesColumns } from "@/utils/columns/employeesColumns.tsx";
 import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
-import { getUserId, getUserRole } from "@/utils/helpers/getRole.ts";
+import { useUserId, useUserRole } from "@/utils/helpers/getRole.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { UsersResponse } from "@/utils/interfaces/services.ts";
 
@@ -19,8 +19,8 @@ export const EmployeesPage = () => {
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const [data, setData] = useState<UsersResponse[]>([]);
   const getToken = useAccessTokenGetter();
-  const roleKey = getUserRole();
-  const userId = getUserId();
+  const roleKey = useUserRole();
+  const userId = useUserId();
   const fetchData = async () =>
     fetchDataWithSnackbar<UsersResponse>(
       getToken,

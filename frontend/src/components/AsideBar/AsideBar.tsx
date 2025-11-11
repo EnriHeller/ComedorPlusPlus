@@ -6,7 +6,7 @@ import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx
 import { useToken } from "@/services/TokenContext.tsx";
 import { MENU_BUTTONS } from "@/utils/constants/MenuButtons.ts";
 import { USER_ROLES, UserRoleKey } from "@/utils/constants/UserRoles.ts";
-import { LOGGED_OUT_STATUS, getUserRole } from "@/utils/helpers/getRole.ts";
+import { LOGGED_OUT_STATUS, useUserRole } from "@/utils/helpers/getRole.ts";
 import { IconName } from "@/utils/interfaces/components/icons.ts";
 
 import logo from "../../media/pictures/logo.png";
@@ -14,7 +14,7 @@ import logo from "../../media/pictures/logo.png";
 const AsideBar = ({ mobile }: any) => {
   const [, setPath] = useLocation();
   const [, setTokenState] = useToken();
-  const roleKey = getUserRole();
+  const roleKey = useUserRole();
   const roleLabel = Object.values(USER_ROLES).find((r) => r.key === roleKey)?.label ?? "Sin Rol";
 
   const handleLogOut = () => {

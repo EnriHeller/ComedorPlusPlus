@@ -18,14 +18,14 @@ import { useEffect, useState } from "react";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { userService } from "@/services/usersService";
-import { getUserId } from "@/utils/helpers/getRole.ts";
+import { useUserId } from "@/utils/helpers/getRole.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { UserData } from "@/utils/interfaces/services.ts";
 
 export const UserProfile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [userData, setUserData] = useState<UserData | undefined>();
-  const id = getUserId();
+  const id = useUserId();
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
   const [editedData, setEditedData] = useState<UserData | undefined>(userData);

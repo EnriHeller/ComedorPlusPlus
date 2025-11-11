@@ -14,7 +14,7 @@ import { getProductsColumns } from "@/utils/columns/productsColumns.tsx";
 import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ComponentType, ModalType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
-import { getUserRole } from "@/utils/helpers/getRole.ts";
+import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/cards.ts";
@@ -30,7 +30,7 @@ export const ProductsPage = () => {
   const [openIModal, setOpenIModal] = useState<boolean>(false);
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const { Modals } = ModalConfigs();
-  const roleKey = getUserRole();
+  const roleKey = useUserRole();
   const fetchData = async () =>
     fetchDataWithSnackbar<ProductsResponse>(
       getToken,
