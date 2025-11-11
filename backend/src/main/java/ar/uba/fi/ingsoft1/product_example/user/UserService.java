@@ -87,4 +87,11 @@ class UserService implements UserDetailsService {
             return userRepository.save(user);
         });
     }
+
+    public Optional<User> updateUserRole(Long id, String newRole) {
+        return userRepository.findById(id).map(user -> {
+            user.setRole(newRole);
+            return userRepository.save(user);
+        });
+    }
 }

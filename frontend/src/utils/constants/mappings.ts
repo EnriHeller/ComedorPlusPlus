@@ -16,3 +16,10 @@ export enum ComponentType {
   PRODUCT,
   INGREDIENT,
 }
+
+export const ORDER_STATUS = {
+    COMPLETED: { key: "COMPLETED", label: "Completada" },
+    PROCESSING: { key: "PROCESSING", label: "En proceso" },
+    PENDING: { key: "PENDING", label: "Pendiente" },
+    CANCELED: { key: "CANCELED", label: "Cancelada" },
+}

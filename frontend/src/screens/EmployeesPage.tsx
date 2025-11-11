@@ -1,19 +1,67 @@
 import { Box, Stack } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
-import { useToken } from "@/services/TokenContext.tsx";
-import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
+import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { userService } from "@/services/usersService.ts";
+import { getEmployeesColumns } from "@/utils/columns/employeesColumns.tsx";
+import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
+import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { useUserId, useUserRole } from "@/utils/helpers/getRole.ts";
+import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
+import { UsersResponse } from "@/utils/interfaces/services.ts";
 
 export const EmployeesPage = () => {
-  const [_openModal, setOpenModal] = useState<boolean>(false);
-  const [tokenState] = useToken();
-  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
+  const handleResponse = useHandleResponse();
+  const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
+  const [data, setData] = useState<UsersResponse[]>([]);
+  const getToken = useAccessTokenGetter();
+  const roleKey = useUserRole();
+  const userId = useUserId();
+  const fetchData = async () =>
+    fetchDataWithSnackbar<UsersResponse>(
+      getToken,
+      handleResponse,
+      (token) => userService.getUsers(token),
+      (users) => setData(users.filter((user) => String(user.id) !== String(userId))),
+      showSnackbar,
+      "No se pudieron obtener los usuarios",
+    );
+
+  const handleRoleChange = async (id: string, role: string) => {
+    try {
+      const token = await getToken();
+      await userService.updateUserRole(token, id, role);
+      await fetchData();
+    } catch {
+      showSnackbar(
+        "Error al cambiar el rol",
+        "error",
+        "Por favor, verifique los datos e intente nuevamente más tarde.",
+      );
+    }
+  };
+
+  const columns = getEmployeesColumns(handleRoleChange);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
+      <CustomSnackbar
+        description={snackBarProps.description}
+        horizontal="center"
+        message={snackBarProps.message}
+        open={snackBarProps.open}
+        type={snackBarProps.type}
+        vertical="top"
+        onClose={closeSnackbar}
+      />
       <ResponsiveAside />
       <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.EMPLOYEES_GESTOR}>
         <Box
@@ -24,13 +72,7 @@ export const EmployeesPage = () => {
             minWidth: 0,
           }}
         >
-          <GestorModule
-            data={[]}
-            columns={[]}
-            name="empleados"
-            setOpenCreateModal={setOpenModal}
-            openCreateModal={_openModal}
-          />
+          <GestorModule data={data} columns={columns} name="empleados" />
         </Box>
       </ProtectedRoute>
     </Stack>
