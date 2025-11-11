@@ -7,11 +7,12 @@ import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorMo
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { ordersService } from "@/services/OrderService";
-import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
 import { getOrdersColumns } from "@/utils/columns/ordersGestorColumns.tsx";
-import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
+import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
 import { ComponentType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { getUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services";
@@ -23,8 +24,7 @@ export const OrdersGestorPage = () => {
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
-  const [tokenState] = useToken();
-  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
+  const roleKey = getUserRole();
   const fetchOrders = async () =>
     fetchDataWithSnackbar<OrdersResponse>(
       getToken,

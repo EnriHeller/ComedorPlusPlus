@@ -1,13 +1,12 @@
 import { Grid, Stack } from "@mui/material";
 
 import DashboardCard from "@/components/DashboardCard/DashboardCard.tsx";
-import { useToken } from "@/services/TokenContext.tsx";
 import { DASHBOARD_CARDS } from "@/utils/constants/DashboardCards.ts";
-import { USER_ROLES, UserRoleKey } from "@/utils/constants/UserRoles.ts";
+import { UserRoleKey } from "@/utils/constants/UserRoles.ts";
+import { getUserRole } from "@/utils/helpers/getRole.ts";
 
 const DashboardModule = () => {
-  const [tokenState] = useToken();
-  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
+  const roleKey = getUserRole();
 
   return (
     <Stack

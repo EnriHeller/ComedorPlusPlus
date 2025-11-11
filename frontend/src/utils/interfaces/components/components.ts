@@ -1,3 +1,4 @@
+import { Row } from "@tanstack/react-table";
 import React from "react";
 
 import { LoginRequest } from "@/models/Login.ts";
@@ -138,11 +139,11 @@ export interface ProductsSelectorProps {
   setSelectedProducts: (products: SelectedProduct[]) => void;
 }
 
-export interface SelectableCellProps {
-    row: any;
-    valueKey: string;
-    options: { label: string; key: string }[];
-    onSelect: (id: string, newValue: string) => void;
-    getStyles?: (value: string) => { bg: string; border: string; hover: string; shadow: string };
-    currentLabel?: string;
+export interface SelectableCellProps<T extends Record<string, any>> {
+  row: Row<T>;
+  valueKey: keyof T;
+  options: { label: string; key: string }[];
+  onSelect: (id: string, newValue: string) => void;
+  getStyles?: (value: string) => { bg: string; border: string; hover: string; shadow: string };
+  currentLabel?: string;
 }

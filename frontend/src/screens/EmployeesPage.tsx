@@ -1,31 +1,32 @@
 import { Box, Stack } from "@mui/material";
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
-import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext.tsx";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { userService } from "@/services/usersService.ts";
 import { getEmployeesColumns } from "@/utils/columns/employeesColumns.tsx";
-import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
+import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { getUserId, getUserRole } from "@/utils/helpers/getRole.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { UsersResponse } from "@/utils/interfaces/services.ts";
 
 export const EmployeesPage = () => {
-  const [tokenState] = useToken();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const [data, setData] = useState<UsersResponse[]>([]);
   const getToken = useAccessTokenGetter();
-  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
+  const roleKey = getUserRole();
+  const userId = getUserId();
   const fetchData = async () =>
     fetchDataWithSnackbar<UsersResponse>(
       getToken,
       handleResponse,
       (token) => userService.getUsers(token),
-      setData,
+      (users) => setData(users.filter((user) => String(user.id) !== String(userId))),
       showSnackbar,
       "No se pudieron obtener los usuarios",
     );
@@ -47,7 +48,7 @@ export const EmployeesPage = () => {
   const columns = getEmployeesColumns(handleRoleChange);
 
   useEffect(() => {
-      fetchData();
+    fetchData();
   }, []);
 
   return (
@@ -71,11 +72,7 @@ export const EmployeesPage = () => {
             minWidth: 0,
           }}
         >
-          <GestorModule
-            data={data}
-            columns={columns}
-            name="empleados"
-          />
+          <GestorModule data={data} columns={columns} name="empleados" />
         </Box>
       </ProtectedRoute>
     </Stack>

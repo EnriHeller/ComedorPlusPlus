@@ -4,13 +4,12 @@ import { useState } from "react";
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
-import { useToken } from "@/services/TokenContext.tsx";
-import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
+import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
+import { getUserRole } from "@/utils/helpers/getRole.ts";
 
 export const PromotionsPage = () => {
   const [_openModal, setOpenModal] = useState<boolean>(false);
-  const [tokenState] = useToken();
-  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
+  const roleKey = getUserRole();
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">

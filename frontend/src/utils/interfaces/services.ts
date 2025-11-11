@@ -63,11 +63,9 @@ export interface ProductIngredientResponse {
 }
 
 export interface AuthFormData {
-  // Login fields
   email: string;
   password: string;
 
-  // Signup additional fields
   repeatPassword?: string;
   nombre?: string;
   apellido?: string;
@@ -78,6 +76,7 @@ export interface AuthFormData {
 }
 
 export interface UsersResponse {
+  id: string;
   username: string;
   surname: string;
   role: string;

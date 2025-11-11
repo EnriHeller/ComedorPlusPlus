@@ -49,29 +49,26 @@ export const getStatusStyles = (status: string) => {
 };
 
 export const getUserStyles = (role: string) => {
-    const colors: Record<
-        string,
-        { bg: string; border: string; hover: string; shadow: string }
-    > = {
-        ROLE_ADMIN: {
-            bg: "rgba(59, 130, 246, 0.1)",
-            border: "#3b82f6",
-            hover: "rgba(59, 130, 246, 0.2)",
-            shadow: "0 2px 8px rgba(59, 130, 246, 0.3)",
-        },
-        ROLE_CHEF: {
-            bg: "rgba(251, 146, 60, 0.1)",
-            border: "#fb923c",
-            hover: "rgba(251, 146, 60, 0.2)",
-            shadow: "0 2px 8px rgba(251, 146, 60, 0.3)",
-        },
-        ROLE_USER: {
-            bg: "rgba(16, 185, 129, 0.1)",
-            border: "#10b981",
-            hover: "rgba(16, 185, 129, 0.2)",
-            shadow: "0 2px 8px rgba(16, 185, 129, 0.3)",
-        },
-    };
+  const colors: Record<string, { bg: string; border: string; hover: string; shadow: string }> = {
+    ROLE_ADMIN: {
+      bg: "rgba(59, 130, 246, 0.1)",
+      border: "#3b82f6",
+      hover: "rgba(59, 130, 246, 0.2)",
+      shadow: "0 2px 8px rgba(59, 130, 246, 0.3)",
+    },
+    ROLE_CHEF: {
+      bg: "rgba(251, 146, 60, 0.1)",
+      border: "#fb923c",
+      hover: "rgba(251, 146, 60, 0.2)",
+      shadow: "0 2px 8px rgba(251, 146, 60, 0.3)",
+    },
+    ROLE_USER: {
+      bg: "rgba(16, 185, 129, 0.1)",
+      border: "#10b981",
+      hover: "rgba(16, 185, 129, 0.2)",
+      shadow: "0 2px 8px rgba(16, 185, 129, 0.3)",
+    },
+  };
 
-    return colors[role] || colors.ROLE_USER;
+  return colors[role] || colors.ROLE_USER;
 };
