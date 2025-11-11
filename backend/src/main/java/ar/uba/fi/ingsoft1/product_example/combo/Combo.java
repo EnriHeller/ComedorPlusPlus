@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.combo;
 
 import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderCombo;
+import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -14,7 +15,7 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Combo {
+public class Combo implements PricedEntity {
     @Id
     @GeneratedValue
     private Long id;

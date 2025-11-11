@@ -1,6 +1,8 @@
 package ar.uba.fi.ingsoft1.product_example.cartProductItem;
 
 import ar.uba.fi.ingsoft1.product_example.cart.Cart;
+import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
+import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -15,7 +17,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class CartProductItem {
+public class CartProductItem implements PricedItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,8 +40,13 @@ public class CartProductItem {
         this.quantity = quantity;
     }
 
+    public PricedEntity getEntity() {
+        return product;
+    }
+
     public Double getSubtotal() {
         return product.getPrice() * quantity;
     }
+
 }
 

@@ -1,14 +1,9 @@
 package ar.uba.fi.ingsoft1.product_example.cart;
 
-import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemDTO;
-import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemRepository;
-import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemSearchDTO;
-import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemDTO;
-import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemRepository;
-import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemSearchDTO;
+import ar.uba.fi.ingsoft1.product_example.cartComboItem.*;
+import ar.uba.fi.ingsoft1.product_example.cartProductItem.*;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import jakarta.transaction.Transactional;
@@ -73,6 +68,32 @@ public class CartService {
                 .filter(i -> filters.comboId().map(id -> i.getCombo().getId().equals(id)).orElse(true))
                 .map(CartComboItemDTO::new)
                 .toList();
+    }
+
+    public CartProductItemDTO updateCartProductItem(CartProductItemUpdateDTO data) throws ItemNotFoundException {
+        var item = cartProductItemRepository.findById(data.id()).orElseThrow(() -> new ItemNotFoundException("CartProductItem", data.id()));
+        data.applyTo(item);
+        return new CartProductItemDTO(cartProductItemRepository.save(item));
+    }
+
+    public CartComboItemDTO updateCartComboItem(CartComboItemUpdateDTO data) throws ItemNotFoundException {
+        var item = cartComboItemRepository.findById(data.id()).orElseThrow(() -> new ItemNotFoundException("CartComboItem", data.id()));
+        data.applyTo(item);
+        return new CartComboItemDTO(cartComboItemRepository.save(item));
+    }
+
+    public void deleteCartProductItem(Long id) throws ItemNotFoundException {
+        if (!cartProductItemRepository.existsById(id)) {
+            throw new ItemNotFoundException("CartProductItem", id);
+        }
+        cartProductItemRepository.deleteById(id);
+    }
+
+    public void deleteCartComboItem(Long id) throws ItemNotFoundException {
+        if (!cartComboItemRepository.existsById(id)) {
+            throw new ItemNotFoundException("CartComboItem", id);
+        }
+        cartComboItemRepository.deleteById(id);
     }
 
 

@@ -2,6 +2,8 @@ package ar.uba.fi.ingsoft1.product_example.cart;
 
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItem;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItem;
+import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
+import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -13,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @Entity
 @Data
@@ -43,20 +46,22 @@ public class Cart {
     }
 
     public Double getTotalPrice() {
-        double totalProducts = productItems.stream()
-                .filter(item -> item != null && item.getProduct() != null)
-                .mapToDouble(item -> item.getProduct().getPrice() * item.getQuantity())
+        return Stream.concat(productItems.stream(), comboItems.stream())
+                .mapToDouble(PricedItem::getSubtotal)
                 .sum();
-        double totalCombos = comboItems.stream()
-                .filter(item -> item != null && item.getCombo() != null)
-                .mapToDouble(item -> item.getCombo().getPrice() * item.getQuantity())
-                .sum();
-        return totalProducts + totalCombos;
     }
+
     public void clear() {
         productItems.clear();
         comboItems.clear();
     }
+    public long countItemsOf(PricedEntity target) {
+        return Stream.concat(productItems.stream(), comboItems.stream())
+                .filter(item -> item.getEntity().equals(target))
+                .mapToLong(PricedItem::getQuantity)
+                .sum();
+    }
+
 
 }
 

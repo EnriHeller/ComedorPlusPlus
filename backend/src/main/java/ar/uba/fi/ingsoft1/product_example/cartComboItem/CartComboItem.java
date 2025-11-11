@@ -2,6 +2,8 @@ package ar.uba.fi.ingsoft1.product_example.cartComboItem;
 
 import ar.uba.fi.ingsoft1.product_example.cart.Cart;
 import ar.uba.fi.ingsoft1.product_example.combo.Combo;
+import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
+import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,7 +17,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class CartComboItem {
+public class CartComboItem implements PricedItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,6 +38,10 @@ public class CartComboItem {
         this.cart = cart;
         this.combo = combo;
         this.quantity = quantity;
+    }
+
+    public PricedEntity getEntity() {
+        return combo;
     }
 
     public Double getSubtotal() {
