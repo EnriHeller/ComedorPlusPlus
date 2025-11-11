@@ -8,7 +8,7 @@ export const USER_ROLES = {
 export type UserRoleKey = (typeof USER_ROLES)[keyof typeof USER_ROLES]["key"];
 
 export const PAGE_ROLES = {
-  DASHBOARD: [USER_ROLES.ADMIN.key],
+  DASHBOARD: [USER_ROLES.ADMIN.key, USER_ROLES.CHEF.key],
   PRODUCTS_GESTOR: [USER_ROLES.ADMIN.key],
   INGREDIENTS_GESTOR: [USER_ROLES.CHEF.key, USER_ROLES.ADMIN.key],
   EMPLOYEES_GESTOR: [USER_ROLES.ADMIN.key],
