@@ -4,6 +4,11 @@ export const USER_ROLES = {
   USER: { key: "ROLE_USER", label: "Cliente" },
 } as const;
 
+export const CHANGE_ROLES = {
+    CHEF: { key: "ROLE_CHEF", label: "Chef" },
+    USER: { key: "ROLE_USER", label: "Cliente" },
+} as const;
+
 export type UserRoleKey = (typeof USER_ROLES)[keyof typeof USER_ROLES]["key"];
 
 export const PAGE_ROLES = {

@@ -2,7 +2,7 @@ import { ColumnDef } from "@tanstack/react-table";
 
 import { SelectableCell } from "@/components/OptionsCell/OptionsCell.tsx";
 import { getUserStyles } from "@/styles/styles.ts";
-import { USER_ROLES } from "@/utils/constants/UserRoles.ts";
+import {CHANGE_ROLES, USER_ROLES} from "@/utils/constants/UserRoles.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { UsersResponse } from "@/utils/interfaces/services.ts";
 
@@ -18,7 +18,7 @@ export const getEmployeesColumns = (
       const currentRoleKey = row.original.role;
       const currentRoleLabel = Object.values(USER_ROLES).find((r) => r.key === currentRoleKey)?.label ?? currentRoleKey;
 
-      const roleOptions = Object.values(USER_ROLES);
+      const roleOptions = Object.values(CHANGE_ROLES);
 
       return (
         <SelectableCell
