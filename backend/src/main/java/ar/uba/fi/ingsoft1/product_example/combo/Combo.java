@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.combo;
 import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderCombo;
 import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
+import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -35,6 +36,14 @@ public class Combo implements PricedEntity {
 
     @OneToMany(mappedBy = "combo", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OrderCombo> orderCombo = new HashSet<>();
+
+    @ManyToMany
+    @JoinTable(
+            name = "combo_tag",
+            joinColumns = @JoinColumn(name = "combo_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private Set<Tag> tags = new HashSet<>();
 
     public Combo(String name, String description, Double price, String photo, String photoUrl) {
         this.name = name;
