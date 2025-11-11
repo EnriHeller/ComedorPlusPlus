@@ -7,10 +7,10 @@ import jakarta.validation.constraints.Size;
 import java.util.function.Function;
 
 public record UserCreateDTO(@NotBlank String username, @NotBlank String surname, @NotBlank @Email String email,
-        Integer age, // Opcional
-        Gender gender, // Opcional
-        String address, // Opcional
-        String photo, // Opcional
+        Integer age,
+        Gender gender,
+        String address,
+        String photo,
         @NotBlank @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres") String password)
         implements UserCredentials {
 

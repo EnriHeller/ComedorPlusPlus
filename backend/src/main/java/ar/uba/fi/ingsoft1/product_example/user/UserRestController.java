@@ -36,18 +36,14 @@ class UserRestController {
                 .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
     }
 
-    @GetMapping
-    @Operation(summary = "List all users")
-    public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
-        List<UserResponseDTO> users = userService.findAll().stream()
-                .map(user -> new UserResponseDTO(
+    @GetMapping()
+    @Operation(summary = "List all users including role")
+    public ResponseEntity<List<UserAdminResponseDTO>> getAllUsersWithRole() {
+        List<UserAdminResponseDTO> users = userService.findAll().stream()
+                .map(user -> new UserAdminResponseDTO(
                         user.getUsername(),
                         user.getSurname(),
-                        user.getEmail(),
-                        user.getAge(),
-                        user.getAddress(),
-                        user.getGender(),
-                        user.getPhoto()
+                        user.getRole()
                 ))
                 .toList();
         return ResponseEntity.ok(users);
@@ -89,4 +85,22 @@ class UserRestController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
+
+    @PatchMapping("/{id}/role")
+    @Operation(summary = "Update user role by ID")
+    public ResponseEntity<UserAdminResponseDTO> updateUserRole(
+            @PathVariable Long id,
+            @RequestBody UserUpdateRoleDTO data
+    ) {
+        return userService.updateUserRole(id, data.role())
+                .map(user -> new UserAdminResponseDTO(
+                        user.getUsername(),
+                        user.getSurname(),
+                        user.getRole()
+                ))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+
 }
