@@ -7,8 +7,7 @@ class ProductService extends Service {
     super(BASE_API_URL || "", {});
   }
 
-  async getProducts(token: string, nameFilter?: string): Promise<Response> {
-    const params = nameFilter ? `?name=${encodeURIComponent(nameFilter)}` : "";
+  async getProducts(token: string, params: string = ""): Promise<Response> {
     return this.request("GET", `/products${params}`, token);
   }
 

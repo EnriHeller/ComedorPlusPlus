@@ -7,8 +7,7 @@ class CombosService extends Service {
     super(BASE_API_URL || "", {});
   }
 
-  async getCombos(token: string, nameFilter?: string): Promise<Response> {
-    const params = nameFilter ? `?name=${encodeURIComponent(nameFilter)}` : "";
+  async getCombos(token: string, params: string = ""): Promise<Response> {
     return this.request("GET", `/combos${params}`, token);
   }
 
