@@ -28,7 +28,7 @@ public class PaymentService {
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
         // Crear pago
-        Payment payment = new Payment(order, dto.studentId(), dto.amount());
+        Payment payment = new Payment(order, dto.amount());
         payment.setType(dto.type());
 
         // Obtener y ejecutar estrategia (cardPaymentStrategy, walletPaymentStrategy, etc.)

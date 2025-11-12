@@ -11,7 +11,4 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     // Buscar el pago asociado a una orden específica
     Optional<Payment> findByOrderId(Long orderId);
-
-    // Buscar todos los pagos de un estudiante
-    List<Payment> findByStudentId(Long studentId);
 }

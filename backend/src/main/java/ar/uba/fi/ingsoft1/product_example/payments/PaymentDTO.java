@@ -7,7 +7,6 @@ public record PaymentDTO(
         Double amount,
         PaymentStatus status,
         Long orderId,
-        Long studentId,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -17,7 +16,6 @@ public record PaymentDTO(
                 payment.getAmount(),
                 payment.getStatus(),
                 payment.getOrder().getId(),
-                payment.getStudentId(),
                 payment.getCreatedAt(),
                 payment.getUpdatedAt()
         );

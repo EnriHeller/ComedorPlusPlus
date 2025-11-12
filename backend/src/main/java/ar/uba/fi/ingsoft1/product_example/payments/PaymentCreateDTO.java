@@ -4,7 +4,6 @@ import lombok.NonNull;
 
 public record PaymentCreateDTO(
         @NonNull Long orderId,
-        @NonNull Long studentId,
         @NonNull Double amount,
         @NonNull PaymentType type
 ) {}
