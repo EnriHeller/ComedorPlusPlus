@@ -4,7 +4,6 @@ import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.OrderProduct.OrderProduct;
 import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
-import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
 import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

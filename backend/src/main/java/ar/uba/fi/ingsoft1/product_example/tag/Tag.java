@@ -22,10 +22,15 @@ public class Tag {
     @GeneratedValue
     private Long id;
 
+    private String name;
+
     @ManyToMany(mappedBy = "tags")
     private Set<Product> products = new HashSet<>();
 
     @ManyToMany(mappedBy = "tags")
     private Set<Combo> combos = new HashSet<>();
 
+    public Tag(String name) {
+        this.name = name;
+    }
 }

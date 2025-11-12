@@ -59,6 +59,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/cart").authenticated()
                         .requestMatchers(HttpMethod.POST, "/cart/cart-product").authenticated()
                         .requestMatchers(HttpMethod.POST, "/cart/cart-combo").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/tags").authenticated()
                         .requestMatchers("/combos/**").authenticated()
                         .requestMatchers("/email/**").authenticated()
                         .requestMatchers("/orders/**").authenticated()
@@ -70,6 +71,7 @@ public class SecurityConfig {
                         .requestMatchers("/brands/**").authenticated()
                         .requestMatchers("/products/**").authenticated()
                         .requestMatchers("/cart/**").authenticated()
+                        .requestMatchers("/tags/**").authenticated()
                         .anyRequest().denyAll())
                 .sessionManagement(
                         sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
