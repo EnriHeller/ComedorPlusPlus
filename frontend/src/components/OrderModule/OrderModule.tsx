@@ -116,15 +116,10 @@ export const OrderModule = () => {
 
       // Crear orden
       const orderData = {
+        id: "",             // dummy value
+        status: "PENDING",
         name: "order_id",
         price: totalPrice,
-        notes,
-        items: items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          quantity: item.quantity,
-          price: item.price,
-        })),
       };
 
       const orderResponse = await ordersService.createOrder(token, orderData);
@@ -137,7 +132,7 @@ export const OrderModule = () => {
 
       const paymentPayload = {
         orderId: order.id,
-        studentId: 1, // dummy value, el back puede hallar el id real usando el token
+        studentId: 1,       // dummy value
         amount: totalPrice,
         type: paymentType,
       };
