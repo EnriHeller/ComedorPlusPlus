@@ -52,4 +52,13 @@ public class Combo implements PricedEntity {
         this.photo = photo;
         this.photoUrl = photoUrl;
     }
+
+    public void addTag(Tag tag) {
+        tags.add(tag);
+    }
+
+    public void removeTag(Tag tag) {
+        tags.remove(tag);
+    }
 }
+

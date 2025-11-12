@@ -26,10 +26,10 @@ public class TagService {
     }
 
     public void deleteTag(Long id) throws ItemNotFoundException {
-        if (!tagRepository.existsById(id)) {
-            throw new ItemNotFoundException("Tag", id);
-        }
-        tagRepository.deleteById(id);
+        var tag = tagRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("Tag", id));
+        tag.getProducts().forEach(product -> product.getTags().remove(tag));
+        tag.getCombos().forEach(combo -> combo.getTags().remove(tag));
+        tagRepository.delete(tag);
     }
     public Optional<TagDTO> updateTag(Long id, TagUpdateDTO update) {
         return tagRepository.findById(id).map(update::applyTo).map(tagRepository::save).map(TagDTO::new);

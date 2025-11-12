@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
+import ar.uba.fi.ingsoft1.product_example.tag.TagRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,7 @@ import java.util.Optional;
 class ProductService {
 
     private final ProductRepository productRepository;
+    private final TagRepository tagRepository;
 
     public List<ProductDTO> getProductsByFilter(ProductSearchDTO filter) {
         return productRepository.findAll().stream()
@@ -43,5 +45,24 @@ class ProductService {
         }
         productRepository.deleteById(id);
     }
+
+    public Optional<ProductDTO> addTagProduct(Long productId, Long tagId) {
+        return productRepository.findById(productId).flatMap(product ->
+                tagRepository.findById(tagId).map(tag -> {
+                    product.addTag(tag);
+                    return new ProductDTO(productRepository.save(product));
+                })
+        );
+    }
+
+    public Optional<ProductDTO> removeTagProduct(Long productId, Long tagId) {
+        return productRepository.findById(productId).flatMap(product ->
+                tagRepository.findById(tagId).map(tag -> {
+                    product.removeTag(tag);
+                    return new ProductDTO(productRepository.save(product));
+                })
+        );
+    }
+
 
 }

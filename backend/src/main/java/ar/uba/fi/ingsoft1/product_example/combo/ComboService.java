@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.combo;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.tag.TagRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,8 @@ import java.util.Optional;
 class ComboService {
 
     private final ComboRepository comboRepository;
+    private final TagRepository tagRepository;
+
 
     public List<ComboDTO> getCombosByFilter(ComboSearchDTO filter) {
         return comboRepository.findAll().stream()
@@ -39,6 +42,24 @@ class ComboService {
             throw new ItemNotFoundException("Combo not found", id);
         }
         comboRepository.deleteById(id);
+    }
+
+    public Optional<ComboDTO> addTagCombo(Long comboId, Long tagId) {
+        return comboRepository.findById(comboId).flatMap(combo ->
+                tagRepository.findById(tagId).map(tag -> {
+                    combo.addTag(tag);
+                    return new ComboDTO(comboRepository.save(combo));
+                })
+        );
+    }
+
+    public Optional<ComboDTO> removeTagCombo(Long comboId, Long tagId) {
+        return comboRepository.findById(comboId).flatMap(combo ->
+                tagRepository.findById(tagId).map(tag -> {
+                    combo.removeTag(tag);
+                    return new ComboDTO(comboRepository.save(combo));
+                })
+        );
     }
 
 }

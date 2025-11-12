@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.combo;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.products.ProductDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +43,17 @@ class ComboRestController {
     @DeleteMapping("/{id}")
     public void deleteCombo(@PathVariable Long id) throws ItemNotFoundException {
         comboService.deleteCombo(id);
+    }
+
+    @PatchMapping("/{comboId}/tags/{tagId}")
+    public Optional<ComboDTO> addTag(@PathVariable Long comboId, @PathVariable Long tagId) {
+        return comboService.addTagCombo(comboId, tagId);
+    }
+
+    @DeleteMapping("/{comboId}/tags/{tagId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeTag(@PathVariable Long comboId, @PathVariable Long tagId) {
+        comboService.removeTagCombo(comboId, tagId);
     }
 
 }

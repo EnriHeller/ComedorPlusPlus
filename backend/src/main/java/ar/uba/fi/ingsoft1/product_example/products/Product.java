@@ -65,4 +65,11 @@ public class Product implements PricedEntity {
         this.type = type;
         this.photoUrl = photoUrl;
     }
+    public void addTag(Tag tag) {
+        tags.add(tag);
+    }
+
+    public void removeTag(Tag tag) {
+        tags.remove(tag);
+    }
 }
