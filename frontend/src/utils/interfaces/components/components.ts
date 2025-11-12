@@ -1,0 +1,149 @@
+import { Row } from "@tanstack/react-table";
+import React from "react";
+
+import { LoginRequest } from "@/models/Login.ts";
+import { ModalType } from "@/utils/constants/mappings.ts";
+import { IconName } from "@/utils/interfaces/components/icons.ts";
+import { IngredientsResponse, ProductsResponse } from "@/utils/interfaces/services.ts";
+
+export interface SearchBarProps {
+  placeholder?: string;
+  onSearch: (value: string) => void;
+}
+
+export type SnackType = "error" | "warning" | "success" | "info" | "";
+
+export interface SnackbarProps {
+  open: boolean;
+  message: string;
+  description?: string;
+  type: string | string[];
+  vertical?: "bottom" | "top";
+  horizontal?: "center" | "left" | "right";
+  onClose: () => void;
+}
+
+export interface SnackbarShortProps {
+  open: boolean;
+  message: string;
+  description: string;
+  type: SnackType;
+}
+
+export interface EmptyListProps {
+  iconName: IconName;
+  title: string;
+  description?: string;
+  customColor?: string;
+}
+
+export interface AuthFormField {
+  name: string;
+  type: string;
+  placeholder: string;
+  required?: boolean;
+  options?: { label: string; value: string }[];
+}
+
+export interface AuthFormProps {
+  title: string;
+  fields: AuthFormField[];
+  formData: Record<string, any>;
+  onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onSubmit: (e: React.FormEvent) => void;
+  submitText: string;
+  isLoading?: boolean;
+  className?: string;
+  showForgotPassword?: boolean;
+}
+
+export interface AuthLogoProps {
+  isVisible: boolean;
+}
+
+export interface AuthToggleSectionProps {
+  title: string;
+  buttonText: string;
+  isButtonVisible: boolean;
+  isLogoVisible: boolean;
+  isTitleVisible: boolean;
+  onToggle: () => void;
+}
+
+export interface ErrorMessageProps {
+  message: string;
+}
+
+export interface PromotionsData {
+  imageUrl: string;
+  description: string;
+  title: string;
+}
+
+export interface PromoCarouselProps {
+  promotions: PromotionsData[];
+}
+
+export interface CustomTextFieldProps {
+  label: string;
+  value: string;
+  onChange: (open: string) => void;
+  multiline: boolean;
+  required: boolean;
+}
+
+export interface SelectedItem<T> {
+  item: T | null;
+  quantity: string;
+}
+
+export type SelectedIngredient = SelectedItem<IngredientsResponse>;
+export type SelectedProduct = SelectedItem<ProductsResponse>;
+
+export type Props = {
+  onSubmit: (value: LoginRequest) => void;
+  submitError: Error | null;
+};
+
+export interface ProtectedRouteProps {
+  children: React.ReactNode;
+  userRole: string;
+  allowedRoles: string[];
+  fallback?: React.ReactNode;
+}
+
+export interface IngredientModalProps {
+  open: boolean;
+  setOpenModal: (open: boolean) => void;
+  mode: ModalType;
+  id?: string;
+  onSuccess?: () => void;
+  showSnackbar: (msg: string, type: SnackType, desc: string) => void;
+}
+
+export interface IngredientsSelectorProps {
+  selectedIngredients: SelectedIngredient[];
+  setSelectedIngredients: (ingredients: SelectedIngredient[]) => void;
+}
+
+export interface GenericSelectorProps<T> {
+  title: string;
+  placeholder: string;
+  selectedItems: SelectedItem<T>[];
+  setSelectedItems: (items: SelectedItem<T>[]) => void;
+  service: (token: string) => Promise<Response>;
+}
+
+export interface ProductsSelectorProps {
+  selectedProducts: SelectedProduct[];
+  setSelectedProducts: (products: SelectedProduct[]) => void;
+}
+
+export interface SelectableCellProps<T extends Record<string, any>> {
+  row: Row<T>;
+  valueKey: keyof T;
+  options: { label: string; key: string }[];
+  onSelect: (id: string, newValue: string) => void;
+  getStyles?: (value: string) => { bg: string; border: string; hover: string; shadow: string };
+  currentLabel?: string;
+}

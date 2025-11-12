@@ -1,16 +1,21 @@
 package ar.uba.fi.ingsoft1.product_example.ingredients;
 
-import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 
 class IngredientServiceTest {
 
@@ -53,7 +58,7 @@ class IngredientServiceTest {
     }
 
     @Test
-    void updateIngredientChangesValues() {
+    void updateIngredientChangesValues() throws ItemNotFoundException {
         var ingredient = new Ingredient(1L, "Pan", 2, Set.of());
         when(ingredientRepository.findById(1L)).thenReturn(Optional.of(ingredient));
         when(ingredientRepository.save(any(Ingredient.class))).thenReturn(ingredient);

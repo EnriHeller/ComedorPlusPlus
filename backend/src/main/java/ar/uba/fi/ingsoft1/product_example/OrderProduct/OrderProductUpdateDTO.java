@@ -1,12 +1,18 @@
 package ar.uba.fi.ingsoft1.product_example.OrderProduct;
 
-import jakarta.validation.constraints.Positive;
-
 import java.util.Optional;
 
-record OrderProductUpdateDTO(@Positive Optional<Integer> quantity) {
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+record OrderProductUpdateDTO(Optional<Integer> quantity) {
     public OrderProduct applyTo(OrderProduct orderProduct) {
-        quantity.ifPresent(orderProduct::setQuantity);
+        quantity.ifPresent(q -> {
+            if (q < 1) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La cantidad debe ser mayor a 0");
+            }
+            orderProduct.setQuantity(q);
+        });
         return orderProduct;
     }
 }

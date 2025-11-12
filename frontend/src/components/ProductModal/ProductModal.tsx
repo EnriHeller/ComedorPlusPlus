@@ -1,14 +1,14 @@
 import { Box, Dialog, DialogContent, Stack, Typography } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 
+import defaultImage from "@/media/pictures/default.jpg";
+import { combosService } from "@/services/CombosService.ts";
 import { ingredientsService } from "@/services/IngredientService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
-import { ProductIngredientResponse } from "@/utils/interfaces/components/ingredientCard.ts";
-import { ProductModalProps } from "@/utils/interfaces/components/productCard";
+import { ProductModalProps } from "@/utils/interfaces/components/cards.ts";
+import { ComboProductsResponse, ProductIngredientResponse } from "@/utils/interfaces/services.ts";
 
 import { CloseButton } from "../CustomModal/Utils";
-import {combosService} from "@/services/CombosService.ts";
-import {ComboProductsResponse} from "@/utils/interfaces/services.ts";
 
 export const ProductModal: FC<ProductModalProps> = ({
   id,
@@ -31,7 +31,7 @@ export const ProductModal: FC<ProductModalProps> = ({
     if (type === "READY") return;
     try {
       const token = await getToken();
-      const res = await ingredientsService.getIngredientsOf(token, id);
+      const res = await ingredientsService.getIngredientsOf(token, String(id));
       const ingr = await handleResponse(res, (json) => json as ProductIngredientResponse[]);
       setIngredients(ingr);
     } catch (err) {
@@ -39,21 +39,21 @@ export const ProductModal: FC<ProductModalProps> = ({
     }
   };
 
-    const fetchProducts = async () => {
-        try {
-            const token = await getToken();
-            const res = await combosService.getProductsOf(token, id);
-            const prod = await handleResponse(res, (json) => json as ComboProductsResponse[]);
-            setData(prod);
-        } catch (err) {
-            setData([]);
-        }
-    };
+  const fetchProducts = async () => {
+    try {
+      const token = await getToken();
+      const res = await combosService.getProductsOf(token, String(id));
+      const prod = await handleResponse(res, (json) => json as ComboProductsResponse[]);
+      setData(prod);
+    } catch (err) {
+      setData([]);
+    }
+  };
 
   useEffect(() => {
-    if (open && id && productType === 'product') {
+    if (open && id && productType === "product") {
       fetchIngredients();
-    } else if (open && id && productType === 'combo') {
+    } else if (open && id && productType === "combo") {
       fetchProducts();
     }
   }, [id, open]);
@@ -91,7 +91,7 @@ export const ProductModal: FC<ProductModalProps> = ({
 
         <Box
           component="img"
-          src={photo}
+          src={photo || defaultImage}
           sx={{
             width: "100%",
             height: { xs: "150px", sm: "180px", md: "200px" },
@@ -160,20 +160,20 @@ export const ProductModal: FC<ProductModalProps> = ({
               </Stack>
             </>
           )}
-            {productType === "combo" && (
-                <>
-                    <Typography variant="subtitle1" fontWeight={600}>
-                        Productos:
-                    </Typography>
-                    <Stack direction="row" flexWrap="wrap" gap={0.5}>
-                        {data?.map((i) => (
-                            <Typography key={i.productId} variant="body2" color="text.secondary">
-                                {i.productName}
-                            </Typography>
-                        ))}
-                    </Stack>
-                </>
-            )}
+          {productType === "combo" && (
+            <>
+              <Typography variant="subtitle1" fontWeight={600}>
+                Productos:
+              </Typography>
+              <Stack direction="row" flexWrap="wrap" gap={0.5}>
+                {data?.map((i) => (
+                  <Typography key={i.productId} variant="body2" color="text.secondary">
+                    {i.productName}
+                  </Typography>
+                ))}
+              </Stack>
+            </>
+          )}
         </Stack>
       </DialogContent>
     </Dialog>

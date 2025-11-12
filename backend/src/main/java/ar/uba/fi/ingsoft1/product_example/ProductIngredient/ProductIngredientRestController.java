@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.ProductIngredient;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,20 +31,19 @@ public class ProductIngredientRestController {
     }
 
     @GetMapping("/{productId}/{ingredientId}")
-    public ProductIngredientDTO getByIds(@PathVariable Long productId, @PathVariable Long ingredientId)
-            throws ItemNotFoundException {
+    public List<ProductIngredientDTO> getByIds(@PathVariable Long productId, @PathVariable Long ingredientId) {
         return productIngredientService.getByIds(productId, ingredientId);
     }
 
     @PatchMapping("/{productId}/{ingredientId}")
     public ProductIngredientDTO update(@PathVariable Long productId, @PathVariable Long ingredientId,
-            @RequestBody ProductIngredientUpdateDTO data) throws ItemNotFoundException {
+            @Valid @RequestBody ProductIngredientUpdateDTO data) throws ItemNotFoundException {
         return productIngredientService.update(productId, ingredientId, data);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProductIngredientDTO create(@NonNull @RequestBody ProductIngredientCreateDTO data) {
+    public ProductIngredientDTO create(@Valid @RequestBody ProductIngredientCreateDTO data) {
         return productIngredientService.create(data);
     }
 
@@ -56,8 +56,7 @@ public class ProductIngredientRestController {
     @PostMapping("/batch")
     @ResponseStatus(HttpStatus.CREATED)
     public List<ProductIngredientDTO> createBatch(
-            @NonNull @RequestBody ProductIngredientBatchCreateDTO data
-    ) {
+            @Valid @RequestBody ProductIngredientBatchCreateDTO data) {
         return productIngredientService.createBatch(data);
     }
 }

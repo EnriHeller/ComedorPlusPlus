@@ -1,18 +1,19 @@
 import { Box, Stack } from "@mui/material";
-import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 
-import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
-import { OptionsCell } from "@/components/OptionsCell/OptionsCell";
 import { EditOrderModal } from "@/components/OrderModal/EditOrderModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { ordersService } from "@/services/OrderService";
-import { useAccessTokenGetter, useHandleResponse, useToken } from "@/services/TokenContext";
-import { PAGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
-import { shortName } from "@/utils/helpers/shortName.ts";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
+import { getOrdersColumns } from "@/utils/columns/ordersGestorColumns.tsx";
+import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
+import { ComponentType } from "@/utils/constants/mappings.ts";
+import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { useUserRole } from "@/utils/helpers/getRole.ts";
+import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services";
 
@@ -23,23 +24,16 @@ export const OrdersGestorPage = () => {
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
-  const [tokenState] = useToken();
-  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
-
-  const fetchOrders = async () => {
-    try {
-      const token = await getToken();
-      const response = await ordersService.getOrders(token);
-      const orders = await handleResponse(response, (json) => json as OrdersResponse[]);
-      setData(orders);
-    } catch (err: any) {
-      showSnackbar(
-        "No se pudieron obtener los pedidos",
-        "error",
-        "Por favor, verifique los datos e intente nuevamente más tarde.",
-      );
-    }
-  };
+  const roleKey = useUserRole();
+  const fetchOrders = async () =>
+    fetchDataWithSnackbar<OrdersResponse>(
+      getToken,
+      handleResponse,
+      (token) => ordersService.getOrders(token),
+      setData,
+      showSnackbar,
+      "No se pudieron obtener los pedidos",
+    );
 
   useEffect(() => {
     fetchOrders();
@@ -64,44 +58,17 @@ export const OrdersGestorPage = () => {
     }
   };
 
-  const handleDelete = async () => {
-    if (!selectedOrder?.id) return;
+  const handleDelete = () =>
+    handleDeleteWithSnackbar(
+      getToken,
+      (token, id) => ordersService.deleteOrder(token, String(id)),
+      selectedOrder?.id,
+      fetchOrders,
+      showSnackbar,
+      "No se pudo eliminar el pedido",
+    );
 
-    try {
-      const token = await getToken();
-      await ordersService.deleteOrder(token, selectedOrder.id);
-      await fetchOrders();
-    } catch (_e) {
-      showSnackbar(
-        "No se pudo eliminar el pedido",
-        "error",
-        "Por favor, verifique los datos e intente nuevamente más tarde.",
-      );
-    }
-  };
-
-  const columns: ColumnDef<OrdersResponse>[] = [
-    { accessorKey: "name", header: "Nombre", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
-    { accessorKey: "price", header: "Precio" },
-    {
-      accessorKey: "status",
-      header: "Estado",
-      cell: ({ row }) => <OptionsCell row={row} onChangeStatus={handleStatusChange} />,
-    },
-    {
-      accessorKey: "actions",
-      header: "Acciones",
-      cell: ({ row }) => (
-        <ActionsCell
-          row={row}
-          handleDelete={handleDelete}
-          setSelectedProduct={setSelectedOrder}
-          setOpenEModal={setOpenModal}
-          openEModal={openModal}
-        />
-      ),
-    },
-  ];
+  const columns = getOrdersColumns(handleStatusChange, handleDelete, setSelectedOrder, setOpenModal, openModal);
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
@@ -130,7 +97,7 @@ export const OrdersGestorPage = () => {
           id={selectedOrder?.id}
           open={openModal}
           setOpenModal={setOpenModal}
-          type={"order"}
+          type={ComponentType.ORDER}
           onSuccess={fetchOrders}
           showSnackbar={showSnackbar}
         />

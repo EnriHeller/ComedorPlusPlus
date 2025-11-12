@@ -1,13 +1,14 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-
-import java.util.List;
-import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @Transactional
@@ -15,6 +16,7 @@ import java.util.Optional;
 class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductIngredientRepository productIngredientRepository;
 
     public List<ProductDTO> getProductsByFilter(ProductSearchDTO filter) {
         return productRepository.findAll().stream()
@@ -33,14 +35,20 @@ class ProductService {
         return new ProductDTO(productRepository.save(product));
     }
 
-    public Optional<ProductDTO> updateProduct(Long id, ProductUpdateDTO update) {
-        return productRepository.findById(id).map(update::applyTo).map(productRepository::save).map(ProductDTO::new);
+    public Optional<ProductDTO> updateProduct(Long id, ProductUpdateDTO update) throws ItemNotFoundException {
+        var product = productRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("Product not found", id));
+        update.applyTo(product);
+        return Optional.of(new ProductDTO(productRepository.save(product)));
     }
 
     public void deleteProduct(Long id) throws ItemNotFoundException {
         if (!productRepository.existsById(id)) {
             throw new ItemNotFoundException("Product not found", id);
         }
+        // Eliminar manualmente los ProductIngredients para evitar
+        // ConcurrentModificationException
+        productIngredientRepository.deleteByProductId(id);
         productRepository.deleteById(id);
     }
 

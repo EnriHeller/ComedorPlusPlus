@@ -3,21 +3,7 @@ import React, { useState } from "react";
 import { AuthForm, AuthToggleSection, ErrorMessage } from "@/components/Auth";
 import { useLogin, useSignup } from "@/services/UserServices";
 import "@/styles/AuthPage.css";
-
-interface AuthFormData {
-  // Login fields
-  email: string;
-  password: string;
-
-  // Signup additional fields
-  repeatPassword?: string;
-  nombre?: string;
-  apellido?: string;
-  edad?: string;
-  genero?: string;
-  domicilio?: string;
-  foto?: string;
-}
+import { AuthFormData } from "@/utils/interfaces/services.ts";
 
 export function AuthPage() {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -37,7 +23,6 @@ export function AuthPage() {
   const loginMutation = useLogin();
   const signupMutation = useSignup();
 
-  // Configuración de campos de formulario
   const loginFields = [
     { name: "email", type: "email", placeholder: "Correo electrónico", required: true },
     { name: "password", type: "password", placeholder: "Contraseña", required: true },
@@ -50,7 +35,18 @@ export function AuthPage() {
     { name: "password", type: "password", placeholder: "Contraseña", required: true },
     { name: "repeatPassword", type: "password", placeholder: "Repetir contraseña", required: true },
     { name: "edad", type: "number", placeholder: "Edad", required: false },
-    { name: "genero", type: "text", placeholder: "Género", required: false },
+    {
+      name: "genero",
+      type: "select",
+      placeholder: "Género",
+      required: false,
+      options: [
+        { label: "Seleccionar género", value: "" },
+        { label: "Femenino", value: "FEMALE" },
+        { label: "Masculino", value: "MALE" },
+        { label: "Otro", value: "OTHER" },
+      ],
+    },
     { name: "domicilio", type: "text", placeholder: "Domicilio", required: false },
     { name: "foto", type: "url", placeholder: "URL de foto (opcional)", required: false },
   ];
@@ -83,6 +79,17 @@ export function AuthPage() {
 
     if (formData.password !== formData.repeatPassword) {
       setErrorMessage("Passwords do not match");
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setErrorMessage("La contraseña debe tener al menos 6 caracteres");
+      return;
+    }
+
+    const edad = formData.edad ? parseInt(formData.edad) : 0;
+    if (edad < 18) {
+      setErrorMessage("Debes ser mayor de 18 años para registrarte");
       return;
     }
 
@@ -143,7 +150,6 @@ export function AuthPage() {
         />
       </div>
 
-      {/* Slider principal con los formularios */}
       <div className={`auth-slider ${isSignUp ? "signup-active" : "signin-active"}`}>
         <AuthForm
           className="signin"

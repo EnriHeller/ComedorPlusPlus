@@ -15,14 +15,14 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
 import java.util.List;
 
 @Configuration
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions", "/email/forgot-password", "/email/reset-password"};
+    public static final String[] PUBLIC_ENDPOINTS = { "/users", "/sessions", "/email/forgot-password",
+            "/email/reset-password", "/email/validate-token" };
 
     private final JwtAuthFilter authFilter;
 
@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/product-ingredients").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/orders-products").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/orders-combos").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/users").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/users/{id}/role").hasRole("ADMIN")
                         .requestMatchers("/payments/**").authenticated()
                         .requestMatchers("/combos/**").authenticated()
                         .requestMatchers("/email/**").authenticated()
@@ -66,9 +68,10 @@ public class SecurityConfig {
                         .requestMatchers("/products-ingredients/**").authenticated()
                         .requestMatchers("/brands/**").authenticated()
                         .requestMatchers("/products/**").authenticated()
-                        .anyRequest().denyAll()
-                )
-                .sessionManagement(sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .requestMatchers("/users/**").authenticated()
+                        .anyRequest().denyAll())
+                .sessionManagement(
+                        sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

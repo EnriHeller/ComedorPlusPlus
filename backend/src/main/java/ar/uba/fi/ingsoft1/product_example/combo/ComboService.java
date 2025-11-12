@@ -1,12 +1,15 @@
 package ar.uba.fi.ingsoft1.product_example.combo;
 
-import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
+import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProductRepository;
+import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderComboRepository;
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @Transactional
@@ -14,6 +17,8 @@ import java.util.Optional;
 class ComboService {
 
     private final ComboRepository comboRepository;
+    private final OrderComboRepository orderComboRepository;
+    private final ComboProductRepository comboProductRepository;
 
     public List<ComboDTO> getCombosByFilter(ComboSearchDTO filter) {
         return comboRepository.findAll().stream()
@@ -31,13 +36,27 @@ class ComboService {
         var combo = data.asCombo();
         return new ComboDTO(comboRepository.save(combo));
     }
-    public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) {
-        return comboRepository.findById(id).map(update::applyTo).map(comboRepository::save).map(ComboDTO::new);
+
+    public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) throws ItemNotFoundException {
+        var combo = comboRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("Combo not found", id));
+        update.applyTo(combo);
+        return Optional.of(new ComboDTO(comboRepository.save(combo)));
     }
+
     public void deleteCombo(Long id) throws ItemNotFoundException {
         if (!comboRepository.existsById(id)) {
             throw new ItemNotFoundException("Combo not found", id);
         }
+
+        // Verificar si el combo tiene órdenes asociadas
+        if (!orderComboRepository.findByCombo_Id(id).isEmpty()) {
+            throw new IllegalStateException("No se puede eliminar el combo porque está en pedidos existentes");
+        }
+
+        // Borrar manualmente los productos del combo primero
+        comboProductRepository.deleteByComboId(id);
+
+        // Ahora borrar el combo
         comboRepository.deleteById(id);
     }
 

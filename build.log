@@ -1,0 +1,256 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.73kB done
+#1 DONE 0.0s
+
+#2 [ingress internal] load build definition from Dockerfile
+#2 transferring dockerfile: 97B done
+#2 DONE 0.0s
+
+#3 [backend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 556B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load build definition from Dockerfile
+#4 transferring dockerfile: 536B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load metadata for docker.io/library/node:22
+#5 ...
+
+#6 [backend internal] load metadata for docker.io/library/eclipse-temurin:21-jre
+#6 DONE 0.2s
+
+#7 [backend internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#7 DONE 0.2s
+
+#8 [backend internal] load .dockerignore
+#8 transferring context: 53B done
+#8 DONE 0.0s
+
+#9 [backend build 1/6] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+#9 DONE 0.0s
+
+#10 [backend deploy 1/3] FROM docker.io/library/eclipse-temurin:21-jre@sha256:66bb900643426ad01996d25bada7d56751913f9cec3b827fcb715d2ec9a0fbfc
+#10 DONE 0.0s
+
+#11 [backend internal] load build context
+#11 transferring context: 17.83kB 0.0s done
+#11 DONE 0.0s
+
+#12 [backend build 2/6] WORKDIR /home/app
+#12 CACHED
+
+#13 [backend build 3/6] COPY pom.xml pom.xml
+#13 CACHED
+
+#14 [backend build 4/6] RUN mvn dependency:go-offline
+#14 CACHED
+
+#15 [backend build 5/6] COPY . .
+#15 DONE 0.1s
+
+#16 [frontend internal] load metadata for docker.io/library/nginx:1.27.4
+#16 ...
+
+#5 [frontend internal] load metadata for docker.io/library/node:22
+#5 DONE 0.6s
+
+#17 [ingress internal] load metadata for docker.io/library/nginx:latest
+#17 DONE 0.6s
+
+#18 [ingress internal] load .dockerignore
+#18 transferring context: 2B done
+#18 DONE 0.0s
+
+#16 [frontend internal] load metadata for docker.io/library/nginx:1.27.4
+#16 DONE 0.6s
+
+#19 [ingress 1/2] FROM docker.io/library/nginx:latest@sha256:1beed3ca46acebe9d3fb62e9067f03d05d5bfa97a00f30938a0a3580563272ad
+#19 DONE 0.0s
+
+#20 [ingress internal] load build context
+#20 transferring context: 32B done
+#20 DONE 0.0s
+
+#21 [frontend internal] load .dockerignore
+#21 transferring context: 56B done
+#21 DONE 0.0s
+
+#22 [ingress 2/2] COPY ./nginx.conf /etc/nginx/conf.d/default.conf
+#22 CACHED
+
+#23 [frontend deploy 1/5] FROM docker.io/library/nginx:1.27.4@sha256:09369da6b10306312cd908661320086bf87fbae1b6b0c49a1f50ba531fef2eab
+#23 DONE 0.0s
+
+#24 [frontend build 1/6] FROM docker.io/library/node:22@sha256:dcf06103a9d4087e3244a51697adbbb85331dcb7161dbe994ca1cd07dd32e2a5
+#24 DONE 0.0s
+
+#25 [ingress] exporting to image
+#25 exporting layers done
+#25 writing image sha256:03fbcf76ff6a36ece5053ea55efb8b03bd48c252a0f19e778fbd88ac5b4115d2 done
+#25 naming to docker.io/library/sistema-comedor-grupo-01-ingress done
+#25 DONE 0.0s
+
+#26 [frontend internal] load build context
+#26 transferring context: 11.04kB 0.0s done
+#26 DONE 0.0s
+
+#27 [frontend build 4/6] RUN npm ci --omit=dev
+#27 CACHED
+
+#28 [frontend deploy 4/5] COPY run.sh /
+#28 CACHED
+
+#29 [frontend build 2/6] WORKDIR /app
+#29 CACHED
+
+#30 [frontend deploy 2/5] WORKDIR /usr/share/nginx/html/
+#30 CACHED
+
+#31 [frontend build 5/6] COPY . .
+#31 CACHED
+
+#32 [frontend deploy 3/5] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#32 CACHED
+
+#33 [frontend build 3/6] COPY ./package.json ./package-lock.json ./
+#33 CACHED
+
+#34 [frontend build 6/6] RUN npm run build
+#34 CACHED
+
+#35 [frontend deploy 5/5] COPY --from=build /app/dist/ .
+#35 CACHED
+
+#36 [frontend] exporting to image
+#36 exporting layers done
+#36 writing image sha256:83d260ff55aa1edf47288f3a1caa8fff7f89f3d13fb72fffe4689bcf2d616b3e done
+#36 naming to docker.io/library/sistema-comedor-grupo-01-frontend done
+#36 DONE 0.0s
+
+#37 [ingress] resolving provenance for metadata file
+#37 DONE 0.0s
+
+#38 [frontend] resolving provenance for metadata file
+#38 DONE 0.0s
+
+#39 [backend build 6/6] RUN mvn package -DskipTests
+#39 2.760 [INFO] Scanning for projects...
+#39 3.234 [INFO] 
+#39 3.234 [INFO] ----------------< ar.uba.fi.ingsoft1:product-template >-----------------
+#39 3.234 [INFO] Building product-template 0.0.1-SNAPSHOT
+#39 3.235 [INFO]   from pom.xml
+#39 3.235 [INFO] --------------------------------[ jar ]---------------------------------
+#39 4.077 Downloading from central: https://repo.maven.apache.org/maven2/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.pom
+#39 4.914 Progress (1): 756 BProgress (1): 2.4 kBProgress (1): 3.8 kBProgress (1): 7.7 kBProgress (1): 16 kB Progress (1): 18 kBProgress (1): 18 kB                   Downloaded from central: https://repo.maven.apache.org/maven2/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.pom (18 kB at 21 kB/s)
+#39 4.955 Downloading from central: https://repo.maven.apache.org/maven2/org/jboss/logging/logging-parent/1.0.3.Final/logging-parent-1.0.3.Final.pom
+#39 5.004 Progress (1): 1.2 kBProgress (1): 3.7 kBProgress (1): 5.7 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/jboss/logging/logging-parent/1.0.3.Final/logging-parent-1.0.3.Final.pom (5.7 kB at 105 kB/s)
+#39 5.015 Downloading from central: https://repo.maven.apache.org/maven2/org/jboss/jboss-parent/42/jboss-parent-42.pom
+#39 5.064 Progress (1): 726 BProgress (1): 2.1 kBProgress (1): 3.8 kBProgress (1): 6.0 kBProgress (1): 8.4 kBProgress (1): 9.9 kBProgress (1): 15 kB Progress (1): 22 kBProgress (1): 28 kBProgress (1): 32 kBProgress (1): 35 kBProgress (1): 37 kBProgress (1): 42 kBProgress (1): 56 kBProgress (1): 68 kBProgress (1): 76 kB                   Downloaded from central: https://repo.maven.apache.org/maven2/org/jboss/jboss-parent/42/jboss-parent-42.pom (76 kB at 1.1 MB/s)
+#39 5.113 Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/classmate/1.7.0/classmate-1.7.0.pom
+#39 5.162 Progress (1): 1.2 kBProgress (1): 2.9 kBProgress (1): 4.3 kBProgress (1): 7.0 kBProgress (1): 7.0 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/classmate/1.7.0/classmate-1.7.0.pom (7.0 kB at 133 kB/s)
+#39 5.173 Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/oss-parent/56/oss-parent-56.pom
+#39 5.215 Progress (1): 952 BProgress (1): 2.6 kBProgress (1): 3.4 kBProgress (1): 5.5 kBProgress (1): 9.3 kBProgress (1): 11 kB Progress (1): 13 kBProgress (1): 16 kBProgress (1): 18 kBProgress (1): 22 kBProgress (1): 24 kB                   Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/oss-parent/56/oss-parent-56.pom (24 kB at 471 kB/s)
+#39 5.256 Downloading from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.pom
+#39 5.308 Progress (1): 812 BProgress (1): 2.5 kBProgress (1): 6.4 kBProgress (1): 9.4 kBProgress (1): 11 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.pom (11 kB at 187 kB/s)
+#39 5.320 Downloading from central: https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-runtime-parent/4.0.5/jaxb-runtime-parent-4.0.5.pom
+#39 5.366 Progress (1): 927 BProgress (1): 1.2 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-runtime-parent/4.0.5/jaxb-runtime-parent-4.0.5.pom (1.2 kB at 24 kB/s)
+#39 5.373 Downloading from central: https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-parent/4.0.5/jaxb-parent-4.0.5.pom
+#39 5.421 Progress (1): 784 BProgress (1): 2.7 kBProgress (1): 3.9 kBProgress (1): 5.7 kBProgress (1): 9.8 kBProgress (1): 14 kB Progress (1): 18 kBProgress (1): 23 kBProgress (1): 28 kBProgress (1): 33 kBProgress (1): 35 kB                   Downloaded from central: https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-parent/4.0.5/jaxb-parent-4.0.5.pom (35 kB at 648 kB/s)
+#39 5.436 Downloading from central: https://repo.maven.apache.org/maven2/com/sun/xml/bind/jaxb-bom-ext/4.0.5/jaxb-bom-ext-4.0.5.pom
+#39 5.490 Progress (1): 863 BProgress (1): 2.7 kBProgress (1): 3.5 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/com/sun/xml/bind/jaxb-bom-ext/4.0.5/jaxb-bom-ext-4.0.5.pom (3.5 kB at 58 kB/s)
+#39 5.508 Downloading from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-core/4.0.5/jaxb-core-4.0.5.pom
+#39 5.552 Progress (1): 862 BProgress (1): 3.1 kBProgress (1): 3.7 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-core/4.0.5/jaxb-core-4.0.5.pom (3.7 kB at 79 kB/s)
+#39 5.578 Downloading from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.pom
+#39 5.622 Progress (1): 929 BProgress (1): 1.8 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.pom (1.8 kB at 38 kB/s)
+#39 5.631 Downloading from central: https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-txw-parent/4.0.5/jaxb-txw-parent-4.0.5.pom
+#39 5.675 Progress (1): 927 BProgress (1): 1.2 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-txw-parent/4.0.5/jaxb-txw-parent-4.0.5.pom (1.2 kB at 26 kB/s)
+#39 5.690 Downloading from central: https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.pom
+#39 5.734 Progress (1): 925 BProgress (1): 1.6 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.pom (1.6 kB at 34 kB/s)
+#39 5.744 Downloading from central: https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons/4.1.2/istack-commons-4.1.2.pom
+#39 5.785 Progress (1): 794 BProgress (1): 2.6 kBProgress (1): 4.8 kBProgress (1): 12 kB Progress (1): 17 kBProgress (1): 22 kBProgress (1): 26 kBProgress (1): 26 kB                   Downloaded from central: https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons/4.1.2/istack-commons-4.1.2.pom (26 kB at 548 kB/s)
+#39 6.048 Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-agent/1.15.11/byte-buddy-agent-1.15.11.pom
+#39 6.104 Progress (1): 1.2 kBProgress (1): 3.6 kBProgress (1): 6.1 kBProgress (1): 11 kB Progress (1): 12 kB                   Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-agent/1.15.11/byte-buddy-agent-1.15.11.pom (12 kB at 195 kB/s)
+#39 6.571 Downloading from central: https://repo.maven.apache.org/maven2/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar
+#39 6.624 Progress (1): 3.8/62 kBProgress (1): 8.0/62 kBProgress (1): 12/62 kB Progress (1): 16/62 kBProgress (1): 21/62 kBProgress (1): 25/62 kBProgress (1): 29/62 kBProgress (1): 33/62 kBProgress (1): 38/62 kBProgress (1): 42/62 kBProgress (1): 46/62 kBProgress (1): 50/62 kBProgress (1): 55/62 kBProgress (1): 59/62 kBProgress (1): 62 kB                      Downloaded from central: https://repo.maven.apache.org/maven2/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar (62 kB at 793 kB/s)
+#39 6.651 Downloading from central: https://repo.maven.apache.org/maven2/com/fasterxml/classmate/1.7.0/classmate-1.7.0.jar
+#39 6.651 Downloading from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.jar
+#39 6.654 Downloading from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-core/4.0.5/jaxb-core-4.0.5.jar
+#39 6.656 Downloading from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.jar
+#39 6.658 Downloading from central: https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar
+#39 6.722 Progress (1): 3.8/920 kBProgress (1): 8.0/920 kBProgress (1): 12/920 kB Progress (1): 16/920 kBProgress (1): 21/920 kBProgress (1): 25/920 kBProgress (1): 29/920 kBProgress (1): 33/920 kBProgress (1): 38/920 kBProgress (1): 53/920 kBProgress (1): 69/920 kBProgress (1): 86/920 kBProgress (1): 102/920 kBProgress (1): 118/920 kBProgress (2): 118/920 kB | 0.9/139 kBProgress (2): 135/920 kB | 0.9/139 kBProgress (2): 135/920 kB | 2.3/139 kBProgress (2): 151/920 kB | 2.3/139 kBProgress (2): 151/920 kB | 3.6/139 kBProgress (2): 151/920 kB | 5.0/139 kBProgress (2): 151/920 kB | 6.4/139 kBProgress (2): 151/920 kB | 7.7/139 kBProgress (2): 151/920 kB | 9.1/139 kBProgress (2): 151/920 kB | 10/139 kB Progress (2): 151/920 kB | 12/139 kBProgress (2): 151/920 kB | 13/139 kBProgress (2): 151/920 kB | 15/139 kBProgress (2): 151/920 kB | 16/139 kBProgress (2): 151/920 kB | 17/139 kBProgress (2): 151/920 kB | 19/139 kBProgress (2): 151/920 kB | 20/139 kBProgress (2): 168/920 kB | 20/139 kBProgress (2): 168/920 kB | 21/139 kBProgress (2): 168/920 kB | 23/139 kBProgress (2): 168/920 kB | 24/139 kBProgress (2): 168/920 kB | 26/139 kBProgress (2): 168/920 kB | 27/139 kBProgress (2): 184/920 kB | 27/139 kBProgress (2): 184/920 kB | 28/139 kBProgress (2): 184/920 kB | 30/139 kBProgress (3): 184/920 kB | 30/139 kB | 0.9/69 kBProgress (3): 184/920 kB | 31/139 kB | 0.9/69 kBProgress (3): 184/920 kB | 31/139 kB | 2.3/69 kBProgress (3): 184/920 kB | 32/139 kB | 2.3/69 kBProgress (3): 184/920 kB | 32/139 kB | 3.7/69 kBProgress (3): 184/920 kB | 34/139 kB | 3.7/69 kBProgress (3): 200/920 kB | 34/139 kB | 3.7/69 kBProgress (3): 200/920 kB | 35/139 kB | 3.7/69 kBProgress (3): 200/920 kB | 35/139 kB | 5.0/69 kBProgress (3): 200/920 kB | 36/139 kB | 5.0/69 kBProgress (3): 200/920 kB | 38/139 kB | 5.0/69 kBProgress (3): 200/920 kB | 39/139 kB | 5.0/69 kBProgress (3): 200/920 kB | 41/139 kB | 5.0/69 kBProgress (3): 200/920 kB | 42/139 kB | 5.0/69 kBProgress (3): 200/920 kB | 43/139 kB | 5.0/69 kBProgress (3): 200/920 kB | 45/139 kB | 5.0/69 kBProgress (3): 200/920 kB | 46/139 kB | 5.0/69 kBProgress (3): 200/920 kB | 46/139 kB | 6.4/69 kBProgress (3): 200/920 kB | 47/139 kB | 6.4/69 kBProgress (3): 200/920 kB | 47/139 kB | 7.8/69 kBProgress (3): 200/920 kB | 49/139 kB | 7.8/69 kBProgress (3): 200/920 kB | 50/139 kB | 7.8/69 kBProgress (3): 200/920 kB | 52/139 kB | 7.8/69 kBProgress (3): 200/920 kB | 53/139 kB | 7.8/69 kBProgress (3): 200/920 kB | 54/139 kB | 7.8/69 kBProgress (3): 200/920 kB | 56/139 kB | 7.8/69 kBProgress (3): 216/920 kB | 56/139 kB | 7.8/69 kBProgress (3): 216/920 kB | 60/139 kB | 7.8/69 kBProgress (3): 216/920 kB | 64/139 kB | 7.8/69 kBProgress (3): 233/920 kB | 64/139 kB | 7.8/69 kBProgress (3): 233/920 kB | 68/139 kB | 7.8/69 kBProgress (3): 233/920 kB | 73/139 kB | 7.8/69 kBProgress (3): 233/920 kB | 77/139 kB | 7.8/69 kBProgress (3): 233/920 kB | 77/139 kB | 9.1/69 kBProgress (3): 233/920 kB | 81/139 kB | 9.1/69 kBProgress (3): 233/920 kB | 81/139 kB | 11/69 kB Progress (3): 233/920 kB | 85/139 kB | 11/69 kBProgress (3): 233/920 kB | 85/139 kB | 12/69 kBProgress (3): 233/920 kB | 85/139 kB | 13/69 kBProgress (3): 233/920 kB | 89/139 kB | 13/69 kBProgress (3): 233/920 kB | 89/139 kB | 15/69 kBProgress (3): 233/920 kB | 89/139 kB | 16/69 kBProgress (3): 233/920 kB | 89/139 kB | 17/69 kBProgress (3): 233/920 kB | 94/139 kB | 17/69 kBProgress (3): 233/920 kB | 94/139 kB | 19/69 kBProgress (3): 249/920 kB | 94/139 kB | 19/69 kBProgress (3): 249/920 kB | 94/139 kB | 20/69 kBProgress (3): 249/920 kB | 98/139 kB | 20/69 kBProgress (3): 249/920 kB | 98/139 kB | 21/69 kBProgress (3): 249/920 kB | 98/139 kB | 23/69 kBProgress (3): 249/920 kB | 102/139 kB | 23/69 kBProgress (3): 249/920 kB | 106/139 kB | 23/69 kBProgress (4): 249/920 kB | 106/139 kB | 23/69 kB | 0.9/26 kBProgress (4): 249/920 kB | 106/139 kB | 23/69 kB | 2.3/26 kBProgress (4): 249/920 kB | 111/139 kB | 23/69 kB | 2.3/26 kBProgress (4): 265/920 kB | 111/139 kB | 23/69 kB | 2.3/26 kBProgress (4): 265/920 kB | 111/139 kB | 23/69 kB | 3.7/26 kBProgress (4): 265/920 kB | 111/139 kB | 23/69 kB | 5.0/26 kBProgress (4): 265/920 kB | 115/139 kB | 23/69 kB | 5.0/26 kBProgress (4): 265/920 kB | 115/139 kB | 23/69 kB | 6.4/26 kBProgress (4): 265/920 kB | 115/139 kB | 23/69 kB | 7.8/26 kBProgress (4): 265/920 kB | 119/139 kB | 23/69 kB | 7.8/26 kBProgress (4): 265/920 kB | 119/139 kB | 23/69 kB | 9.1/26 kBProgress (4): 265/920 kB | 119/139 kB | 23/69 kB | 11/26 kB Progress (4): 282/920 kB | 119/139 kB | 23/69 kB | 11/26 kBProgress (4): 282/920 kB | 123/139 kB | 23/69 kB | 11/26 kBProgress (4): 282/920 kB | 123/139 kB | 23/69 kB | 12/26 kBProgress (4): 282/920 kB | 128/139 kB | 23/69 kB | 12/26 kBProgress (4): 282/920 kB | 128/139 kB | 23/69 kB | 13/26 kBProgress (4): 282/920 kB | 128/139 kB | 23/69 kB | 15/26 kBProgress (4): 282/920 kB | 131/139 kB | 23/69 kB | 15/26 kBProgress (4): 282/920 kB | 135/139 kB | 23/69 kB | 15/26 kBProgress (4): 282/920 kB | 139 kB | 23/69 kB | 15/26 kB    Progress (4): 282/920 kB | 139 kB | 24/69 kB | 15/26 kBProgress (4): 282/920 kB | 139 kB | 25/69 kB | 15/26 kB                                                       Downloaded from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-core/4.0.5/jaxb-core-4.0.5.jar (139 kB at 553 kB/s)
+#39 6.902 Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-agent/1.15.11/byte-buddy-agent-1.15.11.jar
+#39 6.903 Progress (3): 298/920 kB | 25/69 kB | 15/26 kBProgress (3): 298/920 kB | 26/69 kB | 15/26 kBProgress (3): 298/920 kB | 27/69 kB | 15/26 kBProgress (3): 298/920 kB | 29/69 kB | 15/26 kBProgress (3): 314/920 kB | 29/69 kB | 15/26 kBProgress (3): 314/920 kB | 30/69 kB | 15/26 kBProgress (3): 314/920 kB | 31/69 kB | 15/26 kBProgress (3): 314/920 kB | 33/69 kB | 15/26 kBProgress (3): 331/920 kB | 33/69 kB | 15/26 kBProgress (3): 331/920 kB | 34/69 kB | 15/26 kBProgress (4): 331/920 kB | 34/69 kB | 15/26 kB | 1.4/73 kBProgress (4): 331/920 kB | 34/69 kB | 15/26 kB | 2.7/73 kBProgress (4): 331/920 kB | 34/69 kB | 15/26 kB | 4.1/73 kBProgress (4): 331/920 kB | 34/69 kB | 15/26 kB | 5.5/73 kBProgress (4): 331/920 kB | 34/69 kB | 15/26 kB | 6.8/73 kBProgress (4): 347/920 kB | 34/69 kB | 15/26 kB | 6.8/73 kBProgress (4): 347/920 kB | 34/69 kB | 15/26 kB | 8.2/73 kBProgress (4): 347/920 kB | 34/69 kB | 15/26 kB | 9.6/73 kBProgress (4): 347/920 kB | 34/69 kB | 15/26 kB | 11/73 kB Progress (4): 347/920 kB | 34/69 kB | 16/26 kB | 11/73 kBProgress (4): 347/920 kB | 34/69 kB | 16/26 kB | 12/73 kBProgress (4): 347/920 kB | 34/69 kB | 17/26 kB | 12/73 kBProgress (4): 347/920 kB | 36/69 kB | 17/26 kB | 12/73 kBProgress (4): 347/920 kB | 37/69 kB | 17/26 kB | 12/73 kBProgress (4): 347/920 kB | 37/69 kB | 19/26 kB | 12/73 kBProgress (4): 347/920 kB | 37/69 kB | 20/26 kB | 12/73 kBProgress (4): 347/920 kB | 37/69 kB | 20/26 kB | 14/73 kBProgress (4): 347/920 kB | 37/69 kB | 21/26 kB | 14/73 kBProgress (4): 347/920 kB | 37/69 kB | 21/26 kB | 15/73 kBProgress (4): 347/920 kB | 37/69 kB | 21/26 kB | 16/73 kBProgress (4): 347/920 kB | 37/69 kB | 23/26 kB | 16/73 kBProgress (4): 347/920 kB | 37/69 kB | 23/26 kB | 18/73 kBProgress (4): 347/920 kB | 37/69 kB | 24/26 kB | 18/73 kBProgress (4): 347/920 kB | 37/69 kB | 24/26 kB | 19/73 kBProgress (4): 364/920 kB | 37/69 kB | 24/26 kB | 19/73 kBProgress (4): 364/920 kB | 37/69 kB | 24/26 kB | 21/73 kBProgress (4): 364/920 kB | 37/69 kB | 26/26 kB | 21/73 kBProgress (4): 364/920 kB | 37/69 kB | 26/26 kB | 22/73 kBProgress (4): 364/920 kB | 37/69 kB | 26 kB | 22/73 kB   Progress (4): 364/920 kB | 37/69 kB | 26 kB | 23/73 kBProgress (4): 364/920 kB | 37/69 kB | 26 kB | 25/73 kBProgress (4): 364/920 kB | 38/69 kB | 26 kB | 25/73 kBProgress (4): 364/920 kB | 40/69 kB | 26 kB | 25/73 kBProgress (4): 380/920 kB | 40/69 kB | 26 kB | 25/73 kBProgress (4): 380/920 kB | 41/69 kB | 26 kB | 25/73 kBProgress (4): 380/920 kB | 41/69 kB | 26 kB | 26/73 kBProgress (4): 380/920 kB | 42/69 kB | 26 kB | 26/73 kBProgress (4): 380/920 kB | 42/69 kB | 26 kB | 27/73 kB                                                      Downloaded from central: https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar (26 kB at 95 kB/s)
+#39 6.930 Progress (3): 380/920 kB | 44/69 kB | 27/73 kBProgress (3): 380/920 kB | 44/69 kB | 29/73 kBProgress (3): 380/920 kB | 45/69 kB | 29/73 kBProgress (3): 380/920 kB | 45/69 kB | 30/73 kBProgress (3): 380/920 kB | 45/69 kB | 31/73 kBProgress (3): 380/920 kB | 46/69 kB | 31/73 kBProgress (3): 380/920 kB | 46/69 kB | 33/73 kBProgress (3): 380/920 kB | 48/69 kB | 33/73 kBProgress (3): 380/920 kB | 49/69 kB | 33/73 kBProgress (3): 380/920 kB | 49/69 kB | 34/73 kBProgress (3): 380/920 kB | 51/69 kB | 34/73 kBProgress (3): 380/920 kB | 52/69 kB | 34/73 kBProgress (3): 396/920 kB | 52/69 kB | 34/73 kBProgress (3): 396/920 kB | 52/69 kB | 36/73 kBProgress (3): 396/920 kB | 52/69 kB | 37/73 kBProgress (3): 396/920 kB | 52/69 kB | 38/73 kBProgress (4): 396/920 kB | 52/69 kB | 38/73 kB | 3.8/365 kBProgress (4): 396/920 kB | 52/69 kB | 40/73 kB | 3.8/365 kBProgress (4): 396/920 kB | 52/69 kB | 41/73 kB | 3.8/365 kBProgress (4): 396/920 kB | 52/69 kB | 42/73 kB | 3.8/365 kBProgress (4): 396/920 kB | 52/69 kB | 44/73 kB | 3.8/365 kBProgress (4): 396/920 kB | 52/69 kB | 44/73 kB | 8.0/365 kBProgress (4): 396/920 kB | 52/69 kB | 45/73 kB | 8.0/365 kBProgress (4): 396/920 kB | 52/69 kB | 45/73 kB | 12/365 kB Progress (4): 396/920 kB | 52/69 kB | 47/73 kB | 12/365 kBProgress (4): 396/920 kB | 53/69 kB | 47/73 kB | 12/365 kBProgress (4): 413/920 kB | 53/69 kB | 47/73 kB | 12/365 kBProgress (4): 413/920 kB | 53/69 kB | 47/73 kB | 16/365 kBProgress (4): 413/920 kB | 55/69 kB | 47/73 kB | 16/365 kBProgress (4): 413/920 kB | 59/69 kB | 47/73 kB | 16/365 kBProgress (4): 413/920 kB | 59/69 kB | 47/73 kB | 20/365 kBProgress (4): 413/920 kB | 59/69 kB | 48/73 kB | 20/365 kBProgress (4): 413/920 kB | 59/69 kB | 48/73 kB | 24/365 kBProgress (4): 413/920 kB | 63/69 kB | 48/73 kB | 24/365 kBProgress (4): 429/920 kB | 63/69 kB | 48/73 kB | 24/365 kBProgress (4): 429/920 kB | 63/69 kB | 49/73 kB | 24/365 kBProgress (4): 429/920 kB | 67/69 kB | 49/73 kB | 24/365 kBProgress (4): 429/920 kB | 67/69 kB | 51/73 kB | 24/365 kBProgress (4): 429/920 kB | 69 kB | 51/73 kB | 24/365 kB   Progress (4): 429/920 kB | 69 kB | 52/73 kB | 24/365 kBProgress (4): 429/920 kB | 69 kB | 53/73 kB | 24/365 kBProgress (4): 446/920 kB | 69 kB | 53/73 kB | 24/365 kBProgress (4): 446/920 kB | 69 kB | 55/73 kB | 24/365 kBProgress (4): 446/920 kB | 69 kB | 59/73 kB | 24/365 kBProgress (4): 446/920 kB | 69 kB | 59/73 kB | 29/365 kBProgress (4): 446/920 kB | 69 kB | 63/73 kB | 29/365 kBProgress (4): 462/920 kB | 69 kB | 63/73 kB | 29/365 kBProgress (4): 462/920 kB | 69 kB | 63/73 kB | 33/365 kB                                                       Downloaded from central: https://repo.maven.apache.org/maven2/com/fasterxml/classmate/1.7.0/classmate-1.7.0.jar (69 kB at 239 kB/s)
+#39 6.937 Progress (3): 462/920 kB | 67/73 kB | 33/365 kBProgress (3): 462/920 kB | 72/73 kB | 33/365 kBProgress (3): 478/920 kB | 72/73 kB | 33/365 kBProgress (3): 478/920 kB | 73 kB | 33/365 kB   Progress (3): 495/920 kB | 73 kB | 33/365 kB                                            Downloaded from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.jar (73 kB at 257 kB/s)
+#39 6.938 Progress (2): 495/920 kB | 37/365 kBProgress (2): 511/920 kB | 37/365 kBProgress (2): 511/920 kB | 41/365 kBProgress (2): 527/920 kB | 41/365 kBProgress (2): 544/920 kB | 41/365 kBProgress (2): 560/920 kB | 41/365 kBProgress (2): 560/920 kB | 45/365 kBProgress (2): 560/920 kB | 50/365 kBProgress (2): 560/920 kB | 54/365 kBProgress (2): 577/920 kB | 54/365 kBProgress (2): 577/920 kB | 58/365 kBProgress (2): 577/920 kB | 62/365 kBProgress (2): 577/920 kB | 67/365 kBProgress (2): 593/920 kB | 67/365 kBProgress (2): 593/920 kB | 71/365 kBProgress (2): 593/920 kB | 75/365 kBProgress (2): 593/920 kB | 79/365 kBProgress (2): 609/920 kB | 79/365 kBProgress (2): 609/920 kB | 84/365 kBProgress (2): 626/920 kB | 84/365 kBProgress (2): 626/920 kB | 100/365 kBProgress (2): 626/920 kB | 116/365 kBProgress (2): 642/920 kB | 116/365 kBProgress (2): 642/920 kB | 133/365 kBProgress (2): 659/920 kB | 133/365 kBProgress (2): 659/920 kB | 149/365 kBProgress (2): 675/920 kB | 149/365 kBProgress (2): 675/920 kB | 151/365 kBProgress (2): 691/920 kB | 151/365 kBProgress (2): 691/920 kB | 168/365 kBProgress (2): 708/920 kB | 168/365 kBProgress (2): 708/920 kB | 184/365 kBProgress (2): 724/920 kB | 184/365 kBProgress (2): 724/920 kB | 200/365 kBProgress (2): 740/920 kB | 200/365 kBProgress (2): 740/920 kB | 217/365 kBProgress (2): 757/920 kB | 217/365 kBProgress (2): 757/920 kB | 233/365 kBProgress (2): 773/920 kB | 233/365 kBProgress (2): 773/920 kB | 241/365 kBProgress (2): 790/920 kB | 241/365 kBProgress (2): 790/920 kB | 257/365 kBProgress (2): 806/920 kB | 257/365 kBProgress (2): 806/920 kB | 273/365 kBProgress (2): 822/920 kB | 273/365 kBProgress (2): 822/920 kB | 290/365 kBProgress (2): 839/920 kB | 290/365 kBProgress (2): 839/920 kB | 306/365 kBProgress (2): 855/920 kB | 306/365 kBProgress (2): 855/920 kB | 323/365 kBProgress (2): 872/920 kB | 323/365 kBProgress (2): 888/920 kB | 323/365 kBProgress (2): 888/920 kB | 339/365 kBProgress (2): 888/920 kB | 355/365 kBProgress (2): 904/920 kB | 355/365 kBProgress (2): 920 kB | 355/365 kB    Progress (2): 920 kB | 365 kB                                 Downloaded from central: https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.jar (920 kB at 3.1 MB/s)
+#39 6.947 Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-agent/1.15.11/byte-buddy-agent-1.15.11.jar (365 kB at 1.3 MB/s)
+#39 6.977 [INFO] 
+#39 6.978 [INFO] --- resources:3.3.1:resources (default-resources) @ product-template ---
+#39 7.220 [INFO] Copying 1 resource from src/main/resources to target/classes
+#39 7.247 [INFO] Copying 0 resource from src/main/resources to target/classes
+#39 7.249 [INFO] 
+#39 7.249 [INFO] --- compiler:3.10.1:compile (default-compile) @ product-template ---
+#39 7.506 [INFO] Changes detected - recompiling the module!
+#39 7.513 [INFO] Compiling 98 source files to /home/app/target/classes
+#39 15.08 [INFO] 
+#39 15.08 [INFO] --- resources:3.3.1:testResources (default-testResources) @ product-template ---
+#39 15.10 [INFO] Copying 1 resource from src/test/resources to target/test-classes
+#39 15.10 [INFO] 
+#39 15.10 [INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ product-template ---
+#39 15.13 [INFO] Changes detected - recompiling the module!
+#39 15.13 [INFO] Compiling 21 source files to /home/app/target/test-classes
+#39 17.69 [INFO] -------------------------------------------------------------
+#39 17.69 [ERROR] COMPILATION ERROR : 
+#39 17.69 [INFO] -------------------------------------------------------------
+#39 17.69 [ERROR] /home/app/src/test/java/ar/uba/fi/ingsoft1/product_example/ingredients/IngredientIntegrationTest.java:[58,43] unreported exception ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException; must be caught or declared to be thrown
+#39 17.69 [INFO] 1 error
+#39 17.69 [INFO] -------------------------------------------------------------
+#39 17.69 [INFO] ------------------------------------------------------------------------
+#39 17.69 [INFO] BUILD FAILURE
+#39 17.69 [INFO] ------------------------------------------------------------------------
+#39 17.69 [INFO] Total time:  14.984 s
+#39 17.70 [INFO] Finished at: 2025-11-06T01:12:36Z
+#39 17.70 [INFO] ------------------------------------------------------------------------
+#39 17.70 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:testCompile (default-testCompile) on project product-template: Compilation failure
+#39 17.70 [ERROR] /home/app/src/test/java/ar/uba/fi/ingsoft1/product_example/ingredients/IngredientIntegrationTest.java:[58,43] unreported exception ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException; must be caught or declared to be thrown
+#39 17.70 [ERROR] 
+#39 17.70 [ERROR] -> [Help 1]
+#39 17.70 [ERROR] 
+#39 17.70 [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+#39 17.70 [ERROR] Re-run Maven using the -X switch to enable full debug logging.
+#39 17.70 [ERROR] 
+#39 17.70 [ERROR] For more information about the errors and possible solutions, please read the following articles:
+#39 17.70 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+#39 ERROR: process "/bin/sh -c mvn package -DskipTests" did not complete successfully: exit code: 1
+------
+ > [backend build 6/6] RUN mvn package -DskipTests:
+17.70 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:testCompile (default-testCompile) on project product-template: Compilation failure
+17.70 [ERROR] /home/app/src/test/java/ar/uba/fi/ingsoft1/product_example/ingredients/IngredientIntegrationTest.java:[58,43] unreported exception ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException; must be caught or declared to be thrown
+17.70 [ERROR] 
+17.70 [ERROR] -> [Help 1]
+17.70 [ERROR] 
+17.70 [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+17.70 [ERROR] Re-run Maven using the -X switch to enable full debug logging.
+17.70 [ERROR] 
+17.70 [ERROR] For more information about the errors and possible solutions, please read the following articles:
+17.70 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+------
+Dockerfile:7
+
+--------------------
+
+   5 |     RUN mvn dependency:go-offline
+
+   6 |     COPY . .
+
+   7 | >>> RUN mvn package -DskipTests
+
+   8 |     
+
+   9 |     # Stage 2 (runtime): Run the jar file in a minimal environment
+
+--------------------
+
+target backend: failed to solve: process "/bin/sh -c mvn package -DskipTests" did not complete successfully: exit code: 1
+

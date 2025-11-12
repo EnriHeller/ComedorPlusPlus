@@ -5,6 +5,7 @@ export interface ProductsResponse {
   price: number;
   photo: string;
   type: string;
+  photoUrl?: string;
 }
 
 export interface ProductsReq {
@@ -28,6 +29,7 @@ export interface OrdersResponse {
   id: string;
   name: string;
   price: number | null;
+  status: string;
 }
 
 export interface OrdersReq {
@@ -44,18 +46,45 @@ export interface OrdersReq {
 
 
 export interface UserData {
-  name: string;
-  surname: string;
-  email: string;
-  pfp: string;
-  age: number;
-  gender: string;
-  address: string;
+  username?: string;
+  surname?: string;
+  email?: string;
+  photo?: string;
+  age?: number;
+  gender?: string;
+  address?: string;
 }
 
 export interface ComboProductsResponse {
-    comboId: number;
-    productId: number;
-    quantity: number;
-    productName: string;
+  comboId: number;
+  productId: number;
+  quantity: number;
+  productName: string;
+}
+
+export interface ProductIngredientResponse {
+  productId: number;
+  ingredientId: number;
+  quantity: number;
+  ingredientName: string;
+}
+
+export interface AuthFormData {
+  email: string;
+  password: string;
+
+  repeatPassword?: string;
+  nombre?: string;
+  apellido?: string;
+  edad?: string;
+  genero?: string;
+  domicilio?: string;
+  foto?: string;
+}
+
+export interface UsersResponse {
+  id: string;
+  username: string;
+  surname: string;
+  role: string;
 }

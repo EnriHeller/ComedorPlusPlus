@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -61,8 +62,36 @@ class UserService implements UserDetailsService {
     }
 
     private TokenDTO generateTokens(User user) {
-        String accessToken = jwtService.createToken(new JwtUserDetails(user.getUsername(), user.getRole()));
+        String accessToken = jwtService.createToken(new JwtUserDetails(user.getUsername(), user.getRole(), user.getId()));
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
+    }
+
+    public List<User> findAll() {
+        return userRepository.findAll();
+    }
+
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
+
+    public Optional<User> updateUser(Long id, UserUpdateDTO data) {
+        return userRepository.findById(id).map(user -> {
+            if (data.username() != null) user.setUsername(data.username());
+            if (data.surname() != null) user.setSurname(data.surname());
+            if (data.email() != null) user.setEmail(data.email());
+            if (data.age() != null) user.setAge(data.age());
+            if (data.address() != null) user.setAddress(data.address());
+            if (data.gender() != null) user.setGender(data.gender());
+            if (data.photo() != null) user.setPhoto(data.photo());
+            return userRepository.save(user);
+        });
+    }
+
+    public Optional<User> updateUserRole(Long id, String newRole) {
+        return userRepository.findById(id).map(user -> {
+            user.setRole(newRole);
+            return userRepository.save(user);
+        });
     }
 }

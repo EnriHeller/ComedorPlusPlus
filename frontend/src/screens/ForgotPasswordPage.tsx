@@ -31,17 +31,16 @@ export function ForgotPasswordPage() {
 
       if (response.ok) {
         // Respuesta exitosa
-        setMessage("Se ha enviado un enlace de recuperación a tu correo electrónico.");
+        const serverMessage = await response.text();
+        setMessage(serverMessage);
         setIsSuccess(true);
-      } else {
-        // Error del servidor
-        if (response.status === 502) {
-          setMessage("El servidor no está disponible en este momento. Intenta más tarde.");
-        } else if (response.status === 404) {
-          setMessage("No se encontró una cuenta con ese correo electrónico.");
-        } else {
-          setMessage("Ocurrió un error al procesar tu solicitud. Intenta nuevamente.");
-        }
+      }else {
+          // Error del servidor
+          if (response.status === 502) {
+            setMessage("El servidor no está disponible en este momento. Intenta más tarde.");
+          } else {
+            setMessage("Ocurrió un error al procesar tu solicitud. Intenta nuevamente.");
+          }
         setIsSuccess(false);
       }
     } catch (err) {

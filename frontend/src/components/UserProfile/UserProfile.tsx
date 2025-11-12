@@ -13,48 +13,104 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { userService } from "@/services/usersService";
+import { useUserId } from "@/utils/helpers/getRole.ts";
+import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { UserData } from "@/utils/interfaces/services.ts";
 
 export const UserProfile = () => {
   const [isEditing, setIsEditing] = useState(false);
-  const [userData, setUserData] = useState<UserData>({
-    name: "Juan",
-    surname: "Pérez",
-    email: "juan.perez@example.com",
-    pfp: "",
-    age: 28,
-    gender: "Masculino",
-    address: "Av. Corrientes 1234, CABA",
-  });
-  const [editedData, setEditedData] = useState<UserData>(userData);
+  const [userData, setUserData] = useState<UserData | undefined>();
+  const id = useUserId();
+  const getToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+  const [editedData, setEditedData] = useState<UserData | undefined>(userData);
+  const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
+
+  const getGenderLabel = (gender: string | undefined) => {
+    const genderMap: { [key: string]: string } = {
+      MALE: "Masculino",
+      FEMALE: "Femenino",
+      OTHER: "Otro",
+    };
+    return gender ? genderMap[gender] || gender : "";
+  };
+
+  const getGenderValue = (label: string) => {
+    const labelMap: { [key: string]: string } = {
+      Masculino: "MALE",
+      Femenino: "FEMALE",
+      Otro: "OTHER",
+    };
+    return labelMap[label] || label;
+  };
+
+  const fetchUser = async () => {
+    if (!id) {
+      return;
+    }
+    try {
+      const token = await getToken();
+      const res = await userService.getUserById(token, String(id));
+      const data = await handleResponse(res, (json) => json as UserData);
+      setUserData(data);
+    } catch (err) {
+      showSnackbar("No se pudieron obtener tus datos", "error", "Por favor, intente nuevamente más tarde.");
+    }
+  };
+
+  const updateUser = async () => {
+    if (!id) {
+      return;
+    }
+    try {
+      const token = await getToken();
+      const res = await userService.updateUser(token, String(id), editedData);
+      await handleResponse(res, (json) => json as UserData);
+    } catch (err) {
+      showSnackbar("No se pudieron editar tus datos", "error", "Por favor, intente nuevamente más tarde.");
+    }
+  };
+
+  useEffect(() => {
+    fetchUser();
+  }, []);
 
   const fields = [
     {
       label: "Nombre",
-      value: isEditing ? editedData.name : userData.name,
-      onChange: (e: { target: { value: string | number } }) => handleChange("name", e.target.value),
+      value: isEditing ? editedData?.username : userData?.username,
+      onChange: (e: { target: { value: string | number } }) => handleChange("username", e.target.value),
     },
     {
       label: "Apellido",
-      value: isEditing ? editedData.surname : userData.surname,
+      value: isEditing ? editedData?.surname : userData?.surname,
       onChange: (e: { target: { value: string | number } }) => handleChange("surname", e.target.value),
     },
     {
       label: "Email",
-      value: isEditing ? editedData.email : userData.email,
+      value: isEditing ? editedData?.email : userData?.email,
       onChange: (e: { target: { value: string | number } }) => handleChange("email", e.target.value),
     },
     {
       label: "Edad",
-      value: isEditing ? editedData.age : userData.age,
+      value: isEditing ? editedData?.age : userData?.age,
       onChange: (e: { target: { value: string | number } }) => handleChange("age", e.target.value),
     },
     {
       label: "Dirección",
-      value: isEditing ? editedData.address : userData.address,
+      value: isEditing ? editedData?.address : userData?.address,
       onChange: (e: { target: { value: string | number } }) => handleChange("address", e.target.value),
+    },
+    {
+      label: "Género",
+      value: isEditing ? getGenderLabel(editedData?.gender) : getGenderLabel(userData?.gender),
+      onChange: (e: { target: { value: string | number } }) => handleChange("gender", e.target.value),
+      isGender: true,
     },
   ];
 
@@ -66,6 +122,7 @@ export const UserProfile = () => {
   const handleSave = () => {
     setUserData(editedData);
     setIsEditing(false);
+    updateUser();
   };
 
   const handleCancel = () => {
@@ -82,7 +139,7 @@ export const UserProfile = () => {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setEditedData({ ...editedData, pfp: reader.result as string });
+        setEditedData({ ...editedData, photo: reader.result as string });
       };
       reader.readAsDataURL(file);
     }
@@ -98,6 +155,15 @@ export const UserProfile = () => {
         p: { xs: 2, sm: 3, md: 4 },
       }}
     >
+      <CustomSnackbar
+        description={snackBarProps.description}
+        horizontal="center"
+        message={snackBarProps.message}
+        open={snackBarProps.open}
+        type={snackBarProps.type}
+        vertical="top"
+        onClose={closeSnackbar}
+      />
       <Paper
         elevation={3}
         sx={{
@@ -180,7 +246,7 @@ export const UserProfile = () => {
         <Stack alignItems="center" mb={4}>
           <Box position="relative">
             <Avatar
-              src={isEditing ? editedData.pfp : userData.pfp}
+              src={isEditing ? editedData?.photo : userData?.photo}
               sx={{
                 width: { xs: 120, sm: 150, md: 180 },
                 height: { xs: 120, sm: 150, md: 180 },
@@ -189,8 +255,8 @@ export const UserProfile = () => {
               }}
             >
               <Typography variant="h2" color="var(--color-primary)">
-                {userData.name[0]}
-                {userData.surname[0]}
+                {userData?.username && userData?.username[0]}
+                {userData?.surname && userData?.surname[0]}
               </Typography>
             </Avatar>
 
@@ -215,82 +281,80 @@ export const UserProfile = () => {
           </Box>
 
           <Typography variant="h5" mt={2} color="var(--color-primary)" fontWeight={600}>
-            {userData.name} {userData.surname}
+            {userData?.username} {userData?.surname}
           </Typography>
           <Typography variant="body2" color="var(--color-neutral)">
-            {userData.email}
+            {userData?.email}
           </Typography>
         </Stack>
 
         <Box display="grid" gridTemplateColumns={{ xs: "1fr", sm: "1fr 1fr" }} gap={3}>
           {fields.map((field, index) => (
             <Box sx={{ xs: 12, sm: 6 }} key={index}>
-              <TextField
-                fullWidth
-                label={field.label}
-                value={field.value}
-                onChange={field.onChange}
-                disabled={!isEditing}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    "&.Mui-disabled": {
-                      bgcolor: "var(--color-light)",
+              {field.isGender && isEditing ? (
+                <FormControl
+                  fullWidth
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      "& fieldset": {
+                        borderColor: "var(--color-accent)",
+                      },
+                      "&:hover fieldset": {
+                        borderColor: "var(--color-primary)",
+                      },
+                      "&.Mui-focused fieldset": {
+                        borderColor: "var(--color-primary)",
+                      },
                     },
-                    "& fieldset": {
-                      borderColor: "var(--color-accent)",
+                    "& .MuiInputLabel-root.Mui-focused": {
+                      color: "var(--color-primary)",
                     },
-                    "&:hover fieldset": {
-                      borderColor: "var(--color-primary)",
+                  }}
+                >
+                  <InputLabel>Género</InputLabel>
+                  <Select
+                    value={getGenderLabel(editedData?.gender)}
+                    label="Género"
+                    onChange={(e) => handleChange("gender", getGenderValue(e.target.value))}
+                  >
+                    <MenuItem value="Masculino">Masculino</MenuItem>
+                    <MenuItem value="Femenino">Femenino</MenuItem>
+                    <MenuItem value="Otro">Otro</MenuItem>
+                  </Select>
+                </FormControl>
+              ) : (
+                <TextField
+                  fullWidth
+                  label={field.label}
+                  value={field.value || ""}
+                  onChange={field.onChange}
+                  disabled={!isEditing}
+                  InputLabelProps={{
+                    shrink: !isEditing || Boolean(field.value),
+                  }}
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      "&.Mui-disabled": {
+                        bgcolor: "var(--color-light)",
+                      },
+                      "& fieldset": {
+                        borderColor: "var(--color-accent)",
+                      },
+                      "&:hover fieldset": {
+                        borderColor: "var(--color-primary)",
+                      },
+                      "&.Mui-focused fieldset": {
+                        borderColor: "var(--color-primary)",
+                      },
                     },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "var(--color-primary)",
+                    "& .MuiInputLabel-root.Mui-focused": {
+                      color: "var(--color-primary)",
                     },
-                  },
-                  "& .MuiInputLabel-root.Mui-focused": {
-                    color: "var(--color-primary)",
-                  },
-                }}
-              />
+                  }}
+                />
+              )}
             </Box>
           ))}
-
-          <Box sx={{ xs: 12, sm: 6 }}>
-            <FormControl
-              fullWidth
-              disabled={!isEditing}
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  "&.Mui-disabled": {
-                    bgcolor: "var(--color-light)",
-                  },
-                  "& fieldset": {
-                    borderColor: "var(--color-accent)",
-                  },
-                  "&:hover fieldset": {
-                    borderColor: "var(--color-primary)",
-                  },
-                  "&.Mui-focused fieldset": {
-                    borderColor: "var(--color-primary)",
-                  },
-                },
-                "& .MuiInputLabel-root.Mui-focused": {
-                  color: "var(--color-primary)",
-                },
-              }}
-            >
-              <InputLabel>Género</InputLabel>
-              <Select
-                value={isEditing ? editedData.gender : userData.gender}
-                label="Género"
-                onChange={(e) => handleChange("gender", e.target.value)}
-              >
-                <MenuItem value="Masculino">Masculino</MenuItem>
-                <MenuItem value="Femenino">Femenino</MenuItem>
-                <MenuItem value="No binario">No binario</MenuItem>
-                <MenuItem value="Prefiero no decir">Prefiero no decir</MenuItem>
-              </Select>
-            </FormControl>
-          </Box>
         </Box>
       </Paper>
     </Stack>
