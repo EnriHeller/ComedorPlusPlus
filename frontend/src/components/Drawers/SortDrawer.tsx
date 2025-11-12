@@ -1,7 +1,7 @@
-import { Button, Divider, Drawer, FormControlLabel, Radio, RadioGroup } from "@mui/material";
+import { Divider, Drawer, FormControlLabel, Radio, RadioGroup } from "@mui/material";
 import { useState } from "react";
 
-import { DrawerTitle } from "@/components/Drawers/Utils.tsx";
+import {DrawerButton, DrawerTitle} from "@/components/Drawers/Utils.tsx";
 import { SortDrawerProps } from "@/utils/interfaces/components/components.ts";
 
 const SortDrawer = ({ open, onClose, onSortChange }: SortDrawerProps) => {
@@ -41,9 +41,7 @@ const SortDrawer = ({ open, onClose, onSortChange }: SortDrawerProps) => {
         ))}
       </RadioGroup>
 
-      <Button variant="contained" sx={{ mt: 3, backgroundColor: "var(--color-wine)" }} fullWidth onClick={handleApply}>
-        Aplicar orden
-      </Button>
+      <DrawerButton onClose={handleApply} title={"Ordenar"} />
     </Drawer>
   );
 };

@@ -1,4 +1,4 @@
-import { Stack, Typography } from "@mui/material";
+import {Button, Stack, Typography} from "@mui/material";
 
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
 import { DrawerTitleProps } from "@/utils/interfaces/components/components.ts";
@@ -13,3 +13,14 @@ export const DrawerTitle = ({ onClose, title }: DrawerTitleProps) => {
     </Stack>
   );
 };
+
+export const DrawerButton = ({onClose, title}: DrawerTitleProps)=> {
+    return (<Button
+        variant="contained"
+        sx={{ mt: 3, backgroundColor: "var(--color-wine)", fontFamily: "var(--font-family)", fontWeight: "400"}}
+        fullWidth
+        onClick={onClose}
+    >
+        {title}
+    </Button>)
+}
