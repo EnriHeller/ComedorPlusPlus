@@ -32,7 +32,7 @@ class ComboServiceTest {
         var combo2 = new Combo(2L, "Combo Vegano", "Desc", 300.0, null, null, null, null);
         when(comboRepository.findAll()).thenReturn(List.of(combo1, combo2));
 
-        var filter = new ComboSearchDTO("mila", 50.0, 150.0);
+        var filter = new ComboSearchDTO("mila", 50.0, 150.0, null);
         var result = comboService.getCombosByFilter(filter);
 
         assertEquals(1, result.size());

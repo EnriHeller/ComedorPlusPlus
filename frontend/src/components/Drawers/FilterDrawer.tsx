@@ -1,75 +1,101 @@
-import { Box, Button, Checkbox, Divider, Drawer, FormControlLabel } from "@mui/material";
+import { Button, Divider, Drawer, FormControlLabel, Radio, RadioGroup } from "@mui/material";
 import { useReducer } from "react";
 
 import { DrawerTitle } from "@/components/Drawers/Utils.tsx";
 import { FilterDrawerProps } from "@/utils/interfaces/components/components.ts";
 
 type Filters = {
-  vegan: boolean;
-  glutenFree: boolean;
-  promotions: boolean;
+  categories: "VEGAN" | "GLUTENFREE" | "SALADS" | ""
+  type: "PRODUCT" | "COMBO" | "";
 };
 
-const filtersReducer = (state: Filters, action: { type: keyof Filters }) => {
-  return {
-    ...state,
-    [action.type]: !state[action.type],
-  };
+type FilterAction =
+    | { type: "categories"; value: "VEGAN" | "GLUTENFREE" | "SALADS" | ""}
+    | { type: "type"; value: "PRODUCT" | "COMBO" | "" };
+
+const filtersReducer = (state: Filters, action: FilterAction): Filters => {
+    switch (action.type) {
+        case "categories":
+            return { ...state, categories: action.value };
+        case "type":
+            return { ...state, type: action.value };
+        default:
+            return state;
+    }
 };
 
 const FilterDrawer = ({ open, onClose, onApply }: FilterDrawerProps) => {
-  const [filters, dispatch] = useReducer(filtersReducer, {
-    vegan: false,
-    glutenFree: false,
-    promotions: false,
-  });
+    const [filters, dispatch] = useReducer(filtersReducer, {
+        categories: "",
+        type: ""
+    });
 
   const handleApply = () => {
     onApply(filters);
     onClose();
   };
 
-  const filterOptions = [
-    { key: "vegan", label: "Solo veganos" },
-    { key: "glutenFree", label: "Sin gluten" },
-    { key: "promotions", label: "Promociones" },
-  ];
-
   return (
-    <Drawer
-      anchor="right"
-      open={open}
-      onClose={onClose}
-      PaperProps={{
-        sx: {
-          width: { xs: "85%", sm: 360 },
-          padding: 2,
-          backgroundColor: "var(--color-cream)",
-        },
-      }}
-    >
-      <DrawerTitle onClose={onClose} title={"Filtrar por"} />
-      <Divider sx={{ mb: 2 }} />
+      <Drawer
+          anchor="right"
+          open={open}
+          onClose={onClose}
+          PaperProps={{
+              sx: {
+                  width: { xs: "85%", sm: 360 },
+                  padding: 2,
+                  backgroundColor: "var(--color-cream)",
+              },
+          }}
+      >
+          <DrawerTitle onClose={onClose} title={"Filtrar por"} />
+          <Divider sx={{ mb: 2 }} />
 
-      <Box display="flex" flexDirection="column" gap={1}>
-        {filterOptions.map((opt) => (
-          <FormControlLabel
-            key={opt.key}
-            control={
-              <Checkbox
-                checked={filters[opt.key as keyof typeof filters]}
-                onChange={() => dispatch({ type: opt.key as keyof typeof filters })}
-              />
-            }
-            label={opt.label}
-          />
-        ))}
-      </Box>
+          {/* Categorías */}
+          <RadioGroup
+              value={filters.categories}
+              onChange={(e) =>
+                  dispatch({ type: "categories", value: e.target.value as "VEGAN" | "GLUTENFREE" | "SALADS" | "" })
+              }
+          >
+              {["VEGAN", "GLUTENFREE", "SALADS"].map((cat) => (
+                  <FormControlLabel
+                      key={cat}
+                      value={cat}
+                      control={<Radio />}
+                      label={cat === "VEGAN" ? "Solo veganos" : cat === "GLUTENFREE" ? "Sin gluten" : "Ensaladas"}
+                  />
+              ))}
+          </RadioGroup>
 
-      <Button variant="contained" sx={{ mt: 3, backgroundColor: "var(--color-wine)" }} fullWidth onClick={handleApply}>
-        Aplicar filtros
-      </Button>
-    </Drawer>
+          {/* Tipo */}
+          <RadioGroup
+              value={filters.type}
+              onChange={(e) =>
+                  dispatch({ type: "type", value: e.target.value as "PRODUCT" | "COMBO" | "" })
+              }
+          >
+              {["PRODUCT", "COMBO"].map((t) => (
+                  <FormControlLabel
+                      key={t}
+                      value={t}
+                      control={<Radio />}
+                      label={t === "PRODUCT" ? "Producto" : "Combo"}
+                  />
+              ))}
+          </RadioGroup>
+
+          <Button
+              variant="contained"
+              sx={{ mt: 3, backgroundColor: "var(--color-wine)" }}
+              fullWidth
+              onClick={() => {
+                  handleApply()
+              }}
+          >
+              Aplicar filtros
+          </Button>
+      </Drawer>
   );
 };
 

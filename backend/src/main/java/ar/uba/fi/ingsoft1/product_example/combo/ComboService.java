@@ -25,6 +25,7 @@ class ComboService {
                 .filter(c -> filter.minPrice() == null || c.getPrice() >= filter.minPrice())
                 .filter(c -> filter.maxPrice() == null || c.getPrice() <= filter.maxPrice())
                 .filter(c -> filter.name() == null || c.getName().toLowerCase().contains(filter.name().toLowerCase()))
+                .sorted((c1, c2) -> applySorting(c1, c2, filter.sort()))
                 .map(ComboDTO::new).toList();
     }
 
@@ -58,6 +59,18 @@ class ComboService {
 
         // Ahora borrar el combo
         comboRepository.deleteById(id);
+    }
+
+    private int applySorting(Combo c1, Combo c2, String sort) {
+        if (sort == null) return 0;
+
+        return switch (sort) {
+            case "price_asc" -> Double.compare(c1.getPrice(), c2.getPrice());
+            case "price_desc" -> Double.compare(c1.getPrice(), c2.getPrice());
+            case "name_asc" -> c1.getName().compareToIgnoreCase(c2.getName());
+            case "name_desc" -> c1.getName().compareToIgnoreCase(c2.getName());
+            default -> 0;
+        };
     }
 
 }

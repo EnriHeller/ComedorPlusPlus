@@ -10,8 +10,6 @@ import { CartButton } from "@/components/ProductCard/CartButton.tsx";
 import ProductCard from "@/components/ProductCard/ProductCard.tsx";
 import SearchBar from "@/components/SearchBar/SearchBar.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
-import { combosService } from "@/services/CombosService.ts";
-import { productsService } from "@/services/ProductService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { useDebounce } from "@/utils/helpers/useDeboucedSearch.ts";
@@ -19,6 +17,7 @@ import { ProductsResponse } from "@/utils/interfaces/services.ts";
 
 import ModalConfigs from "../CustomModal/ModalConfigs";
 import { ProductModal } from "../ProductModal/ProductModal";
+import {itemsService} from "@/services/ItemsService.ts";
 
 const MenuModule = () => {
   const [products, setProducts] = useState<ProductsResponse[] | undefined>(undefined);
@@ -51,22 +50,9 @@ const MenuModule = () => {
       const query = params.toString() ? `?${params.toString()}` : "";
 
       const token = await getToken();
-      const [productsRes, combosRes] = await Promise.all([
-        productsService.getProducts(token, query),
-        combosService.getCombos(token, query),
-      ]);
-
-      const fetchedProducts = (await handleResponse(productsRes, (json) => json as ProductsResponse[]))?.map((p) => ({
-        ...p,
-        _category: "product",
-      }));
-
-      const fetchedCombos = (await handleResponse(combosRes, (json) => json as ProductsResponse[]))?.map((c) => ({
-        ...c,
-        _category: "combo",
-      }));
-
-      setProducts([...(fetchedProducts ?? []), ...(fetchedCombos ?? [])]);
+      const items = await itemsService.getItems(token, query);
+      const data = await handleResponse(items, (json) => json as ProductsResponse[])
+      setProducts(data);
     } catch (error) {
       showSnackbar("No se pudieron cargar los productos", "error", "Por favor, intente nuevamente más tarde.");
     }
@@ -206,7 +192,7 @@ const MenuModule = () => {
             description={selectedProduct.description}
             setSelectedProduct={setSelectedProduct}
             type={selectedProduct.type}
-            productType={selectedProduct._category}
+            productType={selectedProduct.itemType}
           />
         )}
       </Stack>
