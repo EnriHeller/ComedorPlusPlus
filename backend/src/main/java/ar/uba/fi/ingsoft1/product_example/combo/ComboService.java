@@ -52,15 +52,11 @@ class ComboService {
             throw new ItemNotFoundException("Combo not found", id);
         }
 
-        // Verificar si el combo tiene órdenes asociadas
         if (!orderComboRepository.findByCombo_Id(id).isEmpty()) {
             throw new IllegalStateException("No se puede eliminar el combo porque está en pedidos existentes");
         }
 
-        // Borrar manualmente los productos del combo primero
         comboProductRepository.deleteByComboId(id);
-
-        // Ahora borrar el combo
         comboRepository.deleteById(id);
     }
 
@@ -74,6 +70,7 @@ class ComboService {
             case "name_desc" -> c1.getName().compareToIgnoreCase(c2.getName());
             default -> 0;
         };
+    }
     
     public Optional<ComboDTO> addTagCombo(Long comboId, Long tagId) {
         return comboRepository.findById(comboId).flatMap(combo ->
@@ -94,4 +91,4 @@ class ComboService {
     }
 
 }
-}
+
