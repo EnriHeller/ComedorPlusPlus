@@ -1,12 +1,17 @@
 package ar.uba.fi.ingsoft1.product_example.items;
 
 import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionSummaryDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;
 import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @MappedSuperclass
@@ -50,5 +55,39 @@ public abstract class Item implements PricedEntity {
         this.price = price;
         this.photo = photo;
         this.photoUrl = photoUrl;
+    }
+
+    public List<PromotionSummaryDTO> collectTagPromotions(List<PromotionItems> tagPromos) {
+        return tagPromos.stream()
+                .filter(p -> this.getTags().stream().anyMatch(t -> t.getId().equals(p.getItemId())))
+                .map(p -> new PromotionSummaryDTO(p.getPromotion().getName()))
+                .distinct()
+                .toList();
+    }
+
+    public List<PromotionSummaryDTO> collectPromotions(
+            Map<Long, List<PromotionSummaryDTO>> directPromos,
+            List<PromotionItems> tagPromos
+    ) {
+        List<PromotionSummaryDTO> promos = new ArrayList<>();
+        promos.addAll(directPromos.getOrDefault(getId(), List.of()));
+        promos.addAll(collectTagPromotions(tagPromos));
+        return promos.stream().distinct().toList();
+    }
+
+    public abstract ItemDTO toDTOWithPromotions(
+            Map<Long, List<PromotionSummaryDTO>> directPromos,
+            List<PromotionItems> tagPromos
+    );
+
+    public boolean matchesFilter(ItemSearchDTO filter) {
+        if (filter == null) return true;
+
+        boolean matchesName = filter.name() == null || this.matchesName(filter.name());
+        boolean matchesMinPrice = filter.minPrice() == null || this.getPrice() >= filter.minPrice();
+        boolean matchesMaxPrice = filter.maxPrice() == null || this.getPrice() <= filter.maxPrice();
+        boolean matchesType = filter.type() == null || filter.type() == getItemType();
+
+        return matchesName && matchesMinPrice && matchesMaxPrice && matchesType;
     }
 }

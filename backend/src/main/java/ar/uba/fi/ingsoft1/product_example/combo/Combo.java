@@ -3,15 +3,17 @@ package ar.uba.fi.ingsoft1.product_example.combo;
 import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderCombo;
 import ar.uba.fi.ingsoft1.product_example.items.Item;
+import ar.uba.fi.ingsoft1.product_example.items.ItemDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionSummaryDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;
 import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Data
@@ -30,7 +32,7 @@ public class Combo extends Item {
         return ItemType.COMBO;
     }
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "combo_tag",
             joinColumns = @JoinColumn(name = "combo_id"),
@@ -41,5 +43,12 @@ public class Combo extends Item {
     public Combo(String name, String description, Double price, String photo, String photoUrl) {
         super(name, description, price, photo, photoUrl);
     }
+
+    @Override
+    public ItemDTO toDTOWithPromotions(Map<Long, List<PromotionSummaryDTO>> directPromos, List<PromotionItems> tagPromos) {
+        List<PromotionSummaryDTO> allPromos = collectPromotions(directPromos, tagPromos);
+        return ItemDTO.fromCombo(this).withPromotions(allPromos);
+    }
+
 }
 
