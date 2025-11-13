@@ -60,7 +60,7 @@ public abstract class Item implements PricedEntity {
     public List<PromotionSummaryDTO> collectTagPromotions(List<PromotionItems> tagPromos) {
         return tagPromos.stream()
                 .filter(p -> this.getTags().stream().anyMatch(t -> t.getId().equals(p.getItemId())))
-                .map(p -> new PromotionSummaryDTO(p.getPromotion().getName()))
+                .map(p -> new PromotionSummaryDTO(p.getPromotion().getName(), p.getPromotion().isExpired()))
                 .distinct()
                 .toList();
     }

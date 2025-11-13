@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItem;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItem;
 import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
 import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -45,10 +46,18 @@ public class Cart {
         this.comboItems = new HashSet<>();
     }
 
-    public Double getTotalPrice() {
-        return Stream.concat(productItems.stream(), comboItems.stream())
-                .mapToDouble(PricedItem::getSubtotal)
-                .sum();
+    public Double getTotalPrice(List<Promotion> activePromotions) {
+        List<PricedItem> allItems = Stream.concat(productItems.stream(), comboItems.stream())
+                .toList();
+
+        List<PricedItem> promoItems = new ArrayList<>(allItems);
+
+        double total = 0;
+        for (PricedItem item : allItems) {
+            total += item.getSubtotal(promoItems, activePromotions);
+        }
+
+        return total;
     }
 
     public void clear() {

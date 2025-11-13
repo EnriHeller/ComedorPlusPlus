@@ -61,4 +61,16 @@ public class Promotion {
         this.expiration = this.expirationType.build(expirationValue);
     }
 
+    @Transient
+    public PromotionsStrategy getStrategy() {
+        if (type == null) return null;
+
+        switch (type) {
+            case DISCOUNT: return new Discount(params);
+            case NXM:      return new NxM(params);
+            case GIFT:     return new FreeItem(params);
+            default: throw new IllegalStateException("Unknown promotion type: " + type);
+        }
+    }
+
 }

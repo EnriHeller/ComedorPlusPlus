@@ -5,6 +5,8 @@ import ar.uba.fi.ingsoft1.product_example.cartProductItem.*;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -22,11 +24,15 @@ public class CartService {
     private final ComboRepository comboRepository;
     private final CartProductItemRepository cartProductItemRepository;
     private final CartComboItemRepository cartComboItemRepository;
+    private final PromotionService promotionService;
 
     public CartDTO createCart(CartCreateDTO data) {
-        var cart = data.asCart(userRepository::getReferenceById);
-        return new CartDTO(cartRepository.save(cart));
+        Cart cart = data.asCart(userRepository::getReferenceById);
+        cartRepository.save(cart);
+        List<Promotion> activePromotions = promotionService.getActivePromotions();
+        return new CartDTO(cart, activePromotions);
     }
+
 
     public CartProductItemDTO createCartProductItem(CartProductItemCreateDTO data) {
         var entity = data.asCartProductItem(
@@ -47,7 +53,10 @@ public class CartService {
     public List<CartDTO> searchCarts(CartSearchDTO filters) {
         Long userId = filters.userId().orElse(null);
         var carts = cartRepository.findAllByUserId(userId);
-        return carts.stream().map(CartDTO::new).toList();
+        List<Promotion> activePromotions = promotionService.getActivePromotions();
+        return carts.stream()
+                .map(cart -> new CartDTO(cart, activePromotions))
+                .toList();
     }
 
     public List<CartProductItemDTO> searchCartProductItems(CartProductItemSearchDTO filters) {

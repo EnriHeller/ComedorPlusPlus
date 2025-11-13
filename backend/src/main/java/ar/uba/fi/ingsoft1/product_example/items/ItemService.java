@@ -26,7 +26,7 @@ public class ItemService {
                 .stream()
                 .collect(Collectors.groupingBy(
                         PromotionItems::getItemId,
-                        Collectors.mapping(pi -> new PromotionSummaryDTO(pi.getPromotion().getName()), Collectors.toList())
+                        Collectors.mapping(pi -> new PromotionSummaryDTO(pi.getPromotion().getName(), pi.getPromotion().isExpired()), Collectors.toList())
                 ));
 
         Map<Long, List<PromotionSummaryDTO>> comboDirectPromos = promotionItemsRepository
@@ -34,7 +34,7 @@ public class ItemService {
                 .stream()
                 .collect(Collectors.groupingBy(
                         PromotionItems::getItemId,
-                        Collectors.mapping(pi -> new PromotionSummaryDTO(pi.getPromotion().getName()), Collectors.toList())
+                        Collectors.mapping(pi -> new PromotionSummaryDTO(pi.getPromotion().getName(), pi.getPromotion().isExpired()), Collectors.toList())
                 ));
 
         List<PromotionItems> tagPromos = promotionItemsRepository.findByItemType(ItemType.TAG);

@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,12 @@ public class PromotionService {
             throw new ItemNotFoundException("Promotion not found", id);
         }
         promotionRepository.deleteById(id);
+    }
+
+    public List<Promotion> getActivePromotions() {
+        return promotionRepository.findAll().stream()
+                .filter(promo -> !promo.isExpired())
+                .toList();
     }
 
 }
