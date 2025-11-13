@@ -6,6 +6,7 @@ export interface ProductsResponse {
   photo: string;
   type: string;
   photoUrl?: string;
+  itemType: string;
 }
 
 export interface ProductsReq {

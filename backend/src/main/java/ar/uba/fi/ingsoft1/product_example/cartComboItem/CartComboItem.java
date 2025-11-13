@@ -4,13 +4,14 @@ import ar.uba.fi.ingsoft1.product_example.cart.Cart;
 import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
 import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+
+import java.util.List;
 
 @Entity
 @Data
@@ -42,10 +43,6 @@ public class CartComboItem implements PricedItem {
 
     public PricedEntity getEntity() {
         return combo;
-    }
-
-    public Double getSubtotal() {
-        return combo.getPrice() * quantity;
     }
 
 }

@@ -1,0 +1,93 @@
+package ar.uba.fi.ingsoft1.product_example.items;
+
+import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionSummaryDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;
+import ar.uba.fi.ingsoft1.product_example.tag.Tag;
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+@MappedSuperclass
+@Data
+@NoArgsConstructor
+public abstract class Item implements PricedEntity {
+
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    private String name;
+    private String description;
+    private Double price;
+
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    private String photo;
+
+    private String photoUrl;
+
+    public abstract Set<Tag> getTags();
+
+    public void addTag(Tag tag) {
+        getTags().add(tag);
+    }
+
+    public void removeTag(Tag tag) {
+        getTags().remove(tag);
+    }
+
+    public boolean matchesName(String filter) {
+        return name != null && name.toLowerCase().contains(filter.toLowerCase());
+    }
+
+    public abstract ItemType getItemType();
+
+    public Item(String name, String description, Double price, String photo, String photoUrl) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.photo = photo;
+        this.photoUrl = photoUrl;
+    }
+
+    public List<PromotionSummaryDTO> collectTagPromotions(List<PromotionItems> tagPromos) {
+        return tagPromos.stream()
+                .filter(p -> this.getTags().stream().anyMatch(t -> t.getId().equals(p.getItemId())))
+                .map(p -> new PromotionSummaryDTO(p.getPromotion().getName(), p.getPromotion().isExpired()))
+                .distinct()
+                .toList();
+    }
+
+    public List<PromotionSummaryDTO> collectPromotions(
+            Map<Long, List<PromotionSummaryDTO>> directPromos,
+            List<PromotionItems> tagPromos
+    ) {
+        List<PromotionSummaryDTO> promos = new ArrayList<>();
+        promos.addAll(directPromos.getOrDefault(getId(), List.of()));
+        promos.addAll(collectTagPromotions(tagPromos));
+        return promos.stream().distinct().toList();
+    }
+
+    public abstract ItemDTO toDTOWithPromotions(
+            Map<Long, List<PromotionSummaryDTO>> directPromos,
+            List<PromotionItems> tagPromos
+    );
+
+    public boolean matchesFilter(ItemSearchDTO filter) {
+        if (filter == null) return true;
+
+        boolean matchesName = filter.name() == null || this.matchesName(filter.name());
+        boolean matchesMinPrice = filter.minPrice() == null || this.getPrice() >= filter.minPrice();
+        boolean matchesMaxPrice = filter.maxPrice() == null || this.getPrice() <= filter.maxPrice();
+        boolean matchesType = filter.type() == null || filter.type() == getItemType();
+
+        return matchesName && matchesMinPrice && matchesMaxPrice && matchesType;
+    }
+}
