@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.products.ProductDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -63,6 +64,17 @@ class ComboRestController {
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
+    }
+
+    @PatchMapping("/{comboId}/tags/{tagId}")
+    public Optional<ComboDTO> addTag(@PathVariable Long comboId, @PathVariable Long tagId) {
+        return comboService.addTagCombo(comboId, tagId);
+    }
+
+    @DeleteMapping("/{comboId}/tags/{tagId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeTag(@PathVariable Long comboId, @PathVariable Long tagId) {
+        comboService.removeTagCombo(comboId, tagId);
     }
 
 }

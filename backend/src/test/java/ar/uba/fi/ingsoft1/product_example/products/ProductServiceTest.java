@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 
+import ar.uba.fi.ingsoft1.product_example.tag.TagRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,7 @@ class ProductServiceTest {
 
     private ProductRepository productRepository;
     private ProductIngredientRepository productIngredientRepository;
+    private TagRepository tagRepository;
     private ProductService productService;
 
     private static final long ID = 1L;
@@ -37,7 +39,7 @@ class ProductServiceTest {
         savedProduct.setId(ID);
         when(productRepository.save(any(Product.class))).thenReturn(savedProduct);
 
-        productService = new ProductService(productRepository, productIngredientRepository);
+        productService = new ProductService(productRepository, tagRepository, productIngredientRepository);
     }
 
     @Test
