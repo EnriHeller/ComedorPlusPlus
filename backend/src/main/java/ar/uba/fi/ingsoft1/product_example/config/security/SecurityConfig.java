@@ -69,6 +69,7 @@ public class SecurityConfig {
                         .requestMatchers("/brands/**").authenticated()
                         .requestMatchers("/products/**").authenticated()
                         .requestMatchers("/users/**").authenticated()
+                        .requestMatchers("/promotions/**").authenticated()
                         .anyRequest().denyAll())
                 .sessionManagement(
                         sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

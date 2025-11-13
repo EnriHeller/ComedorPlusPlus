@@ -35,14 +35,14 @@ public class Promotion {
     @OneToMany(mappedBy = "promotion", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PromotionItems> items = new ArrayList<>();
 
-
     @Transient
     private Expiration expiration;
 
-    public void initExpiration() {
-        this.expiration = (expirationType != null)
-                ? expirationType.build(expirationValue)
-                : null;
+    @PostLoad
+    public void postLoad() {
+        if (expirationType != null && expirationValue != null) {
+            this.expiration = expirationType.build(expirationValue);
+        }
     }
 
     public boolean isExpired() {
@@ -58,7 +58,7 @@ public class Promotion {
         this.expirationValue = expirationValue;
         this.photo = photo;
         this.photoUrl = photoUrl;
-        initExpiration();
+        this.expiration = this.expirationType.build(expirationValue);
     }
 
 }

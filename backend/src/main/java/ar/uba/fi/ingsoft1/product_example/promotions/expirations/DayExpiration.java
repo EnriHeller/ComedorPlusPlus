@@ -1,14 +1,20 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.expirations;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.Date;
 
 public class DayExpiration implements Expiration {
     private DayOfWeek dayOfWeek;
 
-    public DayExpiration(DayOfWeek dayOfWeek) {
-        this.dayOfWeek = dayOfWeek;
+    public DayExpiration(Date date) {
+        LocalDate localDate = date.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+
+        this.dayOfWeek = localDate.getDayOfWeek();
     }
 
     public boolean isExpired() {

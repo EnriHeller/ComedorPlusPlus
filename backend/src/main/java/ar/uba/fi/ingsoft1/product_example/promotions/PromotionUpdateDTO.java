@@ -8,37 +8,35 @@ import ar.uba.fi.ingsoft1.product_example.promotions.promotionItems.PromotionIte
 
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 public record PromotionUpdateDTO(
-        Optional<String> name,
-        Optional<String> description,
-        Optional<PromotionType> type,
-        Optional<String> params,
-        Optional<ExpirationType> expirationType,
-        Optional<Date> expirationValue,
-        Optional<String> photo,
-        Optional<String> photoUrl,
-        Optional<List<PromotionItemsDTO>> items
+        String name,
+        String description,
+        PromotionType type,
+        String params,
+        ExpirationType expirationType,
+        Date expirationValue,
+        String photo,
+        String photoUrl,
+        List<PromotionItemsDTO> items
 ) {
-
     public Promotion applyTo(Promotion promotion) {
-        name.ifPresent(promotion::setName);
-        photo.ifPresent(promotion::setPhoto);
-        description.ifPresent(promotion::setDescription);
-        type.ifPresent(promotion::setType);
-        params.ifPresent(promotion::setParams);
-        expirationType.ifPresent(promotion::setExpirationType);
-        expirationValue.ifPresent(promotion::setExpirationValue);
-        photoUrl.ifPresent(promotion::setPhotoUrl);
-        items.ifPresent(newItems -> {
+        if (name != null) promotion.setName(name);
+        if (description != null) promotion.setDescription(description);
+        if (type != null) promotion.setType(type);
+        if (params != null) promotion.setParams(params);
+        if (expirationType != null) promotion.setExpirationType(expirationType);
+        if (expirationValue != null) promotion.setExpirationValue(expirationValue);
+        if (photo != null) promotion.setPhoto(photo);
+        if (photoUrl != null) promotion.setPhotoUrl(photoUrl);
+        if (items != null) {
             promotion.getItems().clear();
-            for (PromotionItemsDTO itemDto : newItems) {
+            for (PromotionItemsDTO itemDto : items) {
                 promotion.getItems().add(
                         new PromotionItems(promotion, itemDto.itemId(), itemDto.itemType())
                 );
             }
-        });
+        }
         return promotion;
     }
 }

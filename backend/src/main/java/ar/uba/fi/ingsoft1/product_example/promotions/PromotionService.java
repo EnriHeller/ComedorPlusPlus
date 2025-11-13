@@ -2,12 +2,10 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;
-import ar.uba.fi.ingsoft1.product_example.promotions.promotionItems.PromotionItemsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,15 +14,12 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class PromotionService {
     private final PromotionRepository promotionRepository;
-    private final PromotionItemsRepository promotionItemsRepository;
 
     public PromotionDTO create(PromotionCreateDTO data) {
         var promo = data.asPromotion();
-
         for (var itemDto : data.items()) {
-            promo.getItems().add(new PromotionItems(promo, itemDto.itemId(), itemDto.itemType()));
+            promo.getItems().add(itemDto.asPromotionItems(promo));
         }
-
         promotionRepository.save(promo);
         return new PromotionDTO(promo);
     }

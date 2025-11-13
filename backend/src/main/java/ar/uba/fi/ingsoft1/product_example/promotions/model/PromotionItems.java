@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -16,6 +17,7 @@ public class PromotionItems {
 
     @ManyToOne
     @JoinColumn(name = "promo_id")
+    @JsonIgnore
     private Promotion promotion;
     private Long itemId;
 

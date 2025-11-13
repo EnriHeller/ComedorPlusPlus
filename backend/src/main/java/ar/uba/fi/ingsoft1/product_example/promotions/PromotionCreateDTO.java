@@ -3,7 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 import ar.uba.fi.ingsoft1.product_example.promotions.expirations.ExpirationType;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionType;
-import ar.uba.fi.ingsoft1.product_example.promotions.promotionItems.PromotionItemsDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.promotionItems.PromotionItemsCreateDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.NonNull;
@@ -18,7 +18,7 @@ public record PromotionCreateDTO(
         @NotNull String params,
         @NotNull ExpirationType expirationType,
         @NotNull Date expirationValue,
-        @NotNull List<PromotionItemsDTO> items,
+        @NotNull List<PromotionItemsCreateDTO> items,
 
         String photo,
         String photoUrl
