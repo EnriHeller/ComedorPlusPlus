@@ -4,6 +4,9 @@ import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionSummaryDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;
+import ar.uba.fi.ingsoft1.product_example.promotions.promotionItems.PromotionItemsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +19,7 @@ import java.util.stream.Stream;
 public class ItemService {
     private final ProductRepository productRepository;
     private final ComboRepository comboRepository;
+    private final PromotionItemsRepository promotionItemsRepository;
 
     public List<ItemDTO> getItems(ItemSearchDTO filter) {
         var allItems = Stream.concat(
@@ -31,9 +35,34 @@ public class ItemService {
                                 || filter.type() == ItemType.COMBO && i instanceof Combo);
 
         var dtos = filtered.map(item -> {
-            if (item instanceof Product p) return ItemDTO.fromProduct(p);
-            else if (item instanceof Combo c) return ItemDTO.fromCombo(c);
-            else throw new IllegalStateException("Tipo desconocido: " + item.getClass());
+            ItemDTO dto;
+
+            if (item instanceof Product p)
+                dto = ItemDTO.fromProduct(p);
+            else if (item instanceof Combo c)
+                dto = ItemDTO.fromCombo(c);
+            else
+                throw new IllegalStateException("Unknown type: " + item.getClass());
+
+            var promoItems = promotionItemsRepository.findByItemIdAndItemType(dto.id(), dto.itemType());
+
+            var promos = promoItems.stream()
+                    .map(pi -> new PromotionSummaryDTO(
+                            pi.getPromotion().getName()
+                    ))
+                    .toList();
+
+            return new ItemDTO(
+                    dto.id(),
+                    dto.name(),
+                    dto.price(),
+                    dto.description(),
+                    dto.photoUrl(),
+                    dto.photo(),
+                    dto.itemType(),
+                    dto.type(),
+                    promos
+            );
         });
 
         if (filter.sort() != null) {
