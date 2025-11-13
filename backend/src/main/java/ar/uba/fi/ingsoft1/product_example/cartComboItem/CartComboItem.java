@@ -44,6 +44,7 @@ public class CartComboItem implements PricedItem {
         return combo;
     }
 
+    // tocar esto
     public Double getSubtotal() {
         return combo.getPrice() * quantity;
     }

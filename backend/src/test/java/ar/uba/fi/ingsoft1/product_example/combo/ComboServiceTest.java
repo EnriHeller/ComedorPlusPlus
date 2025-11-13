@@ -31,8 +31,11 @@ class ComboServiceTest {
 
     @Test
     void getCombosByFilter_FiltersByNameAndPrice() {
-        var combo1 = new Combo(1L, "Combo Milanesa", "Desc", 100.0, null, null, null, null, null);
-        var combo2 = new Combo(2L, "Combo Vegano", "Desc", 300.0, null, null, null, null, null);
+        var combo1 = new Combo("Combo Milanesa", "Desc", 100.0, null, null);
+        combo1.setId(1L);
+
+        var combo2 = new Combo("Combo Vegano", "Desc", 300.0, null, null);
+        combo2.setId(2L);
         when(comboRepository.findAll()).thenReturn(List.of(combo1, combo2));
 
         var filter = new ComboSearchDTO("mila", 50.0, 150.0, null);
@@ -58,7 +61,8 @@ class ComboServiceTest {
 
     @Test
     void updateCombo_UpdatesExistingEntity() throws ItemNotFoundException {
-        var existing = new Combo(1L, "Combo Día", "Desc", 250.0, null, null, null, null, null);
+        var existing = new Combo("Combo Día", "Desc", 250.0, null, null);
+        existing.setId(1L);
         when(comboRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(comboRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
