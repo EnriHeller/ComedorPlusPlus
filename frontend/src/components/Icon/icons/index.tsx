@@ -14,3 +14,6 @@ export { default as Lock } from "./lock";
 export { default as Trash } from "./trash";
 export { default as Minus } from "./minus";
 export { default as ArrowLeft } from "./arrowLeft";
+export { default as Filter } from "./filter";
+export { default as Sort } from "./sort";
+export { default as Bell } from "./bell";

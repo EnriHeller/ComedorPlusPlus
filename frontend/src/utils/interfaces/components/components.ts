@@ -147,3 +147,20 @@ export interface SelectableCellProps<T extends Record<string, any>> {
   getStyles?: (value: string) => { bg: string; border: string; hover: string; shadow: string };
   currentLabel?: string;
 }
+
+export interface SortDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  onSortChange: (sort: string) => void;
+}
+
+export interface FilterDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  onApply: (filters: any) => void;
+}
+
+export interface DrawerTitleProps {
+  onClose: () => void;
+  title: string;
+}
