@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 
 @Validated
-record ComboCreateDTO(
+public record ComboCreateDTO(
         @NotBlank @NonNull String name,
         @NonNull String description,
         @PositiveOrZero @NotNull Double price,

@@ -3,21 +3,18 @@ package ar.uba.fi.ingsoft1.product_example.user;
 import java.util.Collection;
 import java.util.List;
 
-import lombok.Getter;
+import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
 import lombok.NoArgsConstructor;
+import lombok.Getter;
 import lombok.Setter;
 
 @Entity(name = "users")
+@Getter
+@Setter
 @NoArgsConstructor
 public class User implements UserDetails, UserCredentials {
 
@@ -41,7 +38,7 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = true)
     private String address;
 
-    @Column(nullable = true)
+    @Column(name = "photo", columnDefinition = "text", nullable = true)
     private String photo;
 
     @Setter

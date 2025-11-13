@@ -29,8 +29,6 @@ public class OpenApiConfiguration {
         return openApi -> {
             var tags = new HashSet<String>();
 
-            // Iterate over what spring calls controllers (OpenAPI paths) and paths (OpenAPI
-            // operations)
             for (var entry : openApi.getPaths().entrySet()) {
                 for (var operation : entry.getValue().readOperations()) {
                     tags.addAll(operation.getTags());

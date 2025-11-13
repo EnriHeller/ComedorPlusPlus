@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.email;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,34 +26,30 @@ public class EmailController {
     private final PasswordTokenRepository tokenRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    
+    @Value("${app.frontend.base-url}")
+    private String frontendBaseUrl;
 
     @PostMapping("/forgot-password")
     @ResponseStatus(HttpStatus.OK)
     public String forgotPassword(@RequestBody Map<String, String> body) {
         String email = body.get("email");
-        String frontendBaseUrl = body.get("frontendBaseUrl");
 
         // Validar que el usuario existe antes de enviar el correo
         Optional<User> userOpt = userRepository.findByEmail(email);
-        if (userOpt.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "No se encontró una cuenta con ese correo electrónico");
-        }
 
-        // Veo de sacar esto despues
-        if (frontendBaseUrl != null && frontendBaseUrl.endsWith("/api")) {
-            frontendBaseUrl = frontendBaseUrl.substring(0, frontendBaseUrl.length() - 4);
-        }
-
-        PasswordResetToken token = new PasswordResetToken(email);
+        if (!userOpt.isEmpty()) {
+            PasswordResetToken token = new PasswordResetToken(email);
         tokenRepository.save(token);
 
-        String resetLink = frontendBaseUrl + "/reset-password?token=" + token.getToken();
-        String subject = "Restablecer contraseña";
-        String message = "Hacé clic para cambiar tu contraseña: " + resetLink;
+            String resetLink = frontendBaseUrl + "/reset-password?token=" + token.getToken();
+            String subject = "Restablecer contraseña";
+            String message = "Hacé clic para cambiar tu contraseña: " + resetLink;
 
-        emailService.sendEmail(email, subject, message);
-        return "Correo enviado a " + email;
+            emailService.sendEmail(email, subject, message);
+        }
+
+        return "De exístir cuenta con el email ingresado, recibirá un correo con instrucciones de restablecimiento. Verifique su casilla.";
     }
 
     @PostMapping("/reset-password")

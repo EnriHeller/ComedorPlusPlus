@@ -3,21 +3,22 @@ import { useLocation } from "wouter";
 
 import AsideButton from "@/components/AsideButton/AsideButton.tsx";
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
-import { IconName } from "@/components/Icon/Icon.tsx";
 import { useToken } from "@/services/TokenContext.tsx";
 import { MENU_BUTTONS } from "@/utils/constants/MenuButtons.ts";
 import { USER_ROLES, UserRoleKey } from "@/utils/constants/UserRoles.ts";
+import { LOGGED_OUT_STATUS, useUserRole } from "@/utils/helpers/getRole.ts";
+import { IconName } from "@/utils/interfaces/components/icons.ts";
 
 import logo from "../../media/pictures/logo.png";
 
 const AsideBar = ({ mobile }: any) => {
   const [, setPath] = useLocation();
-  const [tokenState, setTokenState] = useToken();
-  const roleKey = tokenState.state === "LOGGED_IN" ? tokenState.tokens.role : USER_ROLES.NONE.key;
+  const [, setTokenState] = useToken();
+  const roleKey = useUserRole();
   const roleLabel = Object.values(USER_ROLES).find((r) => r.key === roleKey)?.label ?? "Sin Rol";
 
   const handleLogOut = () => {
-    setTokenState({ state: "LOGGED_OUT" });
+    setTokenState({ state: LOGGED_OUT_STATUS });
   };
 
   return (

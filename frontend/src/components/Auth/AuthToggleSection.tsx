@@ -1,48 +1,28 @@
-import { AuthLogo } from './AuthLogo';
+import { AuthToggleSectionProps } from "@/utils/interfaces/components/components.ts";
 
-interface AuthToggleSectionProps {
-  title: string;
-  buttonText: string;
-  isButtonVisible: boolean;
-  isLogoVisible: boolean;
-  isTitleVisible: boolean;
-  onToggle: () => void;
-}
+import { AuthLogo } from "./AuthLogo";
 
-export function AuthToggleSection({ 
-  title, 
-  buttonText, 
-  isButtonVisible, 
+export function AuthToggleSection({
+  title,
+  buttonText,
+  isButtonVisible,
   isLogoVisible,
   isTitleVisible,
-  onToggle 
+  onToggle,
 }: AuthToggleSectionProps) {
   return (
     <div className="auth-toggle-container">
       <AuthLogo isVisible={isLogoVisible} />
-      
 
       <div className="auth-info">
-
-        <div 
-          className="auth-title-container"
-          style={{ display: isTitleVisible ? 'block' : 'none' }}
-        >
+        <div className="auth-title-container" style={{ display: isTitleVisible ? "block" : "none" }}>
           {title}
         </div>
 
-        <button 
-            className="toggle-button" 
-            onClick={onToggle}
-            style={{ display: isButtonVisible ? 'block' : 'none' }}
-        >
-        
-            {buttonText}
+        <button className="toggle-button" onClick={onToggle} style={{ display: isButtonVisible ? "block" : "none" }}>
+          {buttonText}
         </button>
-
       </div>
-
-
     </div>
   );
 }

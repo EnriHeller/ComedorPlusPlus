@@ -1,8 +1,8 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-
-import java.util.List;
-import java.util.Optional;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/products")
@@ -47,7 +47,8 @@ class ProductRestController {
     }
 
     @PatchMapping("/{id}")
-    public Optional<ProductDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductUpdateDTO data) {
+    public Optional<ProductDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductUpdateDTO data)
+            throws ItemNotFoundException {
         return productService.updateProduct(id, data);
     }
 

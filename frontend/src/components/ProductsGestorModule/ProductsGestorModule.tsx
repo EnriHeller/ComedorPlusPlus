@@ -8,6 +8,8 @@ import { GestorModuleProps } from "@/utils/interfaces/components/tables.ts";
 
 export const GestorModule: FC<GestorModuleProps> = ({ data, columns, name, setOpenCreateModal, openCreateModal }) => {
   const isOrdersPage = name === "pedidos";
+  const isEmployeesPage = name == "empleados";
+  const showButton = !isEmployeesPage && !isOrdersPage
   return (
     <Stack
       className="tableContainer"
@@ -29,7 +31,7 @@ export const GestorModule: FC<GestorModuleProps> = ({ data, columns, name, setOp
           {`Gestionar ${name}`}
         </Typography>
       </Box>
-      {!isOrdersPage && (
+      {showButton && (
         <Box display="flex" justifyContent="center" width="100%">
           <Button
             variant="contained"

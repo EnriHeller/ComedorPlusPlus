@@ -1,13 +1,14 @@
 package ar.uba.fi.ingsoft1.product_example.OrderProduct;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @Transactional
@@ -31,10 +32,9 @@ class OrderProductService {
         return orderProductRepository.findByOrder_Name(name).stream().map(OrderProductDTO::new).toList();
     }
 
-    public OrderProductDTO getByIds(Long orderId, Long productId) throws ItemNotFoundException {
+    public List<OrderProductDTO> getByIds(Long orderId, Long productId) {
         var id = new OrderProductPK(orderId, productId);
-        var op = orderProductRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("OrderProduct", id));
-        return new OrderProductDTO(op);
+        return orderProductRepository.findById(id).map(OrderProductDTO::new).stream().toList();
     }
 
     public OrderProductDTO update(Long orderId, Long productId, OrderProductUpdateDTO data)
