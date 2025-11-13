@@ -47,4 +47,18 @@ public record ItemDTO(
         return new ItemDTO(c.getId(), c.getName(), c.getPrice(), c.getDescription(), c.getPhotoUrl(), c.getPhoto(), ItemType.COMBO, null, null);
     }
 
+    public ItemDTO withPromotions(List<PromotionSummaryDTO> promotions) {
+        return new ItemDTO(
+                this.id,
+                this.name,
+                this.price,
+                this.description,
+                this.photoUrl,
+                this.photo,
+                this.itemType,
+                this.type,
+                promotions
+        );
+    }
+
 }

@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface PromotionItemsRepository extends JpaRepository<PromotionItems, Long> {
-    List<PromotionItems> findByItemIdAndItemType(Long itemId, ItemType itemType);
+    List<PromotionItems> findByItemType(ItemType itemType);
 }

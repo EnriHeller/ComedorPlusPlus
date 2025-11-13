@@ -28,6 +28,7 @@ public class Combo implements PricedEntity {
     private String description;
     private Double price;
     @Lob
+    @Basic(fetch = FetchType.LAZY)
     private String photo;
     private String photoUrl;
 

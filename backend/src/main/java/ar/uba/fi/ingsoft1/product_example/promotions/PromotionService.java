@@ -1,7 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +16,7 @@ public class PromotionService {
 
     public PromotionDTO create(PromotionCreateDTO data) {
         var promo = data.asPromotion();
-        for (var itemDto : data.items()) {
-            promo.getItems().add(itemDto.asPromotionItems(promo));
-        }
+        data.items().forEach(i -> promo.getItems().add(i.asPromotionItems(promo)));
         promotionRepository.save(promo);
         return new PromotionDTO(promo);
     }

@@ -28,6 +28,7 @@ public class Product implements PricedEntity {
     private Integer stock;
 
     @Lob
+    @Basic(fetch = FetchType.LAZY)
     private String photo;
 
     private String description;
