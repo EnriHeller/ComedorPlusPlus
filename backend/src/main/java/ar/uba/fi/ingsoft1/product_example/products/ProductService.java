@@ -46,8 +46,6 @@ class ProductService {
         if (!productRepository.existsById(id)) {
             throw new ItemNotFoundException("Product not found", id);
         }
-        // Eliminar manualmente los ProductIngredients para evitar
-        // ConcurrentModificationException
         productIngredientRepository.deleteByProductId(id);
         productRepository.deleteById(id);
     }
