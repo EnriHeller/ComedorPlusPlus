@@ -3,12 +3,14 @@ package ar.uba.fi.ingsoft1.product_example.combo;
 import java.util.List;
 import java.util.Optional;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.tag.TagRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProductRepository;
 import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderComboRepository;
-import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -17,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 class ComboService {
 
     private final ComboRepository comboRepository;
+    private final TagRepository tagRepository;
     private final OrderComboRepository orderComboRepository;
     private final ComboProductRepository comboProductRepository;
 
@@ -58,6 +61,24 @@ class ComboService {
 
         // Ahora borrar el combo
         comboRepository.deleteById(id);
+    }
+
+    public Optional<ComboDTO> addTagCombo(Long comboId, Long tagId) {
+        return comboRepository.findById(comboId).flatMap(combo ->
+                tagRepository.findById(tagId).map(tag -> {
+                    combo.addTag(tag);
+                    return new ComboDTO(comboRepository.save(combo));
+                })
+        );
+    }
+
+    public Optional<ComboDTO> removeTagCombo(Long comboId, Long tagId) {
+        return comboRepository.findById(comboId).flatMap(combo ->
+                tagRepository.findById(tagId).map(tag -> {
+                    combo.removeTag(tag);
+                    return new ComboDTO(comboRepository.save(combo));
+                })
+        );
     }
 
 }

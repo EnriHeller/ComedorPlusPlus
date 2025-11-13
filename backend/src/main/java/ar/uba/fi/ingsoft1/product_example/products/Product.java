@@ -3,6 +3,8 @@ package ar.uba.fi.ingsoft1.product_example.products;
 import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.OrderProduct.OrderProduct;
 import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
+import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
+import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,7 +17,7 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Product {
+public class Product implements PricedEntity {
 
     @Id
     @GeneratedValue
@@ -46,6 +48,14 @@ public class Product {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OrderProduct> orderProduct = new HashSet<>();
 
+    @ManyToMany
+    @JoinTable(
+            name = "product_tag",
+            joinColumns = @JoinColumn(name = "product_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private Set<Tag> tags = new HashSet<>();
+
     public Product(String name, Integer stock, String photo, String description, Double price, ProductType type, String photoUrl) {
         this.name = name;
         this.stock = stock;
@@ -54,5 +64,12 @@ public class Product {
         this.price = price;
         this.type = type;
         this.photoUrl = photoUrl;
+    }
+    public void addTag(Tag tag) {
+        tags.add(tag);
+    }
+
+    public void removeTag(Tag tag) {
+        tags.remove(tag);
     }
 }
