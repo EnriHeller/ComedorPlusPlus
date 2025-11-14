@@ -146,6 +146,45 @@
 			</configuration>
 			</plugin>
 
+			<plugin>
+      <groupId>org.jacoco</groupId>
+      <artifactId>jacoco-maven-plugin</artifactId>
+      <version>0.8.11</version>
+
+      <!-- 💡 Acá va la configuración -->
+      <configuration>
+        <dataFile>target/jacoco.exec</dataFile>
+        <outputDirectory>target/site/jacoco</outputDirectory>
+        <reports>
+          <report>XML</report>
+          <report>HTML</report>
+        </reports>
+		<excludes>
+			<exclude>**/lombok/**/*.class</exclude>
+			<exclude>**/*$*</exclude> <!-- Clases internas -->
+    	</excludes>
+      </configuration>
+
+      <executions>
+        <!-- Activa el agente JaCoCo para los tests -->
+        <execution>
+          <goals>
+            <goal>prepare-agent</goal>
+          </goals>
+        </execution>
+
+        <!-- Genera el reporte después de los tests -->
+        <execution>
+          <id>report</id>
+          <phase>test</phase>
+          <goals>
+            <goal>report</goal>
+          </goals>
+        </execution>
+      </executions>
+		</plugin>
+
+
 		</plugins>
 	</build>
 
