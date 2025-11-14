@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import ar.uba.fi.ingsoft1.product_example.payments.strategy.PaymentStrategy;
+import ar.uba.fi.ingsoft1.product_example.payments.PaymentStrategy;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
 
