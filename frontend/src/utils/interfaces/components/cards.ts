@@ -29,5 +29,5 @@ export interface ProductModalProps extends ProductCardProps {
   description: string;
   open: boolean;
   setSelectedProduct: (product: any) => void;
-  productType: "product" | "combo" | "promo";
+  productType: "PRODUCT" | "COMBO" | "PROMO";
 }

@@ -6,6 +6,7 @@ export interface ProductsResponse {
   photo: string;
   type: string;
   photoUrl?: string;
+  itemType: string;
 }
 
 export interface ProductsReq {
@@ -87,4 +88,48 @@ export interface UsersResponse {
   username: string;
   surname: string;
   role: string;
+}
+
+export interface CartProductItem {
+    id: number;
+    name: string;
+    price: number;
+    quantity: number;
+    subtotal: number;
+}
+
+export interface CartComboItem {
+    id: number;
+    name: string;
+    price: number;
+    quantity: number;
+    subtotal: number;
+}
+
+export interface Cart {
+    id: number;
+    totalPrice: number;
+    products: CartProductItem[];
+    combos: CartComboItem[];
+}
+
+export interface CartCreateReq {
+    userId: number;
+}
+
+export interface CartProductItemCreateReq {
+    cartId: number;
+    productId: number;
+    quantity: number;
+}
+
+export interface CartComboItemCreateReq {
+    cartId: number;
+    comboId: number;
+    quantity: number;
+}
+
+export interface TagResponse {
+    id: string,
+    name: string,
 }

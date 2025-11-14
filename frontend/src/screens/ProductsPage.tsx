@@ -18,7 +18,7 @@ import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/cards.ts";
-import { ProductsResponse } from "@/utils/interfaces/services";
+import {ProductsResponse} from "@/utils/interfaces/services";
 
 export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product>();

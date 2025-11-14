@@ -7,8 +7,7 @@ class ProductService extends Service {
     super(BASE_API_URL || "", {});
   }
 
-  async getProducts(token: string, nameFilter?: string): Promise<Response> {
-    const params = nameFilter ? `?name=${encodeURIComponent(nameFilter)}` : "";
+  async getProducts(token: string, params: string = ""): Promise<Response> {
     return this.request("GET", `/products${params}`, token);
   }
 
@@ -22,6 +21,10 @@ class ProductService extends Service {
 
   async editProduct(token: string, id: string, product: ProductsReq) {
     return this.request("PATCH", `/products/${id}`, token, product);
+  }
+
+  async addTag(token: string, id: string, idTag: string) {
+      return this.request("PATCH", `/products/${id}/tags/${idTag}`, token);
   }
 }
 

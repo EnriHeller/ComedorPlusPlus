@@ -4,7 +4,7 @@ import React from "react";
 import { LoginRequest } from "@/models/Login.ts";
 import { ModalType } from "@/utils/constants/mappings.ts";
 import { IconName } from "@/utils/interfaces/components/icons.ts";
-import { IngredientsResponse, ProductsResponse } from "@/utils/interfaces/services.ts";
+import {IngredientsResponse, ProductsResponse, TagResponse} from "@/utils/interfaces/services.ts";
 
 export interface SearchBarProps {
   placeholder?: string;
@@ -146,4 +146,22 @@ export interface SelectableCellProps<T extends Record<string, any>> {
   onSelect: (id: string, newValue: string) => void;
   getStyles?: (value: string) => { bg: string; border: string; hover: string; shadow: string };
   currentLabel?: string;
+}
+
+export interface SortDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  onSortChange: (sort: string) => void;
+}
+
+export interface FilterDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  onApply: (filters: any) => void;
+  categories: TagResponse[]
+}
+
+export interface DrawerTitleProps {
+  onClose: () => void;
+  title: string;
 }

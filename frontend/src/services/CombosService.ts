@@ -7,8 +7,7 @@ class CombosService extends Service {
     super(BASE_API_URL || "", {});
   }
 
-  async getCombos(token: string, nameFilter?: string): Promise<Response> {
-    const params = nameFilter ? `?name=${encodeURIComponent(nameFilter)}` : "";
+  async getCombos(token: string, params: string = ""): Promise<Response> {
     return this.request("GET", `/combos${params}`, token);
   }
 
@@ -44,6 +43,10 @@ class CombosService extends Service {
     };
     return this.request("POST", `/combos-products/batch`, token, body);
   }
+
+    async addTag(token: string, id: string, idTag: string) {
+        return this.request("PATCH", `/combos/${id}/tags/${idTag}`, token);
+    }
 }
 
 export const combosService = new CombosService();
