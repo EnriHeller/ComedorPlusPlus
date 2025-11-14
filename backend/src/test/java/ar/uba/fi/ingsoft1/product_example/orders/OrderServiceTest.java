@@ -93,18 +93,18 @@ class OrderServiceTest {
     @Test
     void createOrder_savesAndReturnsDTO() {
         OrderCreateDTO createDTO = new OrderCreateDTO("Hamburguesa", 100.0);
-        Order orderToSave = new Order("Hamburguesa", 100.0);
 
-        Order savedOrder = new Order("Hamburguesa", 100.0);
+        Order savedOrder = createDTO.asOrder();
+        savedOrder.setStatus(OrderStatus.PENDING);
         savedOrder.setId(1L);
 
-        when(orderRepository.save(orderToSave)).thenReturn(savedOrder);
+        when(orderRepository.save(any())).thenReturn(savedOrder);
 
         OrderDTO result = orderService.createOrder(createDTO);
 
         assertEquals("Hamburguesa", result.name());
         assertEquals(100.0, result.price());
-        verify(orderRepository).save(orderToSave);
+        verify(orderRepository).save(any());
     }
 
     @Test

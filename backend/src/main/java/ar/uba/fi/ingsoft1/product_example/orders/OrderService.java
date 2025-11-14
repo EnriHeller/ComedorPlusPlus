@@ -26,8 +26,7 @@ class OrderService {
     public OrderDTO createOrder(OrderCreateDTO dto) {
         Order order = dto.asOrder();
         order.setStatus(OrderStatus.PENDING);
-        orderRepository.save(order);
-        return new OrderDTO(order);
+        return new OrderDTO(orderRepository.save(order));
     }
 
 
