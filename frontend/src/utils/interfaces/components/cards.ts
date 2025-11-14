@@ -1,4 +1,5 @@
 import { UserRoleKey } from "@/utils/constants/UserRoles.ts";
+import {PromoProduct} from "@/utils/interfaces/services.ts";
 
 export interface Ingredient {
   id: number;
@@ -19,6 +20,7 @@ export interface Product {
   price: string;
   photo: string;
   type: string;
+  promotions: PromoProduct[]
 }
 
 export interface ProductCardProps extends Product {

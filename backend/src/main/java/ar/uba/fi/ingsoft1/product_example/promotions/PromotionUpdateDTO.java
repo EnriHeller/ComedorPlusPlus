@@ -6,7 +6,6 @@ import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionType;
 import ar.uba.fi.ingsoft1.product_example.promotions.promotionItems.PromotionItemsDTO;
 
-import java.util.Date;
 import java.util.List;
 
 public record PromotionUpdateDTO(
@@ -15,7 +14,7 @@ public record PromotionUpdateDTO(
         PromotionType type,
         String params,
         ExpirationType expirationType,
-        Date expirationValue,
+        String expirationValue,
         String photo,
         String photoUrl,
         List<PromotionItemsDTO> items
