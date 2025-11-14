@@ -202,6 +202,7 @@ const MenuModule = () => {
                   name={product.name}
                   price={String(product.price)}
                   photo={product.photo}
+                  promotions={product.promotions}
                   type={product.type}
                   setOpenModal={() => {
                     setSelectedProduct(product);
@@ -224,6 +225,7 @@ const MenuModule = () => {
             description={selectedProduct.description}
             setSelectedProduct={setSelectedProduct}
             type={selectedProduct.type}
+            promotions={selectedProduct.promotions}
             productType={selectedProduct.itemType}
           />
         )}

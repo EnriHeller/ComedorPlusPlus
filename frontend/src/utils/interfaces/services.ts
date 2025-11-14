@@ -12,7 +12,7 @@ export interface ProductsResponse {
   promotions: PromoProduct[]
 }
 
-interface PromoProduct {
+export interface PromoProduct {
     name: string,
     isExpired: boolean
 }
