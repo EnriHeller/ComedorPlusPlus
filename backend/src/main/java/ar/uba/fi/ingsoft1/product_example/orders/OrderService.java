@@ -23,10 +23,12 @@ class OrderService {
         return orderRepository.findById(id).map(OrderDTO::new);
     }
 
-    public OrderDTO createOrder(OrderCreateDTO data) {
-        var order = data.asOrder();
+    public OrderDTO createOrder(OrderCreateDTO dto) {
+        Order order = dto.asOrder();
+        order.setStatus(OrderStatus.PENDING);
         return new OrderDTO(orderRepository.save(order));
     }
+
 
     public Optional<OrderDTO> updateOrder(Long id, OrderUpdateDTO update) throws ItemNotFoundException {
         if (!orderRepository.existsById(id)) {
