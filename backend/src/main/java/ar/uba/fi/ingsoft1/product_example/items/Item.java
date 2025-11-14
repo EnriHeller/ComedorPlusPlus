@@ -87,7 +87,9 @@ public abstract class Item implements PricedEntity {
         boolean matchesMinPrice = filter.minPrice() == null || this.getPrice() >= filter.minPrice();
         boolean matchesMaxPrice = filter.maxPrice() == null || this.getPrice() <= filter.maxPrice();
         boolean matchesType = filter.type() == null || filter.type() == getItemType();
+        boolean matchesCategories = filter.categories() == null || filter.categories().isEmpty() ||
+                        this.getTags().stream().anyMatch(t -> filter.categories().contains(t.getId()));
 
-        return matchesName && matchesMinPrice && matchesMaxPrice && matchesType;
+        return matchesName && matchesMinPrice && matchesMaxPrice && matchesType && matchesCategories;
     }
 }
