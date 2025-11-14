@@ -1,5 +1,5 @@
 import { Box, Stack } from "@mui/material";
-import { useEffect, useState } from "react";
+import {useEffect, useMemo, useState} from "react";
 
 import PromoCarousel from "@/components/Carousel/PromoCarousel.tsx";
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
@@ -13,13 +13,14 @@ import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { useDebounce } from "@/utils/helpers/useDeboucedSearch.ts";
-import {ProductsResponse, TagResponse} from "@/utils/interfaces/services.ts";
+import {ProductsResponse, PromotionRes, TagResponse} from "@/utils/interfaces/services.ts";
 
 import ModalConfigs from "../CustomModal/ModalConfigs";
 import { ProductModal } from "../ProductModal/ProductModal";
 import {itemsService} from "@/services/ItemsService.ts";
 import {fetchDataWithSnackbar} from "@/utils/helpers/fetchData.ts";
 import {tagsService} from "@/services/tagsService.ts";
+import {promotionService} from "@/services/PromotionsService.ts";
 
 const MenuModule = () => {
   const [products, setProducts] = useState<ProductsResponse[] | undefined>(undefined);
@@ -37,8 +38,18 @@ const MenuModule = () => {
   const { Modals } = ModalConfigs();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
+  const [promos, setPromos] = useState<PromotionRes[] | undefined>(undefined);
 
-    const fetchTags = async () =>
+  const fetchPromos = async () => fetchDataWithSnackbar<PromotionRes>(
+        getToken,
+        handleResponse,
+        (token) => promotionService.getPromotions(token),
+        setPromos,
+        showSnackbar,
+        "No se pudieron obtener las promociones",
+  );
+
+  const fetchTags = async () =>
         fetchDataWithSnackbar<TagResponse>(
             getToken,
             handleResponse,
@@ -71,10 +82,15 @@ const MenuModule = () => {
     }
   };
 
+    const activePromos = useMemo(
+        () => promos?.filter((promo) => !promo.isExpired) ?? [],
+        [promos]
+    );
 
 
   useEffect(() => {
     fetchTags();
+    fetchPromos();
     fetchData();
   }, [debouncedSearch, filters, sort]);
 
@@ -158,12 +174,12 @@ const MenuModule = () => {
             <CartDrawer open={cartOpen} onClose={() => setCartOpen(!cartOpen)} />
           </Stack>
 
-          {/* Carrusel */}
-          <Box sx={{ width: "100%", marginBottom: "0.5rem" }}>
-            <PromoCarousel promotions={[]} />
-          </Box>
+            {activePromos.length > 0 && (
+                <Box sx={{ width: "100%", marginBottom: "0.5rem" }}>
+                    <PromoCarousel promos={activePromos} />
+                </Box>
+            )}
 
-          {/* Grid de productos  */}
           <Box
             sx={{
               display: "grid",
