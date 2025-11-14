@@ -12,13 +12,11 @@ public class DateExpiration implements Expiration {
     private Date expDate;
 
     public DateExpiration(String value) {
-        // 1) Primero intentar ISO-8601
         try {
             this.expDate = Date.from(Instant.parse(value));
             return;
         } catch (Exception ignore) {}
 
-        // 2) Intentar formato flexible tipo "2025-11-17 20:12:14.08" o ".8" o ".123"
         try {
             DateTimeFormatter FLEXIBLE = new DateTimeFormatterBuilder()
                     .appendPattern("yyyy-MM-dd HH:mm:ss")
