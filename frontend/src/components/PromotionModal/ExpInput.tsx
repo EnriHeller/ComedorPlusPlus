@@ -23,13 +23,13 @@ export const ExpirationInput = ({ expType, expirationValue, setExpirationValue }
                     onChange={setExpirationValue}
                     label="Día"
                     options={[
-                        { value: "MON", label: "Lunes" },
-                        { value: "TUE", label: "Martes" },
-                        { value: "WED", label: "Miércoles" },
-                        { value: "THU", label: "Jueves" },
-                        { value: "FRI", label: "Viernes" },
-                        { value: "SAT", label: "Sábado" },
-                        { value: "SUN", label: "Domingo" },
+                        { value: "MONDAY", label: "Lunes" },
+                        { value: "TUESDAY", label: "Martes" },
+                        { value: "WEDNESDAY", label: "Miércoles" },
+                        { value: "THURSDAY", label: "Jueves" },
+                        { value: "FRIDAY", label: "Viernes" },
+                        { value: "SATURDAY", label: "Sábado" },
+                        { value: "SUNDAY", label: "Domingo" },
                     ]}
                 />
             );
