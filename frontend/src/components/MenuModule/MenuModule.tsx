@@ -13,7 +13,7 @@ import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { useDebounce } from "@/utils/helpers/useDeboucedSearch.ts";
-import {OrdersResponse, ProductsResponse, TagResponse} from "@/utils/interfaces/services.ts";
+import {ProductsResponse, TagResponse} from "@/utils/interfaces/services.ts";
 
 import ModalConfigs from "../CustomModal/ModalConfigs";
 import { ProductModal } from "../ProductModal/ProductModal";
@@ -39,7 +39,7 @@ const MenuModule = () => {
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
 
     const fetchTags = async () =>
-        fetchDataWithSnackbar<OrdersResponse>(
+        fetchDataWithSnackbar<TagResponse>(
             getToken,
             handleResponse,
             (token) => tagsService.getTags(token),

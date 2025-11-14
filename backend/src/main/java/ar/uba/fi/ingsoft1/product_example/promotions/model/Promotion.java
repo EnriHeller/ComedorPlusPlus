@@ -27,7 +27,7 @@ public class Promotion {
 
     @Enumerated(EnumType.STRING)
     private ExpirationType expirationType;
-    private Date expirationValue;
+    private String expirationValue;
 
     private String photo;
     private String photoUrl;
@@ -49,7 +49,7 @@ public class Promotion {
         return expiration != null && expiration.isExpired();
     }
 
-    public Promotion(String name, String description, PromotionType type, String params, ExpirationType expirationType, Date expirationValue, String photo, String photoUrl) {
+    public Promotion(String name, String description, PromotionType type, String params, ExpirationType expirationType, String expirationValue, String photo, String photoUrl) {
         this.name = name;
         this.description = description;
         this.type = type;

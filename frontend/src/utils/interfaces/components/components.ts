@@ -165,3 +165,10 @@ export interface DrawerTitleProps {
   onClose: () => void;
   title: string;
 }
+
+export interface PromotionModalProps {
+    setOpenModal: (open: boolean) => void,
+    open: boolean,
+    isCreate: boolean,
+    showSnackbar: (msg: string, type: SnackType, desc: string) => void;
+}

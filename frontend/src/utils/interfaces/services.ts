@@ -1,3 +1,5 @@
+import {ExpType, ItemType, PromoType} from "@/utils/constants/mappings.ts";
+
 export interface ProductsResponse {
   id: number;
   name: string;
@@ -7,6 +9,12 @@ export interface ProductsResponse {
   type: string;
   photoUrl?: string;
   itemType: string;
+  promotions: PromoProduct[]
+}
+
+interface PromoProduct {
+    name: string,
+    isExpired: boolean
 }
 
 export interface ProductsReq {
@@ -125,4 +133,29 @@ export interface CartComboItemCreateReq {
 export interface TagResponse {
     id: string,
     name: string,
+}
+
+export interface PromotionReq {
+    name: string,
+    photo: File,
+    photoUrl: string,
+    description: string,
+    params: string,
+    type: PromoType,
+    expirationType: ExpType,
+    expirationValue: string,
+    items: {
+        itemId: string,
+        itemType: ItemType
+    }[]
+}
+
+export interface PromotionRes {
+    id: string,
+    name: string,
+    description: string,
+    type: PromoType,
+    photo: string,
+    photoUrl: string,
+    isExpired: boolean
 }

@@ -17,7 +17,7 @@ public record PromotionCreateDTO(
         @NotNull PromotionType type,
         @NotNull String params,
         @NotNull ExpirationType expirationType,
-        @NotNull Date expirationValue,
+        @NotNull String expirationValue,
         @NotNull List<PromotionItemsCreateDTO> items,
 
         String photo,

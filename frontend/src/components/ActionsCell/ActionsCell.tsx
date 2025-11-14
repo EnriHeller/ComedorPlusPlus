@@ -40,7 +40,7 @@ export const ActionsCell = ({ row, handleDelete, setSelectedProduct, setOpenEMod
                 anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
                 transformOrigin={{ vertical: 'top', horizontal: 'left' }}
             >
-                <MenuItem onClick={handleEdit}>Editar</MenuItem>
+                {setOpenEModal && <MenuItem onClick={handleEdit}>Editar</MenuItem>}
                 <MenuItem onClick={handleRemove}>Eliminar</MenuItem>
                 { aggProducts && (<MenuItem onClick={handleAddProduct}>Agregar producto</MenuItem>)}
             </Menu>
