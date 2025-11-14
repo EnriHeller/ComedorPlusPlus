@@ -40,17 +40,14 @@ export const UnifiedSelector = ({ label, value, onChange }: UnifiedSelectorProps
         fetchData();
     }, []);
 
-    // Siempre string para que MUI matchee bien
     const internalValue = value ? String(value.itemId) : "";
 
-    // Normalizamos items
     const mappedItems = items.map((i) => ({
         id: String(i.id),
         name: i.name,
         type: i.itemType === "PRODUCT" ? ItemType.PRODUCT : ItemType.COMBO
     }));
 
-    // Normalizamos categorias
     const mappedCategories = categories.map((c) => ({
         id: String(c.id),
         name: c.name,
@@ -59,7 +56,6 @@ export const UnifiedSelector = ({ label, value, onChange }: UnifiedSelectorProps
 
     const allOptions = [...mappedItems, ...mappedCategories];
 
-    // Mapeo para lookup
     const allMap = new Map<string, { id: string; name: string; type: ItemType }>();
     allOptions.forEach((i) => allMap.set(i.id, i));
 

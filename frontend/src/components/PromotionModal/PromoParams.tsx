@@ -40,6 +40,7 @@ export const PromoParams = ({ promoType, params, setParams }: PromoParamsProps) 
             }));
             setItems(mappedItems);
         } catch {
+            // intentionally empty
         }
     };
 
