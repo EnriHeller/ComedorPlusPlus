@@ -43,6 +43,10 @@ class CombosService extends Service {
     };
     return this.request("POST", `/combos-products/batch`, token, body);
   }
+
+    async addTag(token: string, id: string, idTag: string) {
+        return this.request("PATCH", `/combos/${id}/tags/${idTag}`, token);
+    }
 }
 
 export const combosService = new CombosService();

@@ -1,5 +1,5 @@
 import {Box, Checkbox, Divider, Drawer, FormControlLabel } from "@mui/material";
-import { useReducer } from "react";
+import {useReducer} from "react";
 
 import {DrawerButton, DrawerTitle} from "@/components/Drawers/Utils.tsx";
 import { FilterDrawerProps } from "@/utils/interfaces/components/components.ts";
@@ -29,7 +29,7 @@ const filtersReducer = (state: Filters, action: FilterAction): Filters => {
     }
 };
 
-const FilterDrawer = ({ open, onClose, onApply }: FilterDrawerProps) => {
+const FilterDrawer = ({ open, onClose, onApply, categories }: FilterDrawerProps) => {
     const [filters, dispatch] = useReducer(filtersReducer, {
         categories: [],
         type: "",
@@ -57,16 +57,16 @@ const FilterDrawer = ({ open, onClose, onApply }: FilterDrawerProps) => {
             <Divider sx={{ mb: 2 }} />
 
             <Box display="flex" flexDirection="column" gap={1} mb={2}>
-                {["VEGAN", "GLUTENFREE", "SALADS"].map((cat) => (
+                {categories.map((cat) => (
                     <FormControlLabel
-                        key={cat}
+                        key={cat.id}
                         control={
                             <Checkbox
-                                checked={filters.categories.includes(cat)}
-                                onChange={() => dispatch({ type: "categories", value: cat })}
+                                checked={filters.categories.includes(cat.id)}
+                                onChange={() => dispatch({ type: "categories", value: cat.id })}
                             />
                         }
-                        label={cat === "VEGAN" ? "Solo veganos" : cat === "GLUTENFREE" ? "Sin gluten" : "Ensaladas"}
+                        label={cat.name}
                     />
                 ))}
             </Box>

@@ -22,6 +22,10 @@ class ProductService extends Service {
   async editProduct(token: string, id: string, product: ProductsReq) {
     return this.request("PATCH", `/products/${id}`, token, product);
   }
+
+  async addTag(token: string, id: string, idTag: string) {
+      return this.request("PATCH", `/products/${id}/tags/${idTag}`, token);
+  }
 }
 
 export const productsService = new ProductService();

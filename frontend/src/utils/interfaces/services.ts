@@ -121,3 +121,8 @@ export interface CartComboItemCreateReq {
     comboId: number;
     quantity: number;
 }
+
+export interface TagResponse {
+    id: string,
+    name: string,
+}

@@ -13,14 +13,17 @@ import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { useDebounce } from "@/utils/helpers/useDeboucedSearch.ts";
-import { ProductsResponse } from "@/utils/interfaces/services.ts";
+import {OrdersResponse, ProductsResponse, TagResponse} from "@/utils/interfaces/services.ts";
 
 import ModalConfigs from "../CustomModal/ModalConfigs";
 import { ProductModal } from "../ProductModal/ProductModal";
 import {itemsService} from "@/services/ItemsService.ts";
+import {fetchDataWithSnackbar} from "@/utils/helpers/fetchData.ts";
+import {tagsService} from "@/services/tagsService.ts";
 
 const MenuModule = () => {
   const [products, setProducts] = useState<ProductsResponse[] | undefined>(undefined);
+  const [categories, setCategories] = useState<TagResponse[] | undefined>(undefined);
   const [cartOpen, setCartOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
@@ -34,6 +37,16 @@ const MenuModule = () => {
   const { Modals } = ModalConfigs();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
+
+    const fetchTags = async () =>
+        fetchDataWithSnackbar<OrdersResponse>(
+            getToken,
+            handleResponse,
+            (token) => tagsService.getTags(token),
+            setCategories,
+            showSnackbar,
+            "No se pudieron obtener las categorías",
+        );
 
   const fetchData = async () => {
     try {
@@ -58,7 +71,10 @@ const MenuModule = () => {
     }
   };
 
+
+
   useEffect(() => {
+    fetchTags();
     fetchData();
   }, [debouncedSearch, filters, sort]);
 
@@ -202,6 +218,7 @@ const MenuModule = () => {
         onApply={(filters) => {
           setFilters(filters);
         }}
+        categories={categories || []}
       />
 
       <SortDrawer
