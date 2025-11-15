@@ -1,8 +1,7 @@
 /* AuthPage CSS - Animated Slider Auth Form */
 
 /* Eliminar scroll global */
-html,
-body {
+html, body {
   overflow-x: hidden;
   overflow-y: hidden;
   margin: 0;
@@ -34,7 +33,7 @@ body {
   flex-direction: column;
 }
 
-/* Logo dentro de cada contenedor violeta */
+/* Logo */
 .auth-header-logo {
   text-align: center;
   margin-bottom: 15px;
@@ -55,53 +54,28 @@ body {
   line-height: 1.3;
 }
 
-/* Forgot Password Page Specific Styling */
-.forgot-password-page .auth-header-logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  margin-top: 20px;
-  margin-bottom: 15px;
-}
-
-.forgot-password-page .auth-header-logo .auth-logo {
-  width: 180px;
-  height: auto;
-  margin-bottom: 8px;
-}
-
-.forgot-password-page .auth-header-logo .auth-logo-text {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--color-light);
-  margin: 0;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* Contenedor principal de botones toggle */
+/* Contenedor principal */
 .auth-container {
   width: 60vw;
-  height: 50vh;
+  height: 60vh;
   background: var(--color-primary);
   color: var(--color-light);
   display: flex;
   justify-content: space-between;
   position: relative;
-  margin-top: 20px;
+  border-radius: 30px;
 }
 
+/* Toggle container */
 .auth-toggle-container {
   width: 50%;
   height: 100%;
   display: flex;
-  justify-content: space-around;
+  justify-content: center;
   align-items: center;
   flex-direction: column;
   text-align: center;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   padding: 20px 15px;
   box-sizing: border-box;
@@ -125,12 +99,15 @@ body {
   border: 2px solid var(--color-light);
   color: var(--color-light);
   padding: 12px 25px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  margin-top: 15px;
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .toggle-button:hover {
@@ -138,33 +115,32 @@ body {
   color: var(--color-primary);
 }
 
-/* Slider principal que se mueve */
+/* Slider */
 .auth-slider {
   width: 30vw;
-  height: 60vh;
+  height: 80vh;
   background: var(--color-light);
   z-index: 1000;
   position: absolute;
   left: 20vw;
-  top: 25vh;
   transition: all 0.5s ease-in-out;
   box-shadow: 0px 3px 14px 4px rgba(0, 0, 0, 0.27);
-  overflow: hidden;
+  overflow-x: hidden;
   display: flex;
   justify-content: center;
+  border-radius: 30px;
 }
 
-/* Cuando está activo (signup), se mueve hacia la derecha */
 .auth-slider.signup-active {
   transform: translateX(30vw);
 }
 
-/* Contenedores de formularios */
+/* Form containers */
 .auth-form-container {
   position: absolute;
   width: 100%;
   height: 100%;
-  padding: 40px 30px;
+  padding: 30px 0;
   transition: all 0.5s ease-in-out;
   transition-delay: 0.3s;
   color: var(--color-primary);
@@ -172,10 +148,27 @@ body {
   flex-direction: column;
   justify-content: flex-start;
   box-sizing: border-box;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
-/* Estilos personalizados para scrollbar */
+.auth-form-container.signin {
+  left: 0;
+}
+
+.auth-form-container.signup {
+  left: 100%;
+}
+
+.auth-form-container.active {
+  transform: translateX(-100%);
+}
+
+.auth-slider.signup-active .auth-form-container {
+  transform: translateX(-100%);
+}
+
+/* Scrollbar */
 .auth-form-container::-webkit-scrollbar {
   width: 6px;
 }
@@ -194,19 +187,7 @@ body {
   background: var(--color-primary);
 }
 
-.auth-form-container.signin {
-  left: 0;
-}
-
-.auth-form-container.signup {
-  left: 100%;
-}
-
-/* Cuando el slider está activo, los formularios se desplazan */
-.auth-slider.signup-active .auth-form-container {
-  transform: translateX(-101%);
-}
-
+/* Form elements */
 .auth-form-title {
   text-align: center;
   margin-bottom: 20px;
@@ -217,15 +198,21 @@ body {
 }
 
 .auth-form-container form {
+  margin-top: 20px;
+  height: 85% !important;
+  width: 100%;
   display: flex;
   flex-direction: column;
+  justify-content: space-evenly;
   gap: 15px;
   min-height: fit-content;
-  justify-content: flex-start;
   flex-grow: 1;
+  padding: 0 30px;
+  box-sizing: border-box;
 }
 
-.auth-form-container input {
+.auth-form-container input,
+.auth-form-container select {
   padding: 15px 20px;
   border: 2px solid var(--color-accent);
   border-radius: 10px;
@@ -233,13 +220,36 @@ body {
   transition: all 0.3s ease;
   background: white;
   color: var(--color-neutral);
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.auth-form-container input:focus {
+.auth-form-container input:focus,
+.auth-form-container select:focus {
   outline: none;
   border-color: var(--color-primary);
   background: white;
   box-shadow: 0 0 0 3px rgba(36, 16, 35, 0.1);
+}
+
+.auth-form-container input:hover,
+.auth-form-container select:hover {
+  border-color: var(--color-primary);
+}
+
+.auth-form-container select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23686963' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.auth-form-container select option {
+  padding: 10px;
+  background: white;
+  color: var(--color-neutral);
 }
 
 .auth-submit-btn {
@@ -253,8 +263,9 @@ body {
   cursor: pointer;
   transition: all 0.3s ease;
   margin-top: 10px;
-  margin-bottom: 20px;
   flex-shrink: 0;
+  height: 62px;
+  align-self: center;
 }
 
 .auth-submit-btn:hover:not(:disabled) {
@@ -267,7 +278,7 @@ body {
   cursor: not-allowed;
 }
 
-/* Contenedor de acciones del formulario */
+/* Form actions */
 .auth-form-actions {
   display: flex;
   flex-direction: column;
@@ -276,7 +287,6 @@ body {
   margin-top: 20px;
 }
 
-/* Enlace de olvidaste contraseña */
 .forgot-password-link {
   color: var(--color-accent);
   text-decoration: none;
@@ -291,62 +301,7 @@ body {
   text-decoration: underline;
 }
 
-/* Estilos específicos para la página de recuperación de contraseña */
-.forgot-password-page .MuiCard-root {
-  animation: subtleFadeIn 0.3s ease-out;
-}
-
-/* Estilos para los íconos de visibilidad de contraseña */
-.forgot-password-page .MuiIconButton-root {
-  color: var(--color-light) !important;
-}
-
-.forgot-password-page .MuiIconButton-root:hover {
-  background-color: rgba(36, 16, 35, 0.08) !important;
-}
-
-/* Estilos para los alerts de error y éxito */
-.forgot-password-page .MuiAlert-standardError,
-.error-message {
-  background-color: var(--color-light) !important;
-  color: var(--color-secondary) !important;
-  border: 2px solid var(--color-secondary) !important;
-}
-
-.forgot-password-page .MuiAlert-standardError .MuiAlert-icon {
-  color: var(--color-secondary) !important;
-}
-
-.forgot-password-page .MuiAlert-standardSuccess {
-  background-color: var(--color-light) !important;
-  color: var(--color-primary) !important;
-  border: 2px solid var(--color-primary) !important;
-}
-
-.forgot-password-page .MuiAlert-standardSuccess .MuiAlert-icon {
-  color: var(--color-primary) !important;
-}
-
-@keyframes subtleFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Mejoras para Material-UI en la página de recuperación */
-.MuiCard-root {
-  backdrop-filter: blur(10px);
-}
-
-.MuiButton-root {
-  text-transform: none !important;
-}
-
+/* Error message */
 .error-message {
   background: rgba(107, 5, 4, 0.1);
   color: var(--color-secondary);
@@ -365,51 +320,105 @@ body {
 }
 
 /* Responsive Design */
-@media (max-width: 800px) {
+
+/* Tablet */
+@media (max-width: 950px) {
   .auth-header-logo .auth-logo {
-    width: 60px;
+    width: 190px;
   }
 
   .auth-header-logo .auth-logo-text {
-    font-size: 12px;
+    font-size: 16px;
+  }
+
+  .auth-title-container {
+    font-size: 20px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 800px) {
+  .auth-main {
+    padding-top: 10%;
+    justify-content: unset;
+  }
+
+  .auth-header-logo .auth-logo-text {
+    font-size: 20px;
   }
 
   .auth-container {
-    height: 40vh;
+    height: 85%;
     flex-direction: column;
     width: 80vw;
-    margin-top: 15px;
+  }
+
+  .auth-container:first-child {
+    margin-top: 10px;
   }
 
   .auth-toggle-container {
     width: 100%;
-    height: 50%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
   }
 
-  .auth-slider {
-    width: 60vw;
-    height: 45vh;
-    left: 20vw;
-    top: 35vh;
-  }
-
-  .auth-slider.signup-active {
-    transform: translateY(15vh);
+  .auth-form-container {
+    justify-content: center;
   }
 
   .auth-form-container form {
+    margin-top: auto;
     height: auto;
-    gap: 15px;
+    padding: 0 20px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .auth-form-actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .auth-submit-btn {
+    margin-top: 0;
+  }
+
+  .loginBtn {
+    width: 40%;
+  }
+
+  .auth-form-container.signin {
+    overflow: hidden;
+    padding: 10px 20px 20px;
+  }
+
+  .auth-slider {
+    width: 84vw;
+    height: 50%;
+    left: 10vw;
+    overflow-y: visible;
+  }
+
+  .auth-slider.signup-active {
+    transform: translateY(75%);
+  }
+
+  .auth-slider.signup-active .auth-form-container {
+    padding-top: 380px;
+    height: 80%;
   }
 }
 
+/* Small mobile */
 @media (max-width: 400px) {
   .auth-header-logo .auth-logo {
-    width: 50px;
+    width: 135px;
   }
 
   .auth-header-logo .auth-logo-text {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .auth-toggle-container {
@@ -417,56 +426,49 @@ body {
   }
 
   .auth-form-title {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .auth-form-container input,
+  .auth-form-container select,
   .auth-submit-btn,
   .toggle-button {
-    font-size: 14px;
+    font-size: 12px;
   }
 
   .auth-submit-btn,
   .toggle-button {
-    padding: 10px 20px;
+    height: 50px;
+    width: 100%;
+    align-self: center;
   }
 
   .auth-slider {
     width: 80vw;
-    left: 10vw;
+    left: 15vw;
   }
+
+  .auth-form-actions {
+        flex-direction: column;
+  }
+
+  .auth-toggle-container {
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .auth-title-container {
+        font-size: 15px;
+    }
 }
 
-.auth-form-container select {
-    padding: 15px 20px;
-    border: 2px solid var(--color-accent);
-    border-radius: 10px;
-    font-size: 16px;
-    transition: all 0.3s ease;
-    background: white;
-    color: var(--color-neutral);
-    cursor: pointer;
-    appearance: none; /* Elimina el estilo nativo del navegador */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23686963' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 15px center;
-    padding-right: 40px;
+
+/* Small mobile */
+@media (max-height: 600px) {
+  .auth-container{
+    height: 70vh;
+  }
+  
 }
 
-.auth-form-container select:focus {
-    outline: none;
-    border-color: var(--color-primary);
-    background-color: white;
-    box-shadow: 0 0 0 3px rgba(36, 16, 35, 0.1);
-}
 
-.auth-form-container select:hover {
-    border-color: var(--color-primary);
-}
-
-/* Estilos para las opciones del select */
-.auth-form-container select option {
-    padding: 10px;
-    background: white;
-    color: var(--color-neutral);
-}
