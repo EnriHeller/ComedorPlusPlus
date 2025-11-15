@@ -145,6 +145,7 @@ export const ResetPasswordPage = () => {
             sx={{
               borderRadius: "16px",
               animation: "subtleFadeIn 0.3s ease-out",
+              background: "var(--color-light)",
             }}
           >
             <CardContent sx={{ padding: "2rem" }}>
