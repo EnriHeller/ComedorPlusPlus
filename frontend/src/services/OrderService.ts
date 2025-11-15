@@ -26,6 +26,11 @@ class OrderService extends Service {
   async editOrder(token: string, id: number, Order: OrdersReq) {
     return this.request("PATCH", `/orders/${id}`, token, Order);
   }
+
+  async getReadyOrders(token: string) {
+    return this.request("GET", "/orders/ready", token);
+  }
+
 }
 
 export const ordersService = new OrderService();

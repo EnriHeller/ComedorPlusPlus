@@ -47,4 +47,10 @@ class OrderRestController {
     public void deleteOrder(@PathVariable Long id) throws ItemNotFoundException {
         orderService.deleteOrder(id);
     }
+
+    @GetMapping("/ready")
+    public List<OrderDTO> getReadyOrders() {
+        return orderService.getReadyOrders();
+    }
+
 }
