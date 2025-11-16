@@ -62,7 +62,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/tags").authenticated()
                         .requestMatchers(HttpMethod.GET, "/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/users/{id}/role").hasRole("ADMIN")
-//TODO OrdersReady      .requestMatchers("/").authenticated()
                         .requestMatchers("/payments/**").authenticated()
                         .requestMatchers("/combos/**").authenticated()
                         .requestMatchers("/email/**").authenticated()
