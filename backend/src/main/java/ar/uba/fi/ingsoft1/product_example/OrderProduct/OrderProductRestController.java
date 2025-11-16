@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
@@ -46,7 +47,7 @@ class OrderProductRestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderProductDTO create(@jakarta.validation.Valid @NonNull @RequestBody OrderProductCreateDTO data) {
+    public OrderProductDTO create(@Valid @NonNull @RequestBody OrderProductCreateDTO data) {
         return orderProductService.createOrderProduct(data);
     }
 
@@ -54,7 +55,7 @@ class OrderProductRestController {
     @ResponseStatus(HttpStatus.CREATED)
     public List<OrderProductDTO> bulkCreate(
             @PathVariable Long orderId,
-            @jakarta.validation.Valid @RequestBody OrderProductsBulkCreateDTO body
+            @Valid @RequestBody OrderProductsBulkCreateDTO body
     ) {
         return orderProductService.createBulk(orderId, body.products());
     }

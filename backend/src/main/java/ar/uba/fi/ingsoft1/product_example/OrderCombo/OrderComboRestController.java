@@ -47,7 +47,7 @@ class OrderComboRestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderComboDTO create(@jakarta.validation.Valid @NonNull @RequestBody OrderComboCreateDTO data) {
+    public OrderComboDTO create(@Valid @NonNull @RequestBody OrderComboCreateDTO data) {
         return orderComboService.createOrderCombo(data);
     }
 
