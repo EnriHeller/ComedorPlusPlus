@@ -1,6 +1,6 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
-import { OrdersReq, OrdersResponse } from "@/utils/interfaces/services";
+import { OrdersReq, OrderCreateRequest } from "@/utils/interfaces/services";
 
 class OrderService extends Service {
   constructor() {
@@ -11,10 +11,11 @@ class OrderService extends Service {
     return this.request("GET", "/orders", token);
   }
 
-  async createOrder(token: string, order: OrdersResponse) {
+  async createOrder(token: string, order: OrderCreateRequest) {
     const body = {
       name: order.name,
       price: order.price,
+      userId: order.userId,
     };
     return this.request("POST", "/orders", token, body);
   }

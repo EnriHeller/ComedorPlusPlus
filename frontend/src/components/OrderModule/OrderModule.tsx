@@ -24,6 +24,7 @@ import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services.ts";
 import { paymentsService } from "@/services/PaymentsService.ts";
+import { useUserId } from "@/utils/helpers/getRole";
 
 export const OrderModule = () => {
   const { items, getTotalPrice, clearCart } = useCart();
@@ -39,6 +40,7 @@ export const OrderModule = () => {
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
 
+  const studentId = useUserId();
   const totalPrice = getTotalPrice();
 
   const validateCardData = () => {
@@ -116,10 +118,9 @@ export const OrderModule = () => {
 
       // Crear orden
       const orderData = {
-        id: "",             // dummy value
-        status: "PENDING",
         name: "order_id",
         price: totalPrice,
+        userId: Number(studentId),
       };
 
       const orderResponse = await ordersService.createOrder(token, orderData);
@@ -132,7 +133,6 @@ export const OrderModule = () => {
 
       const paymentPayload = {
         orderId: order.id,
-        studentId: 1,       // dummy value
         amount: totalPrice,
         type: paymentType,
       };

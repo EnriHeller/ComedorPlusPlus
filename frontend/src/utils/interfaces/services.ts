@@ -39,6 +39,13 @@ export interface OrdersResponse {
   name: string;
   price: number | null;
   status: string;
+  userId: number;
+}
+
+export interface OrderCreateRequest {
+  name: string;
+  price: number;
+  userId: number;
 }
 
 export interface OrdersReq {
