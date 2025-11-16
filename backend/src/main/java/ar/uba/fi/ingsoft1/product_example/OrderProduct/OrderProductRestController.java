@@ -50,6 +50,15 @@ class OrderProductRestController {
         return orderProductService.createOrderProduct(data);
     }
 
+    @PostMapping("/bulk/{orderId}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<OrderProductDTO> bulkCreate(
+            @PathVariable Long orderId,
+            @jakarta.validation.Valid @RequestBody OrderProductsBulkCreateDTO body
+    ) {
+        return orderProductService.createBulk(orderId, body.products());
+    }
+
     @PatchMapping("/{orderId}/{productId}")
     public OrderProductDTO update(@PathVariable Long orderId, @PathVariable Long productId,
             @RequestBody OrderProductUpdateDTO data) throws ItemNotFoundException {
