@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.OrderCombo;
 
 import java.util.List;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -46,8 +47,16 @@ class OrderComboRestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderComboDTO create(@jakarta.validation.Valid @NonNull @RequestBody OrderComboCreateDTO data) {
+    public OrderComboDTO create(@Valid @NonNull @RequestBody OrderComboCreateDTO data) {
         return orderComboService.createOrderCombo(data);
+    }
+
+    @PostMapping("/bulk/{orderId}")
+    public List<OrderComboDTO> bulkCreate(
+            @PathVariable Long orderId,
+            @Valid @RequestBody OrderCombosBulkCreateDTO body
+    ) {
+        return orderComboService.createBulk(orderId, body.combos());
     }
 
     @PatchMapping("/{orderId}/{comboId}")
