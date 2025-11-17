@@ -24,6 +24,24 @@ class OrderComboService {
         return new OrderComboDTO(orderComboRepository.save(orderCombo));
     }
 
+    public List<OrderComboDTO> createBulk(Long orderId, List<OrderComboBulkItemDTO> comboDTOs) {
+        return comboDTOs.stream().map(dto -> {
+
+            var fixedDto = new OrderComboCreateDTO(
+                    dto.quantity(),
+                    orderId,
+                    dto.comboId()
+            );
+
+            var orderCombo = fixedDto.asOrderCombo(
+                    orderRepository::getReferenceById,
+                    comboRepository::getReferenceById
+            );
+
+            return new OrderComboDTO(orderComboRepository.save(orderCombo));
+        }).toList();
+    }
+
     public List<OrderComboDTO> getByOrderId(Long orderId) {
         return orderComboRepository.findByOrder_Id(orderId).stream().map(OrderComboDTO::new).toList();
     }
