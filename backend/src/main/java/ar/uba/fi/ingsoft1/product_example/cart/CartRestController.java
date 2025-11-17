@@ -79,7 +79,7 @@ public class CartRestController {
         cartService.deleteCart(id);
     }
 
-    @DeleteMapping("/cart/{cartId}/items")
+    @DeleteMapping("/{cartId}/items")
     public void clearCart(@PathVariable Long cartId) throws ItemNotFoundException {
         cartService.clearCart(cartId);
     }

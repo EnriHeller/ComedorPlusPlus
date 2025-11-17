@@ -41,6 +41,11 @@ export interface OrdersResponse {
   status: string;
 }
 
+export interface OrdersCreate {
+    name: string;
+    price: number | null;
+}
+
 export interface OrdersReq {
   name: string;
   price: number;
@@ -185,6 +190,8 @@ export interface CartItemRes {
   price: number;
   quantity: number;
   subtotal: number;
+  productId: string;
+  comboId: string;
 }
 
 export interface CartRes {
@@ -194,10 +201,12 @@ export interface CartRes {
   combos: CartItemRes[];
 }
 
-export interface CartItemCreateRes {
-  id: string;
-  name: string;
-  price: number;
-  quantity: number;
-  subtotal: number;
+export interface OrderProductCreate {
+    quantity: number,
+    productId: string,
+}
+
+export interface OrderComboCreate {
+    quantity: number,
+    comboId: string,
 }

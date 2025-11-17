@@ -13,20 +13,20 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import {useEffect, useState} from "react";
 import { useLocation } from "wouter";
 
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
-import { useCart } from "@/context/cartContext.tsx";
 import { ordersService } from "@/services/OrderService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { OrdersResponse } from "@/utils/interfaces/services.ts";
+import {CartRes, OrderComboCreate, OrderProductCreate, OrdersResponse} from "@/utils/interfaces/services.ts";
 import { paymentsService } from "@/services/PaymentsService.ts";
+import {cartService} from "@/services/CartService.ts";
+import {useUserId} from "@/utils/helpers/getRole.ts";
 
 export const OrderModule = () => {
-  const { items, getTotalPrice, clearCart } = useCart();
   const [, setPath] = useLocation();
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
@@ -38,17 +38,31 @@ export const OrderModule = () => {
   const [cardName, setCardName] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
+  const userId = useUserId();
+  const [cart, setCart] = useState<CartRes | undefined>(undefined);
+  const itemsLength = (cart?.products.length || 0) + (cart?.combos.length || 0);
+  const items = cart?.products.concat(cart?.combos)
+  console.log(cart)
 
-  const totalPrice = getTotalPrice();
+  const fetchCart = async () => {
+      if (!userId) return;
+      try {
+          const token = await getToken();
+          const res = await cartService.getOrCreateCart(token, String(userId));
+          const data = await handleResponse(res, (json) => json as CartRes[]);
+          setCart(data[0]);
+      } catch (error) {
+          showSnackbar("No se pudo cargar tu carrito", "error", "Por favor, intente nuevamente más tarde.");
+      }
+  };
+
 
   const validateCardData = () => {
-    // Validar numero
     if (cardNumber.replace(/\s/g, "").length !== 16) {
       showSnackbar("Número de tarjeta inválido", "error");
       return false;
     }
 
-    // Validar nombre
     const trimmedName = cardName.trim();
 
     if (trimmedName.length < 5) {
@@ -67,7 +81,6 @@ export const OrderModule = () => {
       return false;
     }
 
-    // Validar vencimiento
     if (!/^\d{2}\/\d{2}$/.test(cardExpiry)) {
       showSnackbar("Formato de vencimiento inválido", "error");
       return false;
@@ -77,13 +90,11 @@ export const OrderModule = () => {
     const month = parseInt(monthStr, 10);
     const year = parseInt(yearStr, 10);
 
-    // Mes valido
     if (month < 1 || month > 12) {
       showSnackbar("Mes de vencimiento inválido", "error");
       return false;
     }
 
-    // Que no este vencida
     const currentDate = new Date();
     const currentMonth = currentDate.getMonth() + 1; // getMonth() empieza en 0
     const currentYear = currentDate.getFullYear() % 100; // toma solo los ultimos 2 dígitos
@@ -93,7 +104,6 @@ export const OrderModule = () => {
       return false;
     }
 
-    // Validar CVV (Existen de 3 y 4 caracteres)
     if (cardCvv.length < 3 || cardCvv.length > 4) {
       showSnackbar("CVV inválido", "error");
       return false;
@@ -103,7 +113,7 @@ export const OrderModule = () => {
   };
 
   const handleSubmitOrder = async () => {
-    if (items.length === 0) {
+    if (itemsLength === 0) {
       showSnackbar("Carrito vacío", "error");
       return;
     }
@@ -114,33 +124,40 @@ export const OrderModule = () => {
       setLoading(true);
       const token = await getToken();
 
-      // Crear orden
-      const orderData = {
-        id: "",             // dummy value
-        status: "PENDING",
-        name: "order_id",
-        price: totalPrice,
-      };
-
-      const orderResponse = await ordersService.createOrder(token, orderData);
+      const orderResponse = await ordersService.createOrder(token, {
+          name: String(userId),
+          price: cart?.totalPrice || 0,
+      });
       const order = await handleResponse(orderResponse, (json) => json as OrdersResponse);
 
-      // Crear pago
+      const products = cart?.products.map((p) => ({
+          productId: p.productId,
+          quantity: p.quantity
+      } as OrderProductCreate))
+
+      const combos = cart?.combos.map((p) => ({
+          comboId: p.comboId,
+          quantity: p.quantity
+      } as OrderComboCreate))
+
+      await ordersService.addProductsToOrder(token, order.id, products || []);
+      await ordersService.addCombosToOrder(token, order.id, combos || []);
+
       const paymentType =
         paymentMethod === "tarjeta" ? "CARD" :
         paymentMethod === "billetera" ? "WALLET" : "CASH";
 
       const paymentPayload = {
         orderId: order.id,
-        studentId: 1,       // dummy value
-        amount: totalPrice,
+        studentId: userId,
+        amount: cart?.totalPrice || 0,
         type: paymentType,
       };
 
       await paymentsService.createPayment(token, paymentPayload);
 
       showSnackbar("¡Pedido realizado correctamente!", "success");
-      clearCart();
+      await cartService.clearCart(token, String(cart?.id));
       setPath("/orders");
     } catch (error) {
       showSnackbar("Error al procesar el pedido", "error");
@@ -149,8 +166,7 @@ export const OrderModule = () => {
     }
   };
 
-
-  if (items.length === 0) {
+  if (cart && itemsLength === 0) {
     return (
       <Stack
         sx={{
@@ -184,6 +200,11 @@ export const OrderModule = () => {
       </Stack>
     );
   }
+
+  useEffect(() => {
+      if (!userId) return;
+      fetchCart();
+  }, [userId]);
 
   return (
     <Stack
@@ -454,7 +475,7 @@ export const OrderModule = () => {
             </Typography>
 
             <Stack spacing={2} mb={2}>
-              {items.map((item) => (
+              {items?.map((item) => (
                 <Stack
                   key={item.id}
                   direction="row"
@@ -483,7 +504,7 @@ export const OrderModule = () => {
             <Stack spacing={1.5}>
               <Stack direction="row" justifyContent="space-between">
                 <Typography color="text.secondary">Subtotal</Typography>
-                <Typography fontWeight={500}>${totalPrice.toFixed(2)}</Typography>
+                <Typography fontWeight={500}>${cart?.totalPrice}</Typography>
               </Stack>
 
               <Divider />
@@ -493,7 +514,7 @@ export const OrderModule = () => {
                   Total
                 </Typography>
                 <Typography variant="h6" fontWeight={700} color="var(--color-primary)">
-                  ${totalPrice.toFixed(2)}
+                  ${cart?.totalPrice}
                 </Typography>
               </Stack>
             </Stack>

@@ -119,12 +119,9 @@ const MenuModule = () => {
   const fetchCart = async () => {
     if (!userId) return;
     try {
-      console.log("llego aca");
       const token = await getToken();
       const res = await cartService.getOrCreateCart(token, String(userId));
-      console.log("llame al servicio aca");
       const data = await handleResponse(res, (json) => json as CartRes[]);
-      console.log(data);
       setCart(data[0]);
     } catch (error) {
       showSnackbar("No se pudo cargar tu carrito", "error", "Por favor, intente nuevamente más tarde.");
