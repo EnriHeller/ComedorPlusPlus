@@ -1,5 +1,5 @@
 import { Box, Stack } from "@mui/material";
-import {useEffect, useMemo, useState} from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import PromoCarousel from "@/components/Carousel/PromoCarousel.tsx";
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
@@ -10,20 +10,20 @@ import { CartButton } from "@/components/ProductCard/CartButton.tsx";
 import ProductCard from "@/components/ProductCard/ProductCard.tsx";
 import SearchBar from "@/components/SearchBar/SearchBar.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
+import { cartService } from "@/services/CartService.ts";
+import { itemsService } from "@/services/ItemsService.ts";
+import { promotionService } from "@/services/PromotionsService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { tagsService } from "@/services/tagsService.ts";
+import { addItem } from "@/utils/helpers/cartHelpers.ts";
+import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { useUserId } from "@/utils/helpers/getRole.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { useDebounce } from "@/utils/helpers/useDeboucedSearch.ts";
-import {CartRes, ProductsResponse, PromotionRes, TagResponse} from "@/utils/interfaces/services.ts";
+import { CartRes, ProductsResponse, PromotionRes, TagResponse } from "@/utils/interfaces/services.ts";
 
 import ModalConfigs from "../CustomModal/ModalConfigs";
 import { ProductModal } from "../ProductModal/ProductModal";
-import {itemsService} from "@/services/ItemsService.ts";
-import {fetchDataWithSnackbar} from "@/utils/helpers/fetchData.ts";
-import {tagsService} from "@/services/tagsService.ts";
-import {promotionService} from "@/services/PromotionsService.ts";
-import {useUserId} from "@/utils/helpers/getRole.ts";
-import {cartService} from "@/services/CartService.ts";
-import {addItem} from "@/utils/helpers/cartHelpers.ts";
 
 const MenuModule = () => {
   const userId = useUserId();
@@ -45,54 +45,53 @@ const MenuModule = () => {
   const [promos, setPromos] = useState<PromotionRes[] | undefined>(undefined);
   const [cart, setCart] = useState<CartRes | undefined>(undefined);
 
-    const addProduct = (quantity: number, productId: string) => {
-        addItem(
-            cartService.addProduct.bind(cartService),
-            "productId",
-            productId,
-            quantity,
-            "No se pudo agregar el producto al carrito",
-            getToken,
-            showSnackbar,
-            cart?.id || ""
-        );
-        fetchCart()
-    }
+  const addProduct = (quantity: number, productId: string) => {
+    addItem(
+      cartService.addProduct.bind(cartService),
+      "productId",
+      productId,
+      quantity,
+      "No se pudo agregar el producto al carrito",
+      getToken,
+      showSnackbar,
+      cart?.id || "",
+    );
+    fetchCart();
+  };
 
+  const addCombo = (quantity: number, comboId: string) => {
+    addItem(
+      cartService.addCombo.bind(cartService),
+      "comboId",
+      comboId,
+      quantity,
+      "No se pudo agregar el combo al carrito",
+      getToken,
+      showSnackbar,
+      cart?.id || "",
+    );
+    fetchCart();
+  };
 
-    const addCombo = (quantity: number, comboId: string) => {
-        addItem(
-            cartService.addCombo.bind(cartService),
-            "comboId",
-            comboId,
-            quantity,
-            "No se pudo agregar el combo al carrito",
-            getToken,
-            showSnackbar,
-            cart?.id || ""
-        );
-        fetchCart()
-    }
-
-
-  const fetchPromos = async () => fetchDataWithSnackbar<PromotionRes>(
-        getToken,
-        handleResponse,
-        (token) => promotionService.getPromotions(token),
-        setPromos,
-        showSnackbar,
-        "No se pudieron obtener las promociones",
-  );
+  const fetchPromos = async () =>
+    fetchDataWithSnackbar<PromotionRes>(
+      getToken,
+      handleResponse,
+      (token) => promotionService.getPromotions(token),
+      setPromos,
+      showSnackbar,
+      "No se pudieron obtener las promociones",
+    );
 
   const fetchTags = async () =>
-        fetchDataWithSnackbar<TagResponse>(
-            getToken,
-            handleResponse,
-            (token) => tagsService.getTags(token),
-            setCategories,
-            showSnackbar,
-            "No se pudieron obtener las categorías",
-        );
+    fetchDataWithSnackbar<TagResponse>(
+      getToken,
+      handleResponse,
+      (token) => tagsService.getTags(token),
+      setCategories,
+      showSnackbar,
+      "No se pudieron obtener las categorías",
+    );
 
   const fetchData = async () => {
     try {
@@ -110,37 +109,34 @@ const MenuModule = () => {
 
       const token = await getToken();
       const items = await itemsService.getItems(token, query);
-      const data = await handleResponse(items, (json) => json as ProductsResponse[])
+      const data = await handleResponse(items, (json) => json as ProductsResponse[]);
       setProducts(data);
     } catch (error) {
       showSnackbar("No se pudieron cargar los productos", "error", "Por favor, intente nuevamente más tarde.");
     }
   };
 
-    const fetchCart = async () => {
-        if (!userId) return;
-        try {
-            console.log("llego aca")
-            const token = await getToken();
-            const res = await cartService.getOrCreateCart(token, String(userId));
-            console.log("llame al servicio aca")
-            const data = await handleResponse(res, (json) => json as CartRes[])
-            console.log(data)
-            setCart(data[0]);
-        } catch (error) {
-            showSnackbar("No se pudo cargar tu carrito", "error", "Por favor, intente nuevamente más tarde.");
-        }
-    };
+  const fetchCart = async () => {
+    if (!userId) return;
+    try {
+      console.log("llego aca");
+      const token = await getToken();
+      const res = await cartService.getOrCreateCart(token, String(userId));
+      console.log("llame al servicio aca");
+      const data = await handleResponse(res, (json) => json as CartRes[]);
+      console.log(data);
+      setCart(data[0]);
+    } catch (error) {
+      showSnackbar("No se pudo cargar tu carrito", "error", "Por favor, intente nuevamente más tarde.");
+    }
+  };
 
-    const activePromos = useMemo(
-        () => promos?.filter((promo) => !promo.isExpired) ?? [],
-        [promos]
-    );
+  const activePromos = useMemo(() => promos?.filter((promo) => !promo.isExpired) ?? [], [promos]);
 
   useEffect(() => {
-      if (!userId) return;
-      fetchCart();
-  }, [userId])
+    if (!userId) return;
+    fetchCart();
+  }, [userId]);
 
   useEffect(() => {
     fetchTags();
@@ -224,22 +220,25 @@ const MenuModule = () => {
                 }}
               />
             </Box>
-            <CartButton totalItems={(cart?.products.length || 0) + (cart?.combos.length || 0)} onClick={() => setCartOpen(!cartOpen)} />
+            <CartButton
+              totalItems={(cart?.products.length || 0) + (cart?.combos.length || 0)}
+              onClick={() => setCartOpen(!cartOpen)}
+            />
             <CartDrawer
-                cart={cart}
-                fetchCart={fetchCart}
-                open={cartOpen}
-                onClose={() => setCartOpen(!cartOpen)}
-                getToken={getToken}
-                showSnackbar={showSnackbar}
+              cart={cart}
+              fetchCart={fetchCart}
+              open={cartOpen}
+              onClose={() => setCartOpen(!cartOpen)}
+              getToken={getToken}
+              showSnackbar={showSnackbar}
             />
           </Stack>
 
-            {activePromos.length > 0 && (
-                <Box sx={{ width: "100%", marginBottom: "0.5rem" }}>
-                    <PromoCarousel promos={activePromos} />
-                </Box>
-            )}
+          {activePromos.length > 0 && (
+            <Box sx={{ width: "100%", marginBottom: "0.5rem" }}>
+              <PromoCarousel promos={activePromos} />
+            </Box>
+          )}
 
           <Box
             sx={{
