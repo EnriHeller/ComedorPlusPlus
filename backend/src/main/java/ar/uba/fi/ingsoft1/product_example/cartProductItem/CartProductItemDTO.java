@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.product_example.products.Product;
 
 public record CartProductItemDTO(
         Long id,
+        Long productId,
         String name,
         Double price,
         Integer quantity,
@@ -12,6 +13,7 @@ public record CartProductItemDTO(
     public CartProductItemDTO(CartProductItem entity) {
         this(
                 entity.getId(),
+                entity.getProduct().getId(),
                 getProductName(entity.getProduct()),
                 getProductPrice(entity.getProduct()),
                 entity.getQuantity(),

@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 
 public record CartComboItemDTO(
         Long id,
+        Long comboId,
         String name,
         Double price,
         Integer quantity,
@@ -12,6 +13,7 @@ public record CartComboItemDTO(
     public CartComboItemDTO(CartComboItem entity) {
         this(
                 entity.getId(),
+                entity.getCombo().getId(),
                 getComboName(entity.getCombo()),
                 getComboPrice(entity.getCombo()),
                 entity.getQuantity(),
