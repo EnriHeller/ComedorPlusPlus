@@ -24,6 +24,24 @@ class OrderProductService {
         return new OrderProductDTO(orderProductRepository.save(orderProduct));
     }
 
+    public List<OrderProductDTO> createBulk(Long orderId, List<OrderProductBulkItemDTO> productDTOs) {
+        return productDTOs.stream().map(dto -> {
+            var fixedDto = new OrderProductCreateDTO(
+                    dto.quantity(),
+                    orderId,
+                    dto.productId()
+            );
+
+            var orderProduct = fixedDto.asOrderProduct(
+                    orderRepository::getReferenceById,
+                    productRepository::getReferenceById
+            );
+
+            return new OrderProductDTO(orderProductRepository.save(orderProduct));
+        }).toList();
+    }
+
+
     public List<OrderProductDTO> getByOrderId(Long orderId) {
         return orderProductRepository.findByOrder_Id(orderId).stream().map(OrderProductDTO::new).toList();
     }

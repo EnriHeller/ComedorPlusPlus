@@ -24,10 +24,14 @@ export interface Product {
 }
 
 export interface ProductCardProps extends Product {
+  itemType: string;
   setOpenModal: (open: boolean) => void;
+  addProductToCart: (quantity: number, productId: string) => void;
+  addComboToCart: (quantity: number, comboId: string) => void;
 }
 
-export interface ProductModalProps extends ProductCardProps {
+export interface ProductModalProps extends Product {
+  setOpenModal: (open: boolean) => void;
   description: string;
   open: boolean;
   setSelectedProduct: (product: any) => void;

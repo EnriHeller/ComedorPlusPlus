@@ -6,7 +6,8 @@ import jakarta.validation.constraints.Positive;
 import java.util.Optional;
 
 public record CartComboItemUpdateDTO(
-        @NotNull Long id,
+        @NotNull Long comboId,
+        @NotNull Long cartId,
         Optional<@Positive Integer> quantity
 ) {
     public CartComboItem applyTo(CartComboItem item) {

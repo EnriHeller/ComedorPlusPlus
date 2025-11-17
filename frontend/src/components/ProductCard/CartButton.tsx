@@ -1,13 +1,9 @@
 import { Badge, IconButton } from "@mui/material";
 
 import Icon from "@/components/Icon/Icon.tsx";
-import { useCart } from "@/context/cartContext.tsx";
 import { CartButtonProps } from "@/utils/interfaces/components/buttons.ts";
 
-export const CartButton = ({ onClick }: CartButtonProps) => {
-  const { getTotalItems } = useCart();
-  const totalItems = getTotalItems();
-
+export const CartButton = ({ onClick, totalItems }: CartButtonProps) => {
   return (
     <IconButton
       onClick={onClick}

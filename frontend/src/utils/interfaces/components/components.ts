@@ -4,7 +4,7 @@ import React from "react";
 import { LoginRequest } from "@/models/Login.ts";
 import { ModalType } from "@/utils/constants/mappings.ts";
 import { IconName } from "@/utils/interfaces/components/icons.ts";
-import {IngredientsResponse, ProductsResponse, PromotionRes, TagResponse} from "@/utils/interfaces/services.ts";
+import { IngredientsResponse, ProductsResponse, PromotionRes, TagResponse } from "@/utils/interfaces/services.ts";
 
 export interface SearchBarProps {
   placeholder?: string;
@@ -152,7 +152,7 @@ export interface FilterDrawerProps {
   open: boolean;
   onClose: () => void;
   onApply: (filters: any) => void;
-  categories: TagResponse[]
+  categories: TagResponse[];
 }
 
 export interface DrawerTitleProps {
@@ -161,8 +161,8 @@ export interface DrawerTitleProps {
 }
 
 export interface PromotionModalProps {
-    setOpenModal: (open: boolean) => void,
-    open: boolean,
-    isCreate: boolean,
-    showSnackbar: (msg: string, type: SnackType, desc: string) => void;
+  setOpenModal: (open: boolean) => void;
+  open: boolean;
+  isCreate: boolean;
+  showSnackbar: (msg: string, type: SnackType, desc: string) => void;
 }

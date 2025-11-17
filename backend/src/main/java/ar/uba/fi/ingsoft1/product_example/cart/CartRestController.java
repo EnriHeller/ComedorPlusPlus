@@ -1,14 +1,8 @@
 package ar.uba.fi.ingsoft1.product_example.cart;
 
 
-import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemDTO;
-import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemSearchDTO;
-import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemUpdateDTO;
-import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemDTO;
-import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemSearchDTO;
-import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemUpdateDTO;
+import ar.uba.fi.ingsoft1.product_example.cartComboItem.*;
+import ar.uba.fi.ingsoft1.product_example.cartProductItem.*;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -46,9 +40,9 @@ public class CartRestController {
         return cartService.createCartComboItem(data);
     }
 
-    @GetMapping
-    public List<CartDTO> searchCarts(@RequestParam Optional<Long> userId) {
-        return cartService.searchCarts(new CartSearchDTO(userId));
+    @GetMapping("/{userId}")
+    public List<CartDTO> searchCarts(@PathVariable Long userId) {
+        return cartService.searchCarts(userId);
     }
 
     @GetMapping("/cart-product")
@@ -70,14 +64,24 @@ public class CartRestController {
     public CartComboItemDTO updateCartComboItem(@Valid @RequestBody CartComboItemUpdateDTO data) throws ItemNotFoundException {
         return cartService.updateCartComboItem(data);
     }
-    @DeleteMapping("/cart-product/{id}")
-    public void deleteCartProductItem(@PathVariable Long id) throws ItemNotFoundException {
-        cartService.deleteCartProductItem(id);
+    @DeleteMapping("/cart-product")
+    public void deleteCartProductItem(@RequestBody CartProductItemDeleteDTO data) throws ItemNotFoundException {
+        cartService.deleteCartProductItem(data);
     }
 
-    @DeleteMapping("/cart-combo/{id}")
-    public void deleteCartComboItem(@PathVariable Long id) throws ItemNotFoundException {
-        cartService.deleteCartComboItem(id);
+    @DeleteMapping("/cart-combo")
+    public void deleteCartComboItem(@RequestBody CartComboItemDeleteDTO data) throws ItemNotFoundException {
+        cartService.deleteCartComboItem(data);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteCart(@PathVariable Long id) throws ItemNotFoundException {
+        cartService.deleteCart(id);
+    }
+
+    @DeleteMapping("/{cartId}/items")
+    public void clearCart(@PathVariable Long cartId) throws ItemNotFoundException {
+        cartService.clearCart(cartId);
     }
 
 }
