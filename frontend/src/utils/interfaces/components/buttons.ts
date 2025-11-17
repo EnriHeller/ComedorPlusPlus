@@ -1,6 +1,8 @@
 import { CSSProperties } from "react";
 
 import { IconName } from "@/utils/interfaces/components/icons.ts";
+import {CartRes} from "@/utils/interfaces/services.ts";
+import {SnackType} from "@/utils/interfaces/components/components.ts";
 
 export interface AsideButtonProps {
   iconName: string;
@@ -46,9 +48,14 @@ export interface ButtonsBaseProps {
 
 export interface CartButtonProps {
   onClick: () => void;
+  totalItems: number;
 }
 
 export interface CartDrawerProps {
   open: boolean;
   onClose: () => void;
+  cart: CartRes | undefined;
+  fetchCart: () => void;
+  getToken: () => Promise<string>;
+  showSnackbar:  (msg: string, type: SnackType, desc: string) => void;
 }

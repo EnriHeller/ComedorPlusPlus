@@ -13,7 +13,7 @@ import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { useDebounce } from "@/utils/helpers/useDeboucedSearch.ts";
-import {ProductsResponse, PromotionRes, TagResponse} from "@/utils/interfaces/services.ts";
+import {CartRes, ProductsResponse, PromotionRes, TagResponse} from "@/utils/interfaces/services.ts";
 
 import ModalConfigs from "../CustomModal/ModalConfigs";
 import { ProductModal } from "../ProductModal/ProductModal";
@@ -21,8 +21,12 @@ import {itemsService} from "@/services/ItemsService.ts";
 import {fetchDataWithSnackbar} from "@/utils/helpers/fetchData.ts";
 import {tagsService} from "@/services/tagsService.ts";
 import {promotionService} from "@/services/PromotionsService.ts";
+import {useUserId} from "@/utils/helpers/getRole.ts";
+import {cartService} from "@/services/CartService.ts";
+import {addItem} from "@/utils/helpers/cartHelpers.ts";
 
 const MenuModule = () => {
+  const userId = useUserId();
   const [products, setProducts] = useState<ProductsResponse[] | undefined>(undefined);
   const [categories, setCategories] = useState<TagResponse[] | undefined>(undefined);
   const [cartOpen, setCartOpen] = useState(false);
@@ -39,6 +43,37 @@ const MenuModule = () => {
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const [promos, setPromos] = useState<PromotionRes[] | undefined>(undefined);
+  const [cart, setCart] = useState<CartRes | undefined>(undefined);
+
+    const addProduct = (quantity: number, productId: string) => {
+        addItem(
+            cartService.addProduct.bind(cartService),
+            "productId",
+            productId,
+            quantity,
+            "No se pudo agregar el producto al carrito",
+            getToken,
+            showSnackbar,
+            cart?.id || ""
+        );
+        fetchCart()
+    }
+
+
+    const addCombo = (quantity: number, comboId: string) => {
+        addItem(
+            cartService.addCombo.bind(cartService),
+            "comboId",
+            comboId,
+            quantity,
+            "No se pudo agregar el combo al carrito",
+            getToken,
+            showSnackbar,
+            cart?.id || ""
+        );
+        fetchCart()
+    }
+
 
   const fetchPromos = async () => fetchDataWithSnackbar<PromotionRes>(
         getToken,
@@ -82,11 +117,30 @@ const MenuModule = () => {
     }
   };
 
+    const fetchCart = async () => {
+        if (!userId) return;
+        try {
+            console.log("llego aca")
+            const token = await getToken();
+            const res = await cartService.getOrCreateCart(token, String(userId));
+            console.log("llame al servicio aca")
+            const data = await handleResponse(res, (json) => json as CartRes[])
+            console.log(data)
+            setCart(data[0]);
+        } catch (error) {
+            showSnackbar("No se pudo cargar tu carrito", "error", "Por favor, intente nuevamente más tarde.");
+        }
+    };
+
     const activePromos = useMemo(
         () => promos?.filter((promo) => !promo.isExpired) ?? [],
         [promos]
     );
 
+  useEffect(() => {
+      if (!userId) return;
+      fetchCart();
+  }, [userId])
 
   useEffect(() => {
     fetchTags();
@@ -170,8 +224,15 @@ const MenuModule = () => {
                 }}
               />
             </Box>
-            <CartButton onClick={() => setCartOpen(!cartOpen)} />
-            <CartDrawer open={cartOpen} onClose={() => setCartOpen(!cartOpen)} />
+            <CartButton totalItems={(cart?.products.length || 0) + (cart?.combos.length || 0)} onClick={() => setCartOpen(!cartOpen)} />
+            <CartDrawer
+                cart={cart}
+                fetchCart={fetchCart}
+                open={cartOpen}
+                onClose={() => setCartOpen(!cartOpen)}
+                getToken={getToken}
+                showSnackbar={showSnackbar}
+            />
           </Stack>
 
             {activePromos.length > 0 && (
@@ -204,10 +265,13 @@ const MenuModule = () => {
                   photo={product.photo}
                   promotions={product.promotions}
                   type={product.type}
+                  itemType={product.itemType}
                   setOpenModal={() => {
                     setSelectedProduct(product);
                     setOpenProductModal(true);
                   }}
+                  addProductToCart={addProduct}
+                  addComboToCart={addCombo}
                 />
               </Box>
             ))}

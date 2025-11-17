@@ -166,3 +166,39 @@ export interface PromotionRes {
     photoUrl: string,
     isExpired: boolean
 }
+
+export interface CartItem {
+    quantity: number,
+    cartId: string,
+}
+
+export interface CartProduct extends CartItem {
+    productId: string
+}
+
+export interface CartCombo extends CartItem {
+    comboId: string
+}
+
+export interface CartItemRes {
+    id: string,
+    name: string,
+    price: number,
+    quantity: number,
+    subtotal: number
+}
+
+export interface CartRes {
+    id: string,
+    totalPrice: number,
+    products: CartItemRes[],
+    combos: CartItemRes[],
+}
+
+export interface CartItemCreateRes {
+    id: string,
+    name: string,
+    price: number,
+    quantity: number,
+    subtotal: number
+}

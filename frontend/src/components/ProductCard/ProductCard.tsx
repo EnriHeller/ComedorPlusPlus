@@ -1,14 +1,12 @@
 import { Button, Card, CardContent, CardMedia, Stack, Typography } from "@mui/material";
 
 import Icon from "@/components/Icon/Icon.tsx";
-import { useCart } from "@/context/cartContext.tsx";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { ProductCardProps } from "@/utils/interfaces/components/cards.ts";
 import defaultImage from "@/media/pictures/default.jpg";
 
-const ProductCard = ({ id, name, price, photo, setOpenModal, promotions }: ProductCardProps) => {
-  const { addItem } = useCart();
+const ProductCard = ({ id, name, price, photo, setOpenModal, promotions, itemType, addProductToCart, addComboToCart }: ProductCardProps) => {
   const { showSnackbar } = useSnackbar();
   const shortenedName = shortName(name, 11);
   const string_id = String(id);
@@ -17,13 +15,16 @@ const ProductCard = ({ id, name, price, photo, setOpenModal, promotions }: Produ
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
-
-    addItem({
-      id: string_id,
-      name,
-      price: parseFloat(price),
-      type: "product",
-    });
+    console.log(itemType)
+    try {
+        if (itemType === "PRODUCT") {
+            addProductToCart(1, string_id)
+        } else {
+            addComboToCart(1, string_id)
+        }
+    } catch (error) {
+        console.log(error)
+    }
 
     showSnackbar(`${name} agregado al carrito`, "success");
   };

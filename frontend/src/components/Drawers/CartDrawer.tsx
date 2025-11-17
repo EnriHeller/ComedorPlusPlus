@@ -1,185 +1,113 @@
 import { Box, Button, Divider, Drawer, Stack, Typography } from "@mui/material";
 import { useLocation } from "wouter";
 
-import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
 import { DrawerTitle } from "@/components/Drawers/Utils.tsx";
-import { useCart } from "@/context/cartContext.tsx";
 import { CartDrawerProps } from "@/utils/interfaces/components/buttons.ts";
+import {cartService} from "@/services/CartService.ts";
+import {removeItem, updateQuantity} from "@/utils/helpers/cartHelpers.ts";
+import {CartItem} from "@/components/Drawers/CartItem.tsx";
 
-export const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
-  const { items, removeItem, updateQuantity, getTotalPrice, clearCart } = useCart();
-  const [, setPath] = useLocation();
+export const CartDrawer = ({ open, onClose, cart, fetchCart, getToken, showSnackbar }: CartDrawerProps) => {
+    const [, setPath] = useLocation();
 
-  return (
-    <Drawer
-      anchor="right"
-      open={open}
-      onClose={onClose}
-      PaperProps={{
-        sx: {
-          backgroundColor: "var(--color-cream)",
-        },
-      }}
-    >
-      <Stack sx={{ width: 350, height: "100%", padding: 2 }}>
-        <DrawerTitle onClose={onClose} title={"Carrito"} />
-        <Divider />
+    const clearCart = async () => {
+        try {
+            const token = await getToken();
+            await cartService.clearCart(token, cart?.id || "");
+        } catch {
+            showSnackbar("No se pudo vaciar el carrito", "error", "Por favor, intente denuevo más tarde")
+        }
+    }
 
-        <Stack sx={{ flex: 1, overflowY: "auto", mt: 2 }} spacing={2}>
-          {items.length === 0 ? (
-            <Box sx={{ textAlign: "center", mt: 4 }}>
-              <Typography color="text.secondary">Tu carrito está vacío</Typography>
-            </Box>
-          ) : (
-            items.map((item) => (
-              <Stack key={item.id} spacing={1} sx={{ pb: 2, borderBottom: "1px solid #eee", padding: "0.5rem" }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="start">
-                  <Typography fontWeight={500}>{item.name}</Typography>
-                  <CustomIconButton
-                    iconName="Trash"
-                    iconColor="#ef4444"
-                    iconSize={14}
-                    onClick={() => removeItem(item.id)}
-                    styles={{
-                      background: "transparent !important",
-                      padding: "8px !important",
-                      borderRadius: "15px !important",
-                      transition: "all 0.2s ease !important",
-                      border: "1px solid transparent !important",
-                      cursor: "pointer !important",
-                      display: "inline-flex !important",
-                      alignItems: "center !important",
-                      justifyContent: "center !important",
+    const removeCombo = (comboId: string) =>
+        removeItem(cartService.deleteCombo.bind(cartService), comboId, "Error al eliminar el combo", getToken, showSnackbar, fetchCart, cart?.id || "", "comboId");
 
-                      ":hover": {
-                        background: "rgba(239, 68, 68, 0.1) !important",
-                        border: "1px solid rgba(239, 68, 68, 0.2) !important",
-                        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1) !important",
-                      },
-                    }}
-                  />
+    const removeProduct = (productId: string) =>
+        removeItem(cartService.deleteProduct.bind(cartService), productId, "Error al eliminar el producto", getToken, showSnackbar, fetchCart, cart?.id || "", "productId");
+
+    const updateQuantityCombo = (comboId: string, quantity: number) =>
+        updateQuantity(cartService.updateCombo.bind(cartService), "comboId", comboId, quantity, cart?.id || "", "Error al actualizar la cantidad del combo", getToken, showSnackbar, fetchCart);
+
+    const updateQuantityProduct = (productId: string, quantity: number) =>
+        updateQuantity(cartService.updateProduct.bind(cartService), "productId", productId, quantity, cart?.id || "", "Error al actualizar la cantidad del producto", getToken, showSnackbar, fetchCart);
+
+    const isEmpty = cart?.products && cart?.products.length === 0 && cart?.combos && cart?.combos.length === 0;
+    const hasItems = !isEmpty;
+
+    const sxButton = {
+        background: "var(--gradient-primary)",
+        py: 1.5,
+        borderRadius: "25px",
+        fontFamily: "var(--font-family)",
+    };
+
+    return (
+        <Drawer
+            anchor="right"
+            open={open}
+            onClose={onClose}
+            PaperProps={{
+                sx: {backgroundColor: "var(--color-cream)"},
+            }}
+        >
+            <Stack sx={{width: 350, height: "100%", padding: 2}}>
+                <DrawerTitle onClose={onClose} title="Carrito"/>
+                <Divider/>
+
+                <Stack sx={{flex: 1, overflowY: "auto", mt: 2}} spacing={2}>
+                    {isEmpty || cart === undefined ? (
+                        <Box sx={{textAlign: "center", mt: 4}}>
+                            <Typography color="text.secondary">Tu carrito está vacío</Typography>
+                        </Box>
+                    ) : (
+                        <>
+                            {cart?.products && cart?.products.map((item) => (
+                                <CartItem
+                                    key={item.id}
+                                    item={item}
+                                    remove={removeProduct}
+                                    updateQuantity={updateQuantityProduct}
+                                />
+                            ))}
+                            {cart?.combos && cart?.combos.map((item) => (
+                                <CartItem
+                                    key={item.id}
+                                    item={item}
+                                    remove={removeCombo}
+                                    updateQuantity={updateQuantityCombo}
+                                />
+                            ))}
+                        </>
+                    )}
                 </Stack>
 
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography variant="body2" color="text.secondary">
-                    ${item.price.toFixed(2)}
-                  </Typography>
+                {hasItems && (
+                    <>
+                        <Divider sx={{my: 2}}/>
 
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <CustomIconButton
-                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                      iconName="Minus"
-                      iconSize={14}
-                      styles={{
-                        background: "transparent !important",
-                        padding: "4px !important",
-                        borderRadius: "15px !important",
-                        transition: "all 0.2s ease !important",
-                        cursor: "pointer !important",
-                        display: "inline-flex !important",
-                        alignItems: "center !important",
-                        justifyContent: "center !important",
+                        <Stack spacing={2}>
+                            <Stack direction="row" justifyContent="space-between">
+                                <Typography variant="h6" fontWeight={600}>
+                                    Total:
+                                </Typography>
+                                <Typography variant="h6" fontWeight={600}>
+                                    ${cart?.totalPrice}
+                                </Typography>
+                            </Stack>
 
-                        ":hover": {
-                          background: "linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%) !important",
-                          border: "1px solid #9ca3af !important",
-                          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1) !important",
-                        },
-                      }}
-                    />
+                            <Button variant="contained" fullWidth sx={sxButton} onClick={() => setPath("/order")}>
+                                Realizar Pedido
+                            </Button>
 
-                    <Typography
-                      sx={{
-                        fontWeight: 600,
-                        fontSize: "16px",
-                        minWidth: "32px",
-                        textAlign: "center",
-                        color: "#1f2937",
-                        userSelect: "none",
-                      }}
-                    >
-                      {item.quantity}
-                    </Typography>
-
-                    <CustomIconButton
-                      iconName="Plus"
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                      iconSize={14}
-                      styles={{
-                        background: "transparent !important",
-                        padding: "4px !important",
-                        borderRadius: "15px !important",
-                        transition: "all 0.2s ease !important",
-                        cursor: "pointer !important",
-                        display: "inline-flex !important",
-                        alignItems: "center !important",
-                        justifyContent: "center !important",
-
-                        ":hover": {
-                          background:
-                            "linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(34, 197, 94, 0.25) 100%) !important",
-                          border: "1px solid #22c55e !important",
-                          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1) !important",
-                        },
-                      }}
-                    />
-                  </Stack>
-                </Stack>
-
-                <Typography variant="body2" fontWeight={600} textAlign="right">
-                  Subtotal: ${(item.price * item.quantity).toFixed(2)}
-                </Typography>
-              </Stack>
-            ))
-          )}
-        </Stack>
-
-        {items.length > 0 && (
-          <>
-            <Divider sx={{ my: 2 }} />
-
-            <Stack spacing={2}>
-              <Stack direction="row" justifyContent="space-between">
-                <Typography variant="h6" fontWeight={600}>
-                  Total:
-                </Typography>
-                <Typography variant="h6" fontWeight={600}>
-                  ${getTotalPrice().toFixed(2)}
-                </Typography>
-              </Stack>
-
-              <Button
-                variant="contained"
-                fullWidth
-                sx={{
-                  background: "var(--gradient-primary)",
-                  py: 1.5,
-                  borderRadius: "25px",
-                  fontFamily: "var(--font-family)",
-                }}
-                onClick={() => {
-                  setPath("/order");
-                }}
-              >
-                Realizar Pedido
-              </Button>
-
-              <Button
-                variant="contained"
-                onClick={clearCart}
-                sx={{
-                  background: "var(--gradient-primary)",
-                  py: 1.5,
-                  borderRadius: "25px",
-                  fontFamily: "var(--font-family)",
-                }}
-              >
-                Vaciar Carrito
-              </Button>
+                            <Button variant="contained" sx={sxButton} onClick={clearCart}>
+                                Vaciar Carrito
+                            </Button>
+                        </Stack>
+                    </>
+                )}
             </Stack>
-          </>
-        )}
-      </Stack>
-    </Drawer>
-  );
-};
+        </Drawer>
+    );
+}
+
+
