@@ -15,16 +15,21 @@ import { PAGE_ROLES } from "@/utils/constants/UserRoles";
 import { useUserRole } from "@/utils/helpers/getRole";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData";
 
+import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
+
 export const ReadyOrdersPage = () => {
   const [orders, setOrders] = useState<OrdersResponse[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const roleKey = useUserRole();
 
-  const fetchData = async () =>
-    fetchDataWithSnackbar(
+  const fetchData = async () => {
+    setLoading(true);
+
+    await fetchDataWithSnackbar(
       getToken,
       handleResponse,
       (token) => ordersService.getReadyOrders(token),
@@ -33,12 +38,17 @@ export const ReadyOrdersPage = () => {
       "No se pudieron obtener los pedidos listos."
     );
 
+    setLoading(false);
+  };
+
   useEffect(() => {
     fetchData();
   }, []);
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
+      <LoadingOverlay open={loading} message="Cargando pedidos listos..." />
+
       <CustomSnackbar
         description={snackBarProps.description}
         horizontal="center"
@@ -69,39 +79,40 @@ export const ReadyOrdersPage = () => {
             </Button>
           </Stack>
 
-          {orders.length === 0 && (
+          {!loading && orders.length === 0 && (
             <Typography variant="h6" color="text.secondary" textAlign="center" mt={5}>
               No hay pedidos listos actualmente.
             </Typography>
           )}
 
           <Stack spacing={2}>
-            {orders.map((o) => (
-              <Card
-                key={o.id}
-                sx={{
-                  borderRadius: "14px",
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                  padding: "0.5rem",
-                  transition: "transform 0.15s ease",
-                  "&:hover": { transform: "scale(1.01)" },
-                }}
-              >
-                <CardContent>
-                  <Typography variant="h6" fontWeight="bold">
-                    Pedido #{o.id}
-                  </Typography>
+            {!loading &&
+              orders.map((o) => (
+                <Card
+                  key={o.id}
+                  sx={{
+                    borderRadius: "14px",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                    padding: "0.5rem",
+                    transition: "transform 0.15s ease",
+                    "&:hover": { transform: "scale(1.01)" },
+                  }}
+                >
+                  <CardContent>
+                    <Typography variant="h6" fontWeight="bold">
+                      Pedido #{o.id}
+                    </Typography>
 
-                  <Typography variant="subtitle1" color="text.secondary">
-                    {o.name}
-                  </Typography>
+                    <Typography variant="subtitle1" color="text.secondary">
+                      {o.name}
+                    </Typography>
 
-                  <Typography variant="body1" mt={1}>
-                    Importe: <strong>${o.price}</strong>
-                  </Typography>
-                </CardContent>
-              </Card>
-            ))}
+                    <Typography variant="body1" mt={1}>
+                      Importe: <strong>${o.price}</strong>
+                    </Typography>
+                  </CardContent>
+                </Card>
+              ))}
           </Stack>
         </Box>
       </ProtectedRoute>
