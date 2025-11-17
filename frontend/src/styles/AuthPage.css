@@ -204,7 +204,6 @@ html, body {
   flex-direction: column;
   justify-content: space-evenly;
   gap: 15px;
-  min-height: fit-content;
   flex-grow: 1;
   padding: 0 30px;
   box-sizing: border-box;
@@ -261,7 +260,7 @@ html, body {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  margin-top: 10px;
+  margin: 10px 0;
   flex-shrink: 0;
   height: 45px;
   align-self: center;
@@ -364,20 +363,29 @@ html, body {
 
   .auth-form-container {
     justify-content: center;
-    height: auto;
     padding: 0px;
   }
 
+  .auth-form-container.signin {
+    height: 100%;
+    overflow: hidden;
+  }
+  .auth-form-container.signup {
+    height: auto;
+  }
+
+  .auth-slider.signin-active{
+    overflow-y: hidden;
+  }
 
   .auth-form-container input{
     padding: 8px;
-    width: 81%;
   }
 
   .auth-form-container form {
     margin-top: auto;
     height: auto;
-    padding: 0 20px;
+    padding: 0 8%;
     align-items: center;
     justify-content: center;
   }
@@ -385,10 +393,6 @@ html, body {
   .auth-form-actions {
     flex-direction: row;
     justify-content: center;
-  }
-
-  .auth-submit-btn {
-    margin-top: 0;
   }
 
   .loginBtn {
@@ -399,19 +403,15 @@ html, body {
 
   .auth-slider {
         width: 64vw;
-        left: 19vw;
-        overflow-y: hidden;
+        left: 18vw;
         height: 48vh;
   }
 
   .auth-slider.signup-active {
-    transform: translateY(75%);
+    transform: translateY(93%);
   }
 
-  .auth-slider.signup-active .auth-form-container {
-    padding-top: 380px;
-    height: 80%;
-  }
+
 }
 
 /* Small mobile */
@@ -446,7 +446,7 @@ html, body {
 
   .auth-slider {
     width: 80vw;
-    left: 12vw;
+    left: 10vw;
   }
 
   .auth-info {
