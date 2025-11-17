@@ -1,7 +1,8 @@
 /* AuthPage CSS - Animated Slider Auth Form */
 
 /* Eliminar scroll global */
-html, body {
+html,
+body {
   overflow-x: hidden;
   overflow-y: hidden;
   margin: 0;
@@ -42,7 +43,7 @@ html, body {
 }
 
 .auth-header-logo .auth-logo {
-  width: 265px;
+  width: 190px;
   height: auto;
 }
 
@@ -318,6 +319,45 @@ html, body {
 
 /* Responsive Design */
 
+/* Alturas grandes - mantener bloques compactos sin estirar */
+@media (min-height: 800px) and (min-width: 800px) {
+  .auth-main {
+    justify-content: center;
+    padding-top: 20px;
+  }
+
+  .auth-container {
+    height: 545px !important;
+  }
+
+  .auth-slider {
+    height: 80vh !important;
+    max-height: 600px;
+  }
+
+  .auth-form-container {
+    height: 100% !important;
+    max-height: 550px;
+    overflow-y: auto;
+  }
+
+  .auth-form-container form {
+    justify-content: center;
+    gap: 15px;
+    height: auto !important;
+    max-height: 640px;
+    margin-top: 20px;
+  }
+
+  .auth-toggle-container {
+    padding: 40px 15px;
+  }
+
+  .auth-title-container {
+    margin-bottom: 30px;
+  }
+}
+
 /* Tablet */
 @media (max-width: 950px) {
   .auth-header-logo .auth-logo {
@@ -345,10 +385,10 @@ html, body {
   }
 
   .auth-container {
-        height: 90%;
-        flex-direction: column;
-        width: 58vw;
-    }
+    height: 90%;
+    flex-direction: column;
+    width: 58vw;
+  }
 
   .auth-container:first-child {
     margin-top: 10px;
@@ -374,11 +414,11 @@ html, body {
     height: auto;
   }
 
-  .auth-slider.signin-active{
+  .auth-slider.signin-active {
     overflow-y: hidden;
   }
 
-  .auth-form-container input{
+  .auth-form-container input {
     padding: 8px;
   }
 
@@ -399,19 +439,15 @@ html, body {
     width: 40%;
   }
 
-
-
   .auth-slider {
-        width: 64vw;
-        left: 18vw;
-        height: 48vh;
+    width: 64vw;
+    left: 18vw;
+    height: 48vh;
   }
 
   .auth-slider.signup-active {
     transform: translateY(93%);
   }
-
-
 }
 
 /* Small mobile */
@@ -454,12 +490,12 @@ html, body {
   }
 
   .auth-container {
-      width: 73vw;
+    width: 73vw;
   }
 
   .auth-form-actions {
-        flex-direction: row;
-        gap: 0px;
+    flex-direction: row;
+    gap: 0px;
   }
 
   .auth-toggle-container {
@@ -467,21 +503,21 @@ html, body {
   }
 
   .auth-title-container {
-        font-size: 15px;
-    }
+    font-size: 15px;
+  }
 }
 
 @media (max-width: 400px) {
-  .toggle-button{
+  .toggle-button {
     margin-top: 0px;
   }
-  .auth-toggle-container{
+  .auth-toggle-container {
     flex-direction: column;
     align-items: center;
     justify-content: center;
     align-self: center;
   }
-  .auth-info{
+  .auth-info {
     margin-left: 0px;
   }
 }

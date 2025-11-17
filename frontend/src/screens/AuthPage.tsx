@@ -5,58 +5,87 @@ import { useLogin, useSignup } from "@/services/UserServices";
 import "@/styles/AuthPage.css";
 import { AuthFormData } from "@/utils/interfaces/services.ts";
 
+const LOGIN_FIELDS = [
+  { name: "email", type: "email", placeholder: "Correo electrónico", required: true },
+  { name: "password", type: "password", placeholder: "Contraseña", required: true },
+];
+
+const SIGNUP_FIELDS = [
+  { name: "nombre", type: "text", placeholder: "Nombre", required: true },
+  { name: "apellido", type: "text", placeholder: "Apellido", required: true },
+  { name: "email", type: "email", placeholder: "Correo electrónico", required: true },
+  { name: "password", type: "password", placeholder: "Contraseña", required: true },
+  { name: "repeatPassword", type: "password", placeholder: "Repetir contraseña", required: true },
+  { name: "edad", type: "number", placeholder: "Edad", required: false },
+  {
+    name: "genero",
+    type: "select",
+    placeholder: "Género",
+    required: false,
+    options: [
+      { label: "Seleccionar género", value: "" },
+      { label: "Femenino", value: "FEMALE" },
+      { label: "Masculino", value: "MALE" },
+      { label: "Otro", value: "OTHER" },
+    ],
+  },
+  { name: "domicilio", type: "text", placeholder: "Domicilio", required: false },
+  { name: "foto", type: "url", placeholder: "URL de foto (opcional)", required: false },
+];
+
+const INITIAL_FORM_DATA: AuthFormData = {
+  email: "",
+  password: "",
+  repeatPassword: "",
+  nombre: "",
+  apellido: "",
+  edad: "",
+  genero: "",
+  domicilio: "",
+  foto: "",
+};
+
 export function AuthPage() {
   const [isSignUp, setIsSignUp] = useState(false);
-  const [formData, setFormData] = useState<AuthFormData>({
-    email: "",
-    password: "",
-    repeatPassword: "",
-    nombre: "",
-    apellido: "",
-    edad: "",
-    genero: "",
-    domicilio: "",
-    foto: "",
-  });
+  const [formData, setFormData] = useState<AuthFormData>(INITIAL_FORM_DATA);
   const [errorMessage, setErrorMessage] = useState("");
 
   const loginMutation = useLogin();
   const signupMutation = useSignup();
 
-  const loginFields = [
-    { name: "email", type: "email", placeholder: "Correo electrónico", required: true },
-    { name: "password", type: "password", placeholder: "Contraseña", required: true },
-  ];
-
-  const signupFields = [
-    { name: "nombre", type: "text", placeholder: "Nombre", required: true },
-    { name: "apellido", type: "text", placeholder: "Apellido", required: true },
-    { name: "email", type: "email", placeholder: "Correo electrónico", required: true },
-    { name: "password", type: "password", placeholder: "Contraseña", required: true },
-    { name: "repeatPassword", type: "password", placeholder: "Repetir contraseña", required: true },
-    { name: "edad", type: "number", placeholder: "Edad", required: false },
-    {
-      name: "genero",
-      type: "select",
-      placeholder: "Género",
-      required: false,
-      options: [
-        { label: "Seleccionar género", value: "" },
-        { label: "Femenino", value: "FEMALE" },
-        { label: "Masculino", value: "MALE" },
-        { label: "Otro", value: "OTHER" },
-      ],
-    },
-    { name: "domicilio", type: "text", placeholder: "Domicilio", required: false },
-    { name: "foto", type: "url", placeholder: "URL de foto (opcional)", required: false },
-  ];
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
+
+  const resetForm = () => {
+    setFormData(INITIAL_FORM_DATA);
+    setErrorMessage("");
+  };
+
+  const validateSignupData = (data: AuthFormData) => {
+    if (data.password !== data.repeatPassword) {
+      return "Passwords do not match";
+    }
+    if (data.password.length < 6) {
+      return "La contraseña debe tener al menos 6 caracteres";
+    }
+    const edad = data.edad ? parseInt(data.edad) : 0;
+    if (edad < 18) {
+      return "Debes ser mayor de 18 años para registrarte";
+    }
+    return null;
+  };
+
+  const transformSignupData = (data: AuthFormData) => ({
+    username: data.nombre || "",
+    surname: data.apellido || "",
+    email: data.email,
+    password: data.password,
+    age: data.edad ? parseInt(data.edad) : 0,
+    gender: data.genero || "",
+    address: data.domicilio || "",
+    photo: data.foto || "",
+  });
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +96,6 @@ export function AuthPage() {
         email: formData.email,
         password: formData.password,
       });
-      // Redirect will be handled by token context
     } catch (error) {
       setErrorMessage("Login failed. Please check your credentials.");
     }
@@ -77,59 +105,26 @@ export function AuthPage() {
     e.preventDefault();
     setErrorMessage("");
 
-    if (formData.password !== formData.repeatPassword) {
-      setErrorMessage("Passwords do not match");
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      setErrorMessage("La contraseña debe tener al menos 6 caracteres");
-      return;
-    }
-
-    const edad = formData.edad ? parseInt(formData.edad) : 0;
-    if (edad < 18) {
-      setErrorMessage("Debes ser mayor de 18 años para registrarte");
+    const validationError = validateSignupData(formData);
+    if (validationError) {
+      setErrorMessage(validationError);
       return;
     }
 
     try {
-      const signupData = {
-        username: formData.nombre || "",
-        surname: formData.apellido || "",
-        email: formData.email,
-        password: formData.password,
-        age: formData.edad ? parseInt(formData.edad) : 0,
-        gender: formData.genero || "",
-        address: formData.domicilio || "",
-        photo: formData.foto || "",
-      };
-      await signupMutation.mutateAsync(signupData);
-      // Redirect will be handled by token context
+      await signupMutation.mutateAsync(transformSignupData(formData));
     } catch (error) {
       setErrorMessage("Signup failed. Please try again.");
     }
   };
 
   const toggleForm = () => {
-    setIsSignUp(!isSignUp);
-    setFormData({
-      email: "",
-      password: "",
-      repeatPassword: "",
-      nombre: "",
-      apellido: "",
-      edad: "",
-      genero: "",
-      domicilio: "",
-      foto: "",
-    });
-    setErrorMessage("");
+    setIsSignUp((prev) => !prev);
+    resetForm();
   };
 
   return (
     <main className="auth-main">
-      {/* Contenedor de botones toggle */}
       <div className="auth-container">
         <AuthToggleSection
           title="¿Ya tenés una cuenta?"
@@ -154,7 +149,7 @@ export function AuthPage() {
         <AuthForm
           className="signin"
           title="Inicia Sesión"
-          fields={loginFields}
+          fields={LOGIN_FIELDS}
           formData={formData}
           onInputChange={handleInputChange}
           onSubmit={handleLogin}
@@ -166,7 +161,7 @@ export function AuthPage() {
         <AuthForm
           className="signup"
           title="Registrate"
-          fields={signupFields}
+          fields={SIGNUP_FIELDS}
           formData={formData}
           onInputChange={handleInputChange}
           onSubmit={handleSignup}

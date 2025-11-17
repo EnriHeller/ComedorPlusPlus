@@ -11,11 +11,13 @@ import {
   InputAdornment,
   TextField,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
 import { AuthLogo } from "@/components/Auth/AuthLogo";
+import "@/styles/AuthPage.css";
 
 export const ResetPasswordPage = () => {
   const [, setLocation] = useLocation();
@@ -28,6 +30,68 @@ export const ResetPasswordPage = () => {
   const [tokenValid, setTokenValid] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const isSmallWidth = useMediaQuery("(max-width: 550px)");
+  const isSmallHeight = useMediaQuery("(max-height: 600px)");
+  const isVerySmallHeight = useMediaQuery("(max-height: 500px)");
+  const isLargeWidth = useMediaQuery("(min-width: 950px)");
+
+  // Responsive style helpers
+  const getResponsiveValue = (values: { [key: string]: any }) => {
+    if (isVerySmallHeight) return values.verySmall;
+    if (isSmallHeight) return values.small;
+    return values.default;
+  };
+
+  const getPadding = () => {
+    if (isSmallWidth) return 0.5;
+    return getResponsiveValue({ verySmall: 1, small: 1.5, default: 2 });
+  };
+
+  const getPaddingTop = () => {
+    if (isSmallWidth) return 1;
+    return getResponsiveValue({ verySmall: 1, small: 2, default: 2 });
+  };
+
+  const getPaddingBottom = () => {
+    if (isSmallWidth) return 1;
+    return getResponsiveValue({ verySmall: 0, small: 2, default: 0 });
+  };
+
+  const getCardContentPadding = () => {
+    if (isSmallWidth) return 1.5;
+    return getResponsiveValue({ verySmall: 2, small: 2, default: 4 });
+  };
+
+  const getCardContentPaddingBottom = () => {
+    if (isSmallWidth) return 4;
+    return getResponsiveValue({ verySmall: 5, small: 4, default: 4 });
+  };
+
+  const getTypographyMarginBottom = (isTitle = false) => {
+    if (isTitle) {
+      return getResponsiveValue({ verySmall: 1, small: 1.5, default: 2 });
+    }
+    return getResponsiveValue({ verySmall: 1.5, small: 2, default: 3 });
+  };
+
+  const getFontSize = (type: "title" | "body" | "button" | "alert") => {
+    const sizes = {
+      title: { verySmall: "1.5rem", small: "1.75rem", default: "2rem" },
+      body: { verySmall: "0.75rem", small: "0.8rem", default: "0.875rem" },
+      button: { verySmall: "0.85rem", small: "0.9rem", default: "0.95rem" },
+      alert: { verySmall: "0.8rem", small: "0.85rem", default: "0.9rem" },
+    };
+    return getResponsiveValue(sizes[type]);
+  };
+
+  const getSpacing = (type: "margin" | "padding") => {
+    const spacings = {
+      margin: { verySmall: 1.5, small: 2, default: 3 },
+      padding: { verySmall: 1, small: 1.25, default: 1.5 },
+    };
+    return getResponsiveValue(spacings[type]);
+  };
 
   const urlParams = new URLSearchParams(window.location.search);
   const token = urlParams.get("token");
@@ -106,18 +170,21 @@ export const ResetPasswordPage = () => {
     }
   };
 
-  // Mostrar spinner mientras valida el token o redirigir si es inválido
+  // Mostrar spinner mientras valida el token
   if (validatingToken || !tokenValid) {
     return (
       <Box
-        className="forgot-password-page"
+        className="auth-main reset-password-page"
         sx={{
           minHeight: "100vh",
+          height: "auto",
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)",
-          padding: "2rem",
+          background: "var(--gradient-primary)",
+          padding: 2,
+          overflowY: "visible",
         }}
       >
         <CircularProgress sx={{ color: "var(--color-light)" }} size={60} />
@@ -125,169 +192,214 @@ export const ResetPasswordPage = () => {
     );
   }
 
-  // Resto del componente (formulario) - solo se muestra si el token es válido
   return (
     <Box
-      className="forgot-password-page"
+      className="auth-main reset-password-page"
       sx={{
         minHeight: "100vh",
+        height: "100vh",
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
-        justifyContent: "center",
-        background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)",
-        padding: "2rem",
+        justifyContent: "space-evenly",
+        background: "var(--gradient-primary)",
+        padding: getPadding(),
+        paddingTop: getPaddingTop(),
+        paddingBottom: getPaddingBottom(),
+        overflowY: "visible",
       }}
     >
-      <Fade in timeout={400}>
-        <Box sx={{ maxWidth: "400px", width: "100%" }}>
-          <Card
-            elevation={8}
+      <Card
+        elevation={12}
+        sx={{
+          width: "100%",
+          maxWidth: 400,
+          borderRadius: 3,
+          background: "var(--color-light)",
+          boxShadow: "0px 8px 32px rgba(0, 0, 0, 0.3)",
+          marginBottom: getResponsiveValue({ verySmall: 1, small: 2, default: 4 }),
+        }}
+      >
+        <CardContent
+          sx={{
+            p: getCardContentPadding(),
+            pb: getCardContentPaddingBottom(),
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "flex-start",
+            alignItems: "center",
+            minHeight: isSmallHeight ? (isVerySmallHeight ? "20vh" : "25vh") : "auto",
+          }}
+        >
+          <Typography
+            variant="h4"
+            component="h1"
             sx={{
-              borderRadius: "16px",
-              animation: "subtleFadeIn 0.3s ease-out",
-              background: "var(--color-light)",
+              mb: getTypographyMarginBottom(true),
+              textAlign: "center",
+              color: "var(--color-primary)",
+              fontWeight: 700,
+              fontSize: getFontSize("title"),
             }}
           >
-            <CardContent sx={{ padding: "2rem" }}>
-              <Typography
-                variant="h5"
-                component="h1"
-                gutterBottom
+            Restablecer contraseña
+          </Typography>
+
+          <Box component="form" onSubmit={handleSubmit} sx={{ width: "100%" }}>
+            <TextField
+              fullWidth
+              type={showPassword ? "text" : "password"}
+              label="Nueva contraseña"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              disabled={loading}
+              InputProps={{
+                startAdornment: <Lock sx={{ mr: 1, color: "var(--color-accent)" }} />,
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => setShowPassword(!showPassword)} edge="end" disabled={loading}>
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+              sx={{
+                mb: getSpacing("margin"),
+                "& .MuiOutlinedInput-root": {
+                  "&.Mui-focused fieldset": {
+                    borderColor: "var(--color-primary)",
+                  },
+                  fontSize: getFontSize("body"),
+                },
+                "& .MuiInputLabel-root": {
+                  fontSize: getFontSize("body"),
+                  "&.Mui-focused": {
+                    color: "var(--color-primary)",
+                  },
+                },
+              }}
+            />
+
+            <TextField
+              fullWidth
+              type={showConfirmPassword ? "text" : "password"}
+              label="Confirmar contraseña"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              disabled={loading}
+              InputProps={{
+                startAdornment: <Lock sx={{ mr: 1, color: "var(--color-accent)" }} />,
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      edge="end"
+                      disabled={loading}
+                    >
+                      {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+              sx={{
+                mb: getSpacing("margin"),
+                "& .MuiOutlinedInput-root": {
+                  "&.Mui-focused fieldset": {
+                    borderColor: "var(--color-primary)",
+                  },
+                  fontSize: getFontSize("body"),
+                },
+                "& .MuiInputLabel-root": {
+                  fontSize: getFontSize("body"),
+                  "&.Mui-focused": {
+                    color: "var(--color-primary)",
+                  },
+                },
+              }}
+            />
+
+            <Button
+              type="submit"
+              fullWidth
+              variant="contained"
+              disabled={loading}
+              startIcon={loading ? <CircularProgress size={20} sx={{ color: "var(--color-light)" }} /> : <Lock />}
+              sx={{
+                mb: getSpacing("margin"),
+                py: getSpacing("padding"),
+                background: "var(--gradient-primary)",
+                color: "var(--color-light)",
+                fontSize: getFontSize("button"),
+                minHeight: getResponsiveValue({ verySmall: 40, small: 44, default: 48 }),
+                "&:hover": {
+                  background: "var(--gradient-accent)",
+                  transform: "translateY(-2px)",
+                  boxShadow: "0 6px 20px rgba(36, 16, 35, 0.4)",
+                },
+                "&:disabled": {
+                  background: "var(--gradient-primary)",
+                  color: "var(--color-light)",
+                  opacity: 0.8,
+                },
+                transition: "all 0.3s ease",
+              }}
+            >
+              {loading ? "Cambiando..." : "Cambiar contraseña"}
+            </Button>
+
+            <Button
+              fullWidth
+              variant="text"
+              startIcon={<ArrowBack />}
+              onClick={() => setLocation("/auth")}
+              disabled={loading}
+              sx={{
+                color: "var(--color-accent)",
+                fontSize: getFontSize("body"),
+                minHeight: getResponsiveValue({ verySmall: 36, small: 40, default: 44 }),
+                mb: getSpacing("margin"),
+                "&:hover": {
+                  color: "var(--color-light)",
+                  backgroundColor: "transparent",
+                },
+              }}
+            >
+              Volver al inicio de sesión
+            </Button>
+          </Box>
+
+          {(message || error) && (
+            <Fade in>
+              <Alert
+                severity={message ? "success" : "error"}
                 sx={{
-                  color: "var(--color-primary)",
-                  fontWeight: 600,
+                  mt: getResponsiveValue({ verySmall: 1, small: 1, default: 2 }),
+                  fontSize: getFontSize("alert"),
+                  padding: isVerySmallHeight ? "4px 8px" : isSmallHeight ? "4px 8px" : "14px 18px",
+                  maxWidth: isSmallWidth ? "100%" : 400,
+                  width: "100%",
                   textAlign: "center",
-                  mb: 3,
+                  alignSelf: "center",
                 }}
               >
-                Restablecer Contraseña
-              </Typography>
+                {message || error}
+              </Alert>
+            </Fade>
+          )}
+        </CardContent>
+      </Card>
 
-              {error && (
-                <Fade in>
-                  <Alert severity="error" sx={{ mb: 2 }}>
-                    {error}
-                  </Alert>
-                </Fade>
-              )}
-
-              {message && (
-                <Fade in>
-                  <Alert severity="success" sx={{ mb: 2 }}>
-                    {message}
-                  </Alert>
-                </Fade>
-              )}
-
-              <form onSubmit={handleSubmit}>
-                <TextField
-                  fullWidth
-                  type={showPassword ? "text" : "password"}
-                  label="Nueva Contraseña"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  disabled={loading}
-                  required
-                  margin="normal"
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Lock sx={{ color: "var(--color-accent)" }} />
-                      </InputAdornment>
-                    ),
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton onClick={() => setShowPassword(!showPassword)} edge="end" disabled={loading}>
-                          {showPassword ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }}
-                  sx={{ mb: 2 }}
-                />
-
-                <TextField
-                  fullWidth
-                  type={showConfirmPassword ? "text" : "password"}
-                  label="Confirmar Contraseña"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  disabled={loading}
-                  required
-                  margin="normal"
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Lock sx={{ color: "var(--color-accent)" }} />
-                      </InputAdornment>
-                    ),
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          edge="end"
-                          disabled={loading}
-                        >
-                          {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }}
-                  sx={{ mb: 3 }}
-                />
-
-                <Button
-                  type="submit"
-                  fullWidth
-                  variant="contained"
-                  disabled={loading}
-                  sx={{
-                    background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)",
-                    color: "var(--color-light)",
-                    padding: "12px",
-                    fontSize: "1rem",
-                    fontWeight: 600,
-                    textTransform: "none",
-                    borderRadius: "8px",
-                    mb: 2,
-                    "&:hover": {
-                      background: "linear-gradient(135deg, var(--color-secondary) 0%, var(--color-primary) 100%)",
-                    },
-                    "&:disabled": {
-                      background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)",
-                      opacity: 0.8,
-                    },
-                  }}
-                >
-                  {loading ? (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <CircularProgress size={20} sx={{ color: "var(--color-light)" }} />
-                      <span style={{ color: "var(--color-light)" }}>Cambiando...</span>
-                    </Box>
-                  ) : (
-                    "Cambiar Contraseña"
-                  )}
-                </Button>
-
-                <Button
-                  fullWidth
-                  startIcon={<ArrowBack />}
-                  onClick={() => setLocation("/auth")}
-                  disabled={loading}
-                  sx={{
-                    color: "var(--color-accent)",
-                    textTransform: "none",
-                    "&:hover": {
-                      backgroundColor: "rgba(93, 60, 108, 0.08)",
-                    },
-                  }}
-                >
-                  Volver al inicio de sesión
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
+      <Fade in timeout={400}>
+        <Box
+          sx={{
+            mt: 0,
+            textAlign: "center",
+            display: isVerySmallHeight ? "none" : "block",
+            transform: isLargeWidth ? "scale(1)" : "scale(0.7)",
+          }}
+        >
           <AuthLogo isVisible={true} />
         </Box>
       </Fade>
