@@ -13,7 +13,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
@@ -25,6 +25,7 @@ import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services.ts";
 import { paymentsService } from "@/services/PaymentsService.ts";
 import { useUserId } from "@/utils/helpers/getRole";
+import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
 
 export const OrderModule = () => {
   const { items, getTotalPrice, clearCart } = useCart();
@@ -42,6 +43,21 @@ export const OrderModule = () => {
 
   const studentId = useUserId();
   const totalPrice = getTotalPrice();
+
+  // El sleep es usado unicamente para mockear el pago
+  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+  const [dots, setDots] = useState("");
+
+  useEffect(() => {
+    if (!loading) return;
+
+    const interval = setInterval(() => {
+      setDots((d) => (d.length === 3 ? "" : d + "."));
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [loading]);
 
   const validateCardData = () => {
     // Validar numero
@@ -137,6 +153,8 @@ export const OrderModule = () => {
         type: paymentType,
       };
 
+      // Simular procesamiento de pago
+      await sleep(2000);
       await paymentsService.createPayment(token, paymentPayload);
 
       showSnackbar("¡Pedido realizado correctamente!", "success");
@@ -194,6 +212,10 @@ export const OrderModule = () => {
         padding: { xs: 2, sm: 3, md: 4 },
       }}
     >
+      <LoadingOverlay
+        open={loading}
+        message={paymentMethod === "efectivo" ? `Creando pedido${dots}` : `Procesando pago${dots}`}
+      />
       <CustomSnackbar
         description={snackBarProps.description}
         horizontal="center"
