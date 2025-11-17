@@ -49,7 +49,7 @@ class OrderRestController {
     }
 
     @GetMapping("/ready")
-    public List<OrderDTO> getReadyOrders() {
+    public List<ReadyOrderDTO> getReadyOrders() {
         return orderService.getReadyOrders();
     }
 
