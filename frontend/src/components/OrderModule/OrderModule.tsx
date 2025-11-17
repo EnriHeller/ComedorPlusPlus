@@ -56,7 +56,6 @@ export const OrderModule = () => {
       }
   };
 
-
   const validateCardData = () => {
     if (cardNumber.replace(/\s/g, "").length !== 16) {
       showSnackbar("Número de tarjeta inválido", "error");
@@ -165,8 +164,6 @@ export const OrderModule = () => {
       setLoading(false);
     }
   };
-
-
 
   useEffect(() => {
       if (!userId) return;

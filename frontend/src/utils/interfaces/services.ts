@@ -210,3 +210,9 @@ export interface OrderComboCreate {
     quantity: number,
     comboId: string,
 }
+
+export interface OrderItem {
+    itemId: string,
+    quantity: number,
+    name: string
+}

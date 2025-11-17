@@ -6,6 +6,7 @@ import { getStatusStyles } from "@/styles/styles.ts";
 import { ORDER_STATUS } from "@/utils/constants/mappings.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { OrdersResponse } from "@/utils/interfaces/services.ts";
+import {GestorButton} from "@/components/ProductsGestorModule/GestorButton.tsx";
 
 export const getOrdersColumns = (
   handleStatusChange: (id: string, status: string) => void,
@@ -13,8 +14,9 @@ export const getOrdersColumns = (
   setSelectedOrder: (p: any) => void,
   setOpenModal: (v: boolean) => void,
   openModal: boolean,
+  handleOnClick: (row: any) => void,
 ): ColumnDef<OrdersResponse>[] => [
-  { accessorKey: "name", header: "Nombre", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
+  { accessorKey: "name", header: "User ID", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
   { accessorKey: "price", header: "Precio" },
   {
     accessorKey: "status",
@@ -35,6 +37,11 @@ export const getOrdersColumns = (
         />
       );
     },
+  },
+  {
+    accessorKey: "products",
+    header: "Productos",
+    cell: ({ row }) => <GestorButton onClick={() => handleOnClick({ row })} text={"Ver ítems"} />,
   },
   {
     accessorKey: "actions",

@@ -23,12 +23,26 @@ class OrderService extends Service {
     return this.request("PATCH", `/orders/${id}`, token, Order);
   }
 
+  async getProducts(token: string, orderId: string) {
+      return this.request("GET", `/orders-products/by-order/${orderId}`, token)
+  }
+
+  async getCombos(token: string, orderId: string) {
+      return this.request("GET", `/orders-combos/by-order/${orderId}`, token)
+  }
+
   async addProductsToOrder(token: string, orderId: string, products: OrderProductCreate[]) {
-      return this.request("POST", `/orders-products/bulk/${orderId}`, token, products)
+      const body = {
+          products: products,
+      }
+      return this.request("POST", `/orders-products/bulk/${orderId}`, token, body)
   }
 
   async addCombosToOrder(token: string, orderId: string, products: OrderComboCreate[]) {
-      return this.request("POST", `/orders-combos/bulk/${orderId}`, token, products)
+      const body = {
+          combos: products,
+      }
+      return this.request("POST", `/orders-combos/bulk/${orderId}`, token, body)
   }
 }
 
