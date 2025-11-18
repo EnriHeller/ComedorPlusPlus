@@ -93,7 +93,7 @@ export const OrderModule = () => {
 
     const interval = setInterval(() => {
       setDots((d) => (d.length === 3 ? "" : d + "."));
-    }, 100);
+    }, 300);
 
     return () => clearInterval(interval);
   }, [loading]);
