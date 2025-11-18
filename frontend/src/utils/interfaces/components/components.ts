@@ -165,4 +165,5 @@ export interface PromotionModalProps {
   open: boolean;
   isCreate: boolean;
   showSnackbar: (msg: string, type: SnackType, desc: string) => void;
+  onSuccess?: () => void;
 }

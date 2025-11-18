@@ -87,7 +87,13 @@ export const PromotionsPage = () => {
             openCreateModal={openCModal}
             loading={loading}
           />
-          <PromotionModal setOpenModal={setOpenCModal} open={openCModal} isCreate={true} showSnackbar={showSnackbar} />
+          <PromotionModal
+            setOpenModal={setOpenCModal}
+            open={openCModal}
+            isCreate={true}
+            showSnackbar={showSnackbar}
+            onSuccess={fetchData}
+          />
         </Box>
       </ProtectedRoute>
     </Stack>

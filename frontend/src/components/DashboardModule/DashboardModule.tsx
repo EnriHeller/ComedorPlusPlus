@@ -24,7 +24,7 @@ const DashboardModule = () => {
         alignItems="flex-start"
         sx={{
           maxHeight: { xs: "calc(100vh - 2rem)", sm: "auto" },
-          overflowY: { xs: "auto", sm: "visible" },
+          overflowY: "auto",
           width: "100%",
         }}
       >

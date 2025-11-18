@@ -23,11 +23,11 @@ export const GestorModule: FC<GestorModuleProps> = ({
       <LoadingOverlay open={loading} message={`Cargando ${name}...`} />
       <Stack
         className="tableContainer"
-        height="100%"
         width="100%"
         gap={{ xs: "1rem", md: "2rem" }}
         marginTop={{ xs: "1rem", md: "2rem" }}
         padding={{ xs: "0 1rem", sm: "0 1.5rem", md: "0" }}
+        sx={{ minHeight: "100%" }}
       >
         <Box justifyContent="center" alignContent="center" alignSelf="center" marginTop={{ xs: "0.5rem", md: "1rem" }}>
           <Typography
