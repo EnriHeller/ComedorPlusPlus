@@ -9,4 +9,5 @@ export interface ProductTableProps<T> {
 export interface GestorModuleProps extends ProductTableProps<any> {
   setOpenCreateModal?: (open: boolean) => void;
   openCreateModal?: boolean;
+  loading?: boolean;
 }

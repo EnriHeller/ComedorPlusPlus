@@ -25,9 +25,11 @@ export const OrdersGestorPage = () => {
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const roleKey = useUserRole();
+  const [loading, setLoading] = useState(true);
 
-  const fetchOrders = async () =>
-    fetchDataWithSnackbar<OrdersResponse>(
+  const fetchOrders = async () => {
+    setLoading(true);
+    await fetchDataWithSnackbar<OrdersResponse>(
       getToken,
       handleResponse,
       (token) => ordersService.getOrders(token),
@@ -35,6 +37,8 @@ export const OrdersGestorPage = () => {
       showSnackbar,
       "No se pudieron obtener los pedidos",
     );
+    setLoading(false);
+  };
 
   useEffect(() => {
     fetchOrders();
@@ -100,7 +104,7 @@ export const OrdersGestorPage = () => {
             minWidth: 0,
           }}
         >
-          <GestorModule data={data} columns={columns} name="pedidos" />
+          <GestorModule data={data} columns={columns} name="pedidos" loading={loading} />
         </Box>
         <EditOrderModal
           id={selectedOrder?.id}

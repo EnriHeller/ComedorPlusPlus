@@ -18,7 +18,7 @@ import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/cards.ts";
-import {ProductsResponse} from "@/utils/interfaces/services";
+import { ProductsResponse } from "@/utils/interfaces/services";
 
 export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product>();
@@ -31,8 +31,11 @@ export const ProductsPage = () => {
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const { Modals } = ModalConfigs();
   const roleKey = useUserRole();
-  const fetchData = async () =>
-    fetchDataWithSnackbar<ProductsResponse>(
+  const [loading, setLoading] = useState(true);
+
+  const fetchData = async () => {
+    setLoading(true);
+    await fetchDataWithSnackbar<ProductsResponse>(
       getToken,
       handleResponse,
       (token) => productsService.getProducts(token),
@@ -40,6 +43,8 @@ export const ProductsPage = () => {
       showSnackbar,
       "No se pudieron obtener los productos",
     );
+    setLoading(false);
+  };
 
   const handleOnClick = ({ row }: any) => {
     setOpenIModal(!openIModal);
@@ -91,6 +96,7 @@ export const ProductsPage = () => {
             name="productos"
             setOpenCreateModal={setOpenCModal}
             openCreateModal={openCModal}
+            loading={loading}
           />
         </Box>
         <UpdateProductModal
