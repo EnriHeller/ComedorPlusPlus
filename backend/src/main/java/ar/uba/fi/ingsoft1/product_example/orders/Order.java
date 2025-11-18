@@ -34,6 +34,9 @@ public class Order {
     @Column(nullable = false)
     private Double price;
 
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OrderProduct> orderProducts = new HashSet<>();
 
@@ -43,9 +46,10 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
-    public Order(String name, Double price) {
+    public Order(String name, Double price, Long userId) {
         this.name = name;
         this.status = OrderStatus.PENDING;
         this.price = price;
+        this.userId = userId;
     }
 }

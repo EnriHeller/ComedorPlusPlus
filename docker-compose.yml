@@ -37,6 +37,8 @@ services:
       SPRING_DATASOURCE_URL: "jdbc:postgresql://db:5432/products"
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
       EXTERNAL_URL: "${EXTERNAL_URL}"
+      CARD_PAYMENT_SUCCESS_RATE: 0.9
+      WALLET_PAYMENT_SUCCESS_RATE: 0.9
 
   frontend:
     build: ./frontend

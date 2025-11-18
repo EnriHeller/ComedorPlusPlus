@@ -1,9 +1,10 @@
+import { Row } from "@tanstack/react-table";
 import React from "react";
 
 import { LoginRequest } from "@/models/Login.ts";
 import { ModalType } from "@/utils/constants/mappings.ts";
 import { IconName } from "@/utils/interfaces/components/icons.ts";
-import { IngredientsResponse, ProductsResponse } from "@/utils/interfaces/services.ts";
+import { IngredientsResponse, ProductsResponse, PromotionRes, TagResponse } from "@/utils/interfaces/services.ts";
 
 export interface SearchBarProps {
   placeholder?: string;
@@ -73,14 +74,8 @@ export interface ErrorMessageProps {
   message: string;
 }
 
-export interface PromotionsData {
-  imageUrl: string;
-  description: string;
-  title: string;
-}
-
 export interface PromoCarouselProps {
-  promotions: PromotionsData[];
+  promotions: PromotionRes[];
 }
 
 export interface CustomTextFieldProps {
@@ -136,4 +131,38 @@ export interface GenericSelectorProps<T> {
 export interface ProductsSelectorProps {
   selectedProducts: SelectedProduct[];
   setSelectedProducts: (products: SelectedProduct[]) => void;
+}
+
+export interface SelectableCellProps<T extends Record<string, any>> {
+  row: Row<T>;
+  valueKey: keyof T;
+  options: { label: string; key: string }[];
+  onSelect: (id: string, newValue: string) => void;
+  getStyles?: (value: string) => { bg: string; border: string; hover: string; shadow: string };
+  currentLabel?: string;
+}
+
+export interface SortDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  onSortChange: (sort: string) => void;
+}
+
+export interface FilterDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  onApply: (filters: any) => void;
+  categories: TagResponse[];
+}
+
+export interface DrawerTitleProps {
+  onClose: () => void;
+  title: string;
+}
+
+export interface PromotionModalProps {
+  setOpenModal: (open: boolean) => void;
+  open: boolean;
+  isCreate: boolean;
+  showSnackbar: (msg: string, type: SnackType, desc: string) => void;
 }

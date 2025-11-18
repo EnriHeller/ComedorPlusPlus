@@ -13,6 +13,7 @@ import {CombosPage} from "@/screens/CombosPage.tsx";
 import {OrdersGestorPage} from "@/screens/OrdersGestorPage.tsx";
 import {ForgotPasswordPage} from "@/screens/ForgotPasswordPage.tsx";
 import {ResetPasswordPage} from "@/screens/ResetPasswordPage.tsx";
+import {ReadyOrdersPage} from "@/screens/ReadyOrdersPage";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -50,6 +51,9 @@ export const Navigation = () => {
               </Route>
               <Route path="/">
                   <MainScreen />
+              </Route>
+              <Route path="/orders/ready">
+                <ReadyOrdersPage />
               </Route>
               <Route>
                   <Redirect href="/" />

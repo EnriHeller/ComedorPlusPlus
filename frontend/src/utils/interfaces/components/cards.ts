@@ -1,4 +1,5 @@
 import { UserRoleKey } from "@/utils/constants/UserRoles.ts";
+import {PromoProduct} from "@/utils/interfaces/services.ts";
 
 export interface Ingredient {
   id: number;
@@ -19,15 +20,20 @@ export interface Product {
   price: string;
   photo: string;
   type: string;
+  promotions: PromoProduct[]
 }
 
 export interface ProductCardProps extends Product {
+  itemType: string;
   setOpenModal: (open: boolean) => void;
+  addProductToCart: (quantity: number, productId: string) => void;
+  addComboToCart: (quantity: number, comboId: string) => void;
 }
 
-export interface ProductModalProps extends ProductCardProps {
+export interface ProductModalProps extends Product {
+  setOpenModal: (open: boolean) => void;
   description: string;
   open: boolean;
   setSelectedProduct: (product: any) => void;
-  productType: "product" | "combo" | "promo";
+  productType: "PRODUCT" | "COMBO" | "PROMO";
 }

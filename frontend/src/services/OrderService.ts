@@ -1,6 +1,6 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
-import { OrdersReq, OrdersResponse } from "@/utils/interfaces/services";
+import {OrderComboCreate, OrderProductCreate, OrderCreateRequest, OrdersReq} from "@/utils/interfaces/services";
 
 class OrderService extends Service {
   constructor() {
@@ -11,10 +11,11 @@ class OrderService extends Service {
     return this.request("GET", "/orders", token);
   }
 
-  async createOrder(token: string, order: OrdersResponse) {
+  async createOrder(token: string, order: OrderCreateRequest) {
     const body = {
       name: order.name,
       price: order.price,
+      userId: order.userId,
     };
     return this.request("POST", "/orders", token, body);
   }
@@ -25,6 +26,32 @@ class OrderService extends Service {
 
   async editOrder(token: string, id: number, Order: OrdersReq) {
     return this.request("PATCH", `/orders/${id}`, token, Order);
+  }
+
+  async getProducts(token: string, orderId: string) {
+    return this.request("GET", `/orders-products/by-order/${orderId}`, token);
+  }
+
+  async getCombos(token: string, orderId: string) {
+    return this.request("GET", `/orders-combos/by-order/${orderId}`, token);
+  }
+
+  async addProductsToOrder(token: string, orderId: string, products: OrderProductCreate[]) {
+    const body = {
+      products: products,
+    };
+    return this.request("POST", `/orders-products/bulk/${orderId}`, token, body);
+  }
+
+  async addCombosToOrder(token: string, orderId: string, products: OrderComboCreate[]) {
+    const body = {
+      combos: products,
+    };
+    return this.request("POST", `/orders-combos/bulk/${orderId}`, token, body);
+  }
+
+  async getReadyOrders(token: string) {
+    return this.request("GET", "/orders/ready", token);
   }
 }
 

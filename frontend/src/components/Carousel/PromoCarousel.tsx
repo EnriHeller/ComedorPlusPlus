@@ -1,42 +1,39 @@
 import { Box, Typography } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
+import {PromotionRes} from "@/utils/interfaces/services.ts";
+import defaultImage from '@/media/pictures/carrousel/defaultOffer.jpg';
 
-import { PromoCarouselProps } from "@/utils/interfaces/components/components.ts";
+interface CarrouselType {
+    imageUrl: string,
+    title: string,
+    description: string,
+}
+
+interface PromoCarouselProps {
+    promos: PromotionRes[];
+}
 
 const AUTO_INTERVAL = 4000;
 
-const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
+const PromoCarousel = ( {promos} :PromoCarouselProps) => {
   const [_index, setIndex] = useState(0);
+  const filtered: CarrouselType[] = promos.map((promo) => ({
+            imageUrl: promo.photo,
+            title: promo.name,
+            description: promo.description,
+        }))
+        .slice(0, 5);
 
-  const slides = useMemo(() => {
-    // mock to delete when integration with backend is ready
-    const fallback = [
-      {
-        imageUrl: "https://picsum.photos/seed/promo1/1200/500",
-        title: "2x1 en hamburguesas 🍔",
-        description: "Solo por tiempo limitado. Pedí dos, pagá una.",
-      },
-      {
-        imageUrl: "https://picsum.photos/seed/promo2/1200/500",
-        title: "Descuento del 20% 🌟",
-        description: "En todos los combos familiares este fin de semana.",
-      },
-      {
-        imageUrl: "https://picsum.photos/seed/promo3/1200/500",
-        title: "Nuevo menú vegano 🌱",
-        description: "Probá nuestras opciones saludables y deliciosas.",
-      },
-    ];
-    return promotions.length > 0 ? promotions : fallback;
-  }, [promotions]);
+
+  const slides = useMemo(() => filtered, [filtered]);
 
   useEffect(() => {
-    if (slides.length === 0) return;
-    const interval = setInterval(() => setIndex((prev) => (prev + 1) % slides.length), AUTO_INTERVAL);
+    if (slides?.length === 0 || !slides) return;
+    const interval = setInterval(() => setIndex((prev) => (prev + 1) % slides?.length), AUTO_INTERVAL);
     return () => clearInterval(interval);
-  }, [slides.length]);
+  }, [slides?.length]);
 
-  if (slides.length === 0) return null;
+  if (slides?.length === 0) return (<></>);
 
   return (
     <Box
@@ -49,7 +46,7 @@ const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
         boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
       }}
     >
-      {slides.map((slide, i) => (
+      {slides?.map((slide, i) => (
         <Box
           key={i}
           sx={{
@@ -103,11 +100,9 @@ const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
             </Typography>
           </Box>
 
-          {/* Imagen */}
-          {slide.imageUrl && (
             <Box
               component="img"
-              src={slide.imageUrl}
+              src={slide.imageUrl || defaultImage}
               alt={slide.title}
               sx={{
                 maxHeight: { xs: "50%", md: "100%" },
@@ -118,7 +113,7 @@ const PromoCarousel: React.FC<PromoCarouselProps> = ({ promotions }) => {
                 justifyContent: "center",
               }}
             />
-          )}
+
         </Box>
       ))}
     </Box>

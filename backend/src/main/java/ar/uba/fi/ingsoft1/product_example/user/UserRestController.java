@@ -37,20 +37,18 @@ class UserRestController {
     }
 
     @GetMapping
-    @Operation(summary = "List all users")
-    public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
-        List<UserResponseDTO> users = userService.findAll().stream()
-                .map(user -> new UserResponseDTO(
+    @Operation(summary = "List all users including role")
+    public ResponseEntity<List<UserAdminResponseDTO>> getAllUsersWithRole() {
+        List<User> users = userService.findAll();
+        List<UserAdminResponseDTO> usersDTO = users.stream()
+                .map(user -> new UserAdminResponseDTO(
+                        user.getId(),
                         user.getUsername(),
                         user.getSurname(),
-                        user.getEmail(),
-                        user.getAge(),
-                        user.getAddress(),
-                        user.getGender(),
-                        user.getPhoto()
+                        user.getRole()
                 ))
                 .toList();
-        return ResponseEntity.ok(users);
+        return ResponseEntity.ok(usersDTO);
     }
 
     @GetMapping("/{id}")
@@ -85,6 +83,23 @@ class UserRestController {
                         user.getAddress(),
                         user.getGender(),
                         user.getPhoto()
+                ))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}/role")
+    public ResponseEntity<UserAdminResponseDTO> updateUserRole(
+            @PathVariable Long id,
+            @RequestBody UserUpdateRoleDTO data
+    ) {
+        System.out.println("PATCH /users/" + id + " -> role=" + data.role());
+        return userService.updateUserRole(id, data.role())
+                .map(user -> new UserAdminResponseDTO(
+                        user.getId(),
+                        user.getUsername(),
+                        user.getSurname(),
+                        user.getRole()
                 ))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

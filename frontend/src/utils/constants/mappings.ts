@@ -16,3 +16,29 @@ export enum ComponentType {
   PRODUCT,
   INGREDIENT,
 }
+
+export enum PromoType {
+    DISCOUNT = "DISCOUNT",
+    GIFT = "GIFT",
+    NXM = "NXM"
+}
+
+export enum ExpType {
+    DATE = "DATE",
+    DAY = "DAY",
+    HOUR = "HOUR"
+}
+
+export enum ItemType {
+    PRODUCT = "PRODUCT",
+    COMBO = "COMBO",
+    TAG = "TAG"
+}
+
+export const ORDER_STATUS = {
+    COMPLETED: { key: "COMPLETED", label: "Completada" },
+    READY: { key: "READY", label: "Listo para retirar" },
+    PROCESSING: { key: "PROCESSING", label: "En proceso" },
+    PENDING: { key: "PENDING", label: "Pendiente" },
+    CANCELED: { key: "CANCELED", label: "Cancelada" },
+}

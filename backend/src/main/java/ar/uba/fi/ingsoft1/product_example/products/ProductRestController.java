@@ -56,4 +56,15 @@ class ProductRestController {
     public void deleteProduct(@PathVariable Long id) throws ItemNotFoundException {
         productService.deleteProduct(id);
     }
+
+    @PatchMapping("/{productId}/tags/{tagId}")
+    public Optional<ProductDTO> addTag(@PathVariable Long productId, @PathVariable Long tagId) {
+        return productService.addTagProduct(productId, tagId);
+    }
+
+    @DeleteMapping("/{productId}/tags/{tagId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeTag(@PathVariable Long productId, @PathVariable Long tagId) {
+        productService.removeTagProduct(productId, tagId);
+    }
 }

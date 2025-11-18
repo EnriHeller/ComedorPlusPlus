@@ -4,12 +4,12 @@ import java.util.Collection;
 import java.util.List;
 
 import jakarta.persistence.*;
-import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import lombok.NoArgsConstructor;
+import lombok.Getter;
 import lombok.Setter;
 
 @Entity(name = "users")
@@ -18,6 +18,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class User implements UserDetails, UserCredentials {
 
+    @Getter
     @Id
     @GeneratedValue
     private Long id;

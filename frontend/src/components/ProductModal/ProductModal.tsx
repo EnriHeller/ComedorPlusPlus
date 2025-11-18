@@ -51,9 +51,9 @@ export const ProductModal: FC<ProductModalProps> = ({
   };
 
   useEffect(() => {
-    if (open && id && productType === "product") {
+    if (open && id && productType === "PRODUCT") {
       fetchIngredients();
-    } else if (open && id && productType === "combo") {
+    } else if (open && id && productType === "COMBO") {
       fetchProducts();
     }
   }, [id, open]);
@@ -160,7 +160,7 @@ export const ProductModal: FC<ProductModalProps> = ({
               </Stack>
             </>
           )}
-          {productType === "combo" && (
+          {productType === "COMBO" && (
             <>
               <Typography variant="subtitle1" fontWeight={600}>
                 Productos:
