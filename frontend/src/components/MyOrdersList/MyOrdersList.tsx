@@ -86,11 +86,7 @@ export const MyOrdersList = ({ orders, onCancelOrder, getToken, handleResponse }
                         }}
                       />
 
-                      <OrderItemsButton 
-                        orderId={order.id} 
-                        getToken={getToken} 
-                        handleResponse={handleResponse} 
-                      />
+                      <OrderItemsButton orderId={order.id} getToken={getToken} handleResponse={handleResponse} />
 
                       {order.status === "PENDING" && (
                         <Button

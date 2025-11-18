@@ -12,11 +12,11 @@ interface OrderItemsButtonProps {
   buttonText?: string;
 }
 
-export const OrderItemsButton = ({ 
-  orderId, 
-  getToken, 
+export const OrderItemsButton = ({
+  orderId,
+  getToken,
   handleResponse,
-  buttonText = "Ver ítems" 
+  buttonText = "Ver ítems",
 }: OrderItemsButtonProps) => {
   const [openModal, setOpenModal] = useState(false);
 

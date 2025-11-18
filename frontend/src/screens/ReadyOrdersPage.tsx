@@ -106,11 +106,7 @@ export const ReadyOrdersPage = () => {
                         </Typography>
                       </Box>
 
-                      <OrderItemsButton 
-                        orderId={o.id} 
-                        getToken={getToken} 
-                        handleResponse={handleResponse} 
-                      />
+                      <OrderItemsButton orderId={o.id} getToken={getToken} handleResponse={handleResponse} />
                     </Stack>
                   </CardContent>
                 </Card>
