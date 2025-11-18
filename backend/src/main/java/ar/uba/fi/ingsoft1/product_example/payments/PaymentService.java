@@ -25,7 +25,7 @@ public class PaymentService {
     public PaymentDTO createPayment(PaymentCreateDTO dto) {
         // Buscar la orden asociada
         Order order = orderRepository.findById(dto.orderId())
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Order not found"));
 
         // Crear pago
         Payment payment = new Payment(order, dto.amount());

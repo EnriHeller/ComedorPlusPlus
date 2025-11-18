@@ -2,16 +2,10 @@ package ar.uba.fi.ingsoft1.product_example.orders;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,7 +26,6 @@ class OrderServiceTest {
     private OrderService orderService;
     private Validator validator;
 
-
     @BeforeEach
     void setup() {
         orderRepository = mock(OrderRepository.class);
@@ -44,8 +37,15 @@ class OrderServiceTest {
 
     @Test
     void getOrdersByName_returnsMappedResults() {
-        Order order1 = new Order(); order1.setId(1L); order1.setName("Pizza");
-        Order order2 = new Order(); order2.setId(2L); order2.setName("Pizzeta");
+        Order order1 = new Order();
+        order1.setId(1L);
+        order1.setName("Pizza");
+        order1.setUserId(10L);
+
+        Order order2 = new Order();
+        order2.setId(2L);
+        order2.setName("Pizzeta");
+        order2.setUserId(10L);
 
         when(orderRepository.findByNameContaining("Pizz")).thenReturn(List.of(order1, order2));
 
@@ -70,7 +70,11 @@ class OrderServiceTest {
 
     @Test
     void getOrderById_existingId_returnsOrderDTO() {
-        Order order = new Order(); order.setId(1L); order.setName("Empanada");
+        Order order = new Order();
+        order.setId(1L);
+        order.setName("Empanada");
+        order.setUserId(10L);
+
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
 
         Optional<OrderDTO> result = orderService.getOrderById(1L);
@@ -92,7 +96,7 @@ class OrderServiceTest {
 
     @Test
     void createOrder_savesAndReturnsDTO() {
-        OrderCreateDTO createDTO = new OrderCreateDTO("Hamburguesa", 100.0);
+        OrderCreateDTO createDTO = new OrderCreateDTO("Hamburguesa", 100.0, 10L);
 
         Order savedOrder = createDTO.asOrder();
         savedOrder.setStatus(OrderStatus.PENDING);
@@ -104,12 +108,13 @@ class OrderServiceTest {
 
         assertEquals("Hamburguesa", result.name());
         assertEquals(100.0, result.price());
+        assertEquals(10L, result.userId());
         verify(orderRepository).save(any());
     }
 
     @Test
     void createOrder_withNegativePrice_shouldFailValidation() {
-        OrderCreateDTO dto = new OrderCreateDTO("Hamburguesa", -50.0);
+        OrderCreateDTO dto = new OrderCreateDTO("Hamburguesa", -50.0, 10L);
 
         Set<ConstraintViolation<OrderCreateDTO>> violations = validator.validate(dto);
 
@@ -119,12 +124,19 @@ class OrderServiceTest {
         verifyNoInteractions(orderRepository);
     }
 
-
     @Test
     void updateOrder_existingId_updatesAndReturnsDTO() throws ItemNotFoundException {
         Long id = 1L;
-        Order existingOrder = new Order(); existingOrder.setId(id); existingOrder.setName("Old");
-        Order updatedOrder = new Order(); updatedOrder.setId(id); updatedOrder.setName("New");
+
+        Order existingOrder = new Order();
+        existingOrder.setId(id);
+        existingOrder.setName("Old");
+        existingOrder.setUserId(10L);
+
+        Order updatedOrder = new Order();
+        updatedOrder.setId(id);
+        updatedOrder.setName("New");
+        updatedOrder.setUserId(10L);
 
         OrderUpdateDTO updateDTO = mock(OrderUpdateDTO.class);
 
@@ -161,7 +173,8 @@ class OrderServiceTest {
                 .contains("must be greater than or equal to 0");
 
         when(orderRepository.existsById(1L)).thenReturn(true);
-        when(orderRepository.findById(1L)).thenReturn(Optional.of(new Order("Test", 50.0)));
+        when(orderRepository.findById(1L))
+                .thenReturn(Optional.of(new Order("Test", 50.0, 10L)));
 
         verify(orderRepository, never()).save(any());
     }

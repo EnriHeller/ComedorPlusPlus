@@ -43,4 +43,12 @@ class OrderService {
         }
         orderRepository.deleteById(id);
     }
+
+    public List<ReadyOrderDTO> getReadyOrders() {
+        return orderRepository.findByStatus(OrderStatus.READY)
+                .stream()
+                .map(ReadyOrderDTO::new)
+                .toList();
+    }
+
 }

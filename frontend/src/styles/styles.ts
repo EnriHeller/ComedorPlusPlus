@@ -37,6 +37,12 @@ export const getStatusStyles = (status: string) => {
       hover: "rgba(251, 191, 36, 0.2)",
       shadow: "0 2px 8px rgba(251, 191, 36, 0.3)",
     },
+    READY: {
+      bg: "rgba(59, 130, 246, 0.1)",
+      border: "#3b82f6",
+      hover: "rgba(59, 130, 246, 0.2)",
+      shadow: "0 2px 8px rgba(59, 130, 246, 0.3)",
+    },
     COMPLETED: {
       bg: "rgba(34, 197, 94, 0.1)",
       border: "#22c55e",

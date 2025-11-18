@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Order> findById(Long id);
     List<Order> findByNameContaining(String namePart);
+    List<Order> findByStatus(OrderStatus status);
 }

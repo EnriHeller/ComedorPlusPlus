@@ -25,4 +25,10 @@ export const MENU_BUTTONS = [
     route: "/",
     roles: [USER_ROLES.CHEF.key, USER_ROLES.ADMIN.key, USER_ROLES.USER.key].map((role) => role as UserRoleKey),
   },
+  {
+    iconName: "CheckCircle",
+    label: "Pedidos Listos",
+    route: "/orders/ready",
+    roles: [USER_ROLES.CHEF.key, USER_ROLES.ADMIN.key, USER_ROLES.USER.key].map((role) => role as UserRoleKey),
+  },
 ] as const;

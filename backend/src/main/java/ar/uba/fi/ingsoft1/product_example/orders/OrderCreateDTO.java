@@ -6,8 +6,8 @@ import jakarta.validation.constraints.PositiveOrZero;
 import lombok.NonNull;
 
 @Validated
-public record OrderCreateDTO(@NonNull String name, @NonNull @PositiveOrZero Double price) {
+public record OrderCreateDTO(@NonNull String name, @NonNull @PositiveOrZero Double price, @NonNull Long userId) {
     public Order asOrder() {
-        return new Order(name, price);
+        return new Order(name, price, userId);
     }
 }

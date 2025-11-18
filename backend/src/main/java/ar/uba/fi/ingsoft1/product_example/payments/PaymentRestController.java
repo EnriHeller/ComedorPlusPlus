@@ -22,9 +22,29 @@ public class PaymentRestController {
 
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public PaymentDTO createPayment(@Valid @RequestBody PaymentCreateDTO data) {
-        return paymentService.createPayment(data);
+    public ResponseEntity<?> createPayment(@Valid @RequestBody PaymentCreateDTO data) {
+
+        try {
+            PaymentDTO result = paymentService.createPayment(data);
+
+            // Si el pago fue rechazado, devolvemos 402
+            if (result.status() == PaymentStatus.REJECTED) {
+                return ResponseEntity
+                        .status(402)
+                        .body(result);
+            }
+
+            // Si el pago quedo fue aceptado (OK o PROCESSING), creado correctamente
+            return ResponseEntity.status(HttpStatus.CREATED).body(result);
+
+        } catch (IllegalArgumentException e) {
+            // Errores controlados (orden no encontrada)
+            return ResponseEntity.badRequest().body(e.getMessage());
+
+        } catch (RuntimeException e) {
+            // Cualquier otro error
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
     }
 
     @GetMapping
