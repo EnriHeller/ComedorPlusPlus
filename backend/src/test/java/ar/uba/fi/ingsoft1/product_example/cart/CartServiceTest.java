@@ -3,7 +3,10 @@ package ar.uba.fi.ingsoft1.product_example.cart;
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItem;
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemDTO;
+import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemDeleteDTO;
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemRepository;
+import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemSearchDTO;
+import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItemUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItem;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemDTO;
@@ -136,6 +139,22 @@ public class CartServiceTest {
     }
 
     @Test
+    void searchCarts_WhenUserHasNoCarts_ThrowsNotFound() {
+        Long userId = 5L;
+
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(cartRepository.findAllByUserId(userId)).thenReturn(List.of());
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> cartService.searchCarts(userId)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertTrue(ex.getReason().contains("El usuario con id 5 no existe"));
+    }
+
+    @Test
     void searchCarts_ThrowsWhenUserIdNull() {
         assertThrows(ResponseStatusException.class,
                 () -> cartService.searchCarts(null));
@@ -225,6 +244,17 @@ public class CartServiceTest {
     }
 
     @Test
+    void deleteCartProductItem_WhenExists_DeletesSuccessfully() throws Exception {
+        var dto = new CartProductItemDeleteDTO(7L, 10L);
+
+        when(cartProductItemRepository.existsById(7L)).thenReturn(true);
+
+        cartService.deleteCartProductItem(dto);
+
+        verify(cartProductItemRepository).deleteById(7L);
+    }
+
+    @Test
     void deleteCartProductItem_ThrowsWhenNotExists() {
         when(cartProductItemRepository.existsById(7L)).thenReturn(false);
 
@@ -232,6 +262,83 @@ public class CartServiceTest {
 
         assertThrows(ItemNotFoundException.class,
                 () -> cartService.deleteCartProductItem(dto));
+    }
+
+    @Test
+    void searchCartComboItems_ReturnsAll() {
+        Cart cart = new Cart();
+        cart.setId(1L);
+
+        Combo combo = new Combo();
+        combo.setId(2L);
+        combo.setPrice(10.0);
+
+        CartComboItem item = new CartComboItem();
+        item.setId(10L);
+        item.setCart(cart);
+        item.setCombo(combo);
+        item.setQuantity(5);
+
+        when(cartComboItemRepository.findAll()).thenReturn(List.of(item));
+
+        var filters = new CartComboItemSearchDTO(Optional.empty(), Optional.empty());
+        var result = cartService.searchCartComboItems(filters);
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void searchCartComboItems_ThrowsWhenComboNotFound() {
+        when(cartComboItemRepository.findAll()).thenReturn(List.of());
+
+        var filters = new CartComboItemSearchDTO(Optional.empty(), Optional.of(9L));
+
+        assertThrows(ResponseStatusException.class,
+                () -> cartService.searchCartComboItems(filters));
+    }
+
+    @Test
+    void updateCartComboItem_UpdatesAndReturnsDTO() throws Exception {
+        Combo combo = new Combo();
+        combo.setId(2L);
+        combo.setPrice(10.0);
+        
+        CartComboItem item = new CartComboItem();
+        item.setId(10L);
+        item.setQuantity(1);
+        item.setCombo(combo);
+
+        when(cartComboItemRepository.findById(10L))
+                .thenReturn(Optional.of(item));
+        when(cartComboItemRepository.save(any()))
+                .thenReturn(item);
+
+        var dto = new CartComboItemUpdateDTO(10L, 20L, Optional.of(20));
+
+        CartComboItemDTO result = cartService.updateCartComboItem(dto);
+
+        assertEquals(20, result.quantity());
+    }
+
+    @Test
+    void deleteCartComboItem_WhenExists_DeletesSuccessfully() throws Exception {
+        var dto = new CartComboItemDeleteDTO(9L, 10L);
+
+        when(cartComboItemRepository.existsById(9L)).thenReturn(true);
+
+        cartService.deleteCartComboItem(dto);
+
+        verify(cartComboItemRepository).deleteById(9L);
+    }
+
+    @Test
+    void deleteCartComboItem_ThrowsWhenNotExists() {
+        when(cartComboItemRepository.existsById(7L)).thenReturn(false);
+
+        var dto = new CartComboItemDeleteDTO(7L, 20L);
+
+        assertThrows(ItemNotFoundException.class,
+                () -> cartService.deleteCartComboItem(dto));
     }
 
     @Test
@@ -246,4 +353,23 @@ public class CartServiceTest {
         verify(cart).clear();
         verify(cartRepository).save(cart);
     }
+
+    @Test
+    void deleteCart_WhenExists_DeletesSuccessfully() throws Exception {
+        when(cartRepository.existsById(5L)).thenReturn(true);
+
+        cartService.deleteCart(5L);
+
+        verify(cartRepository).deleteById(5L);
+    }
+
+    @Test
+    void deleteCart_WhenNotExists_ThrowsException() {
+        when(cartRepository.existsById(5L)).thenReturn(false);
+
+        assertThrows(ItemNotFoundException.class, () ->
+            cartService.deleteCart(5L)
+        );
+    }
 }
+
