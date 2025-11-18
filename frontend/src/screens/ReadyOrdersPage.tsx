@@ -1,21 +1,19 @@
-import { Box, Stack, Typography, Card, CardContent, Button } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import { Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside";
+import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
+import { OrderItemsButton } from "@/components/OrderItemsButton";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs";
-import { useSnackbar } from "@/utils/helpers/snackbarHelper";
-
 import { ordersService } from "@/services/OrderService";
-import { OrdersResponse } from "@/utils/interfaces/services";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
-
 import { PAGE_ROLES } from "@/utils/constants/UserRoles";
-import { useUserRole } from "@/utils/helpers/getRole";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData";
-
-import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
+import { useUserRole } from "@/utils/helpers/getRole";
+import { useSnackbar } from "@/utils/helpers/snackbarHelper";
+import { OrdersResponse } from "@/utils/interfaces/services";
 
 export const ReadyOrdersPage = () => {
   const [orders, setOrders] = useState<OrdersResponse[]>([]);
@@ -35,7 +33,7 @@ export const ReadyOrdersPage = () => {
       (token) => ordersService.getReadyOrders(token),
       setOrders,
       showSnackbar,
-      "No se pudieron obtener los pedidos listos."
+      "No se pudieron obtener los pedidos listos.",
     );
 
     setLoading(false);
@@ -63,18 +61,12 @@ export const ReadyOrdersPage = () => {
 
       <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.ROOT}>
         <Box sx={{ flex: 1, width: "100%", padding: "2rem", overflow: "auto" }}>
-
           <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
             <Typography variant="h4" fontWeight="bold">
               Pedidos Listos para Retirar
             </Typography>
 
-            <Button
-              variant="contained"
-              startIcon={<RefreshIcon />}
-              onClick={fetchData}
-              sx={{ borderRadius: "10px" }}
-            >
+            <Button variant="contained" startIcon={<RefreshIcon />} onClick={fetchData} sx={{ borderRadius: "10px" }}>
               Actualizar
             </Button>
           </Stack>
@@ -99,17 +91,27 @@ export const ReadyOrdersPage = () => {
                   }}
                 >
                   <CardContent>
-                    <Typography variant="h6" fontWeight="bold">
-                      Pedido #{o.id}
-                    </Typography>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center">
+                      <Box>
+                        <Typography variant="h6" fontWeight="bold">
+                          Pedido #{o.id}
+                        </Typography>
 
-                    <Typography variant="subtitle1" color="text.secondary">
-                      {o.name}
-                    </Typography>
+                        <Typography variant="subtitle1" color="text.secondary">
+                          {o.name}
+                        </Typography>
 
-                    <Typography variant="body1" mt={1}>
-                      Importe: <strong>${o.price}</strong>
-                    </Typography>
+                        <Typography variant="body1" mt={1}>
+                          Importe: <strong>${o.price}</strong>
+                        </Typography>
+                      </Box>
+
+                      <OrderItemsButton 
+                        orderId={o.id} 
+                        getToken={getToken} 
+                        handleResponse={handleResponse} 
+                      />
+                    </Stack>
                   </CardContent>
                 </Card>
               ))}

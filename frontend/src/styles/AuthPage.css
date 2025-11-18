@@ -302,7 +302,7 @@ body {
 /* Error message */
 .error-message {
   background: rgba(107, 5, 4, 0.1);
-  color: var(--color-secondary);
+  color: var(--color-light);
   padding: 15px 20px;
   margin: 20px 0 0 0;
   border-radius: 8px;

@@ -2,11 +2,11 @@ import { ColumnDef } from "@tanstack/react-table";
 
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import { SelectableCell } from "@/components/OptionsCell/OptionsCell.tsx";
+import { OrderItemsButton } from "@/components/OrderItemsButton";
 import { getStatusStyles } from "@/styles/styles.ts";
 import { ORDER_STATUS } from "@/utils/constants/mappings.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
 import { OrdersResponse } from "@/utils/interfaces/services.ts";
-import {GestorButton} from "@/components/ProductsGestorModule/GestorButton.tsx";
 
 export const getOrdersColumns = (
   handleStatusChange: (id: string, status: string) => void,
@@ -14,7 +14,8 @@ export const getOrdersColumns = (
   setSelectedOrder: (p: any) => void,
   setOpenModal: (v: boolean) => void,
   openModal: boolean,
-  handleOnClick: (row: any) => void,
+  getToken: () => Promise<string>,
+  handleResponse: (response: Response, parser: (json: any) => any) => Promise<any>,
 ): ColumnDef<OrdersResponse>[] => [
   { accessorKey: "name", header: "User ID", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
   { accessorKey: "price", header: "Precio" },
@@ -41,7 +42,9 @@ export const getOrdersColumns = (
   {
     accessorKey: "products",
     header: "Productos",
-    cell: ({ row }) => <GestorButton onClick={() => handleOnClick({ row })} text={"Ver ítems"} />,
+    cell: ({ row }) => (
+      <OrderItemsButton orderId={row.original.id} getToken={getToken} handleResponse={handleResponse} />
+    ),
   },
   {
     accessorKey: "actions",

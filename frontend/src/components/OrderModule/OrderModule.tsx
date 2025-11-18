@@ -13,19 +13,20 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
+import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
+import { MyOrdersList } from "@/components/MyOrdersList";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
+import { cartService } from "@/services/CartService.ts";
 import { ordersService } from "@/services/OrderService.ts";
+import { paymentsService } from "@/services/PaymentsService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { useUserId } from "@/utils/helpers/getRole";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { CartRes, OrderComboCreate, OrderProductCreate, OrdersResponse } from "@/utils/interfaces/services.ts";
-import { paymentsService } from "@/services/PaymentsService.ts";
-import { useUserId } from "@/utils/helpers/getRole";
-import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
-import { cartService } from "@/services/CartService.ts";
 
 export const OrderModule = () => {
   const [, setPath] = useLocation();
@@ -41,6 +42,7 @@ export const OrderModule = () => {
   const [cardCvv, setCardCvv] = useState("");
   const userId = useUserId();
   const [cart, setCart] = useState<CartRes | undefined>(undefined);
+  const [myOrders, setMyOrders] = useState<OrdersResponse[]>([]);
 
   const itemsLength = (cart?.products.length || 0) + (cart?.combos.length || 0);
   const items = cart?.products.concat(cart?.combos);
@@ -57,8 +59,32 @@ export const OrderModule = () => {
     }
   };
 
+  const fetchMyOrders = async () => {
+    if (!userId) return;
+    try {
+      const token = await getToken();
+      const res = await ordersService.getMyOrders(token, String(userId));
+      const data = await handleResponse(res, (json) => json as OrdersResponse[]);
+      setMyOrders(data);
+    } catch (error) {
+      showSnackbar("No se pudieron cargar tus pedidos", "error", "Por favor, intente nuevamente más tarde.");
+    }
+  };
+
+  const handleCancelOrder = async (orderId: string) => {
+    try {
+      const token = await getToken();
+      const res = await ordersService.cancelOrder(token, orderId);
+      await handleResponse(res, (json) => json);
+      showSnackbar("Pedido cancelado correctamente", "success");
+      await fetchMyOrders(); // Actualizar la lista
+    } catch (error) {
+      showSnackbar("No se pudo cancelar el pedido", "error", "Por favor, intente nuevamente más tarde.");
+    }
+  };
+
   // El sleep es usado unicamente para mockear el pago
-  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const [dots, setDots] = useState("");
 
@@ -75,6 +101,7 @@ export const OrderModule = () => {
   useEffect(() => {
     if (!userId) return;
     fetchCart();
+    fetchMyOrders();
   }, [userId]);
 
   const validateCardData = () => {
@@ -159,23 +186,27 @@ export const OrderModule = () => {
       const order = await handleResponse(orderResponse, (json) => json as OrdersResponse);
 
       // Agregar productos y combos a la orden
-      const products = cart?.products.map((p) => ({
-        productId: p.productId,
-        quantity: p.quantity
-      } as OrderProductCreate));
+      const products = cart?.products.map(
+        (p) =>
+          ({
+            productId: p.productId,
+            quantity: p.quantity,
+          }) as OrderProductCreate,
+      );
 
-      const combos = cart?.combos.map((c) => ({
-        comboId: c.comboId,
-        quantity: c.quantity
-      } as OrderComboCreate));
+      const combos = cart?.combos.map(
+        (c) =>
+          ({
+            comboId: c.comboId,
+            quantity: c.quantity,
+          }) as OrderComboCreate,
+      );
 
       await ordersService.addProductsToOrder(token, order.id, products || []);
       await ordersService.addCombosToOrder(token, order.id, combos || []);
 
       // Crear pago
-      const paymentType =
-        paymentMethod === "tarjeta" ? "CARD" :
-        paymentMethod === "billetera" ? "WALLET" : "CASH";
+      const paymentType = paymentMethod === "tarjeta" ? "CARD" : paymentMethod === "billetera" ? "WALLET" : "CASH";
 
       const paymentPayload = {
         orderId: order.id,
@@ -197,37 +228,65 @@ export const OrderModule = () => {
     }
   };
 
-
   if (itemsLength === 0) {
     return (
       <Stack
         sx={{
           width: "100%",
           height: "100%",
-          alignItems: "center",
-          justifyContent: "center",
+          overflowY: "auto",
           padding: { xs: 2, sm: 3 },
         }}
       >
-        <Box sx={{ textAlign: "center" }}>
-          <Typography variant="h5" fontWeight={600} mb={2}>
-            Tu carrito está vacío
-          </Typography>
-          <Typography color="text.secondary" mb={3}>
-            Agrega productos para realizar un pedido
-          </Typography>
-          <Button
-            variant="contained"
-            onClick={() => setPath("/menu")}
+        <CustomSnackbar
+          description={snackBarProps.description}
+          horizontal="center"
+          message={snackBarProps.message}
+          open={snackBarProps.open}
+          type={snackBarProps.type}
+          vertical="top"
+          onClose={closeSnackbar}
+        />
+
+        <Box sx={{ maxWidth: "900px", margin: "0 auto", width: "100%" }}>
+          {/* Mensaje de carrito vacío */}
+          <Box
             sx={{
-              background: "var(--gradient-primary)",
-              borderRadius: "25px",
-              padding: "12px 32px",
-              fontFamily: "var(--font-family)",
+              textAlign: "center",
+              padding: { xs: 3, sm: 4 },
+              backgroundColor: "#f9fafb",
+              borderRadius: "16px",
+              border: "1px solid #e5e7eb",
+              mb: 4,
             }}
           >
-            Ver Menú
-          </Button>
+            <Typography variant="h5" fontWeight={600} mb={2}>
+              Tu carrito está vacío
+            </Typography>
+            <Typography color="text.secondary" mb={3}>
+              Agrega productos para realizar un pedido
+            </Typography>
+            <Button
+              variant="contained"
+              onClick={() => setPath("/menu")}
+              sx={{
+                background: "var(--gradient-primary)",
+                borderRadius: "25px",
+                padding: "12px 32px",
+                fontFamily: "var(--font-family)",
+              }}
+            >
+              Ver Menú
+            </Button>
+          </Box>
+
+          {/* Lista de pedidos del usuario */}
+          <MyOrdersList
+            orders={myOrders}
+            onCancelOrder={handleCancelOrder}
+            getToken={getToken}
+            handleResponse={handleResponse}
+          />
         </Box>
       </Stack>
     );

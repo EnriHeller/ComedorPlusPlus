@@ -36,9 +36,9 @@ export enum ItemType {
 }
 
 export const ORDER_STATUS = {
-    COMPLETED: { key: "COMPLETED", label: "Completada" },
+    COMPLETED: { key: "COMPLETED", label: "Completado" },
     READY: { key: "READY", label: "Listo para retirar" },
     PROCESSING: { key: "PROCESSING", label: "En proceso" },
     PENDING: { key: "PENDING", label: "Pendiente" },
-    CANCELED: { key: "CANCELED", label: "Cancelada" },
+    CANCELED: { key: "CANCELED", label: "Cancelado" },
 }
