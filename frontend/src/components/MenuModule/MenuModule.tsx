@@ -256,6 +256,7 @@ const MenuModule = () => {
               gap: { xs: 1, sm: 1.5, md: 2 },
               width: "100%",
               paddingBottom: { xs: "0.5rem", sm: "1rem" },
+              justifyItems: "center",
             }}
           >
             {products?.map((product) => (

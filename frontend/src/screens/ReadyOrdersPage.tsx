@@ -63,7 +63,7 @@ export const ReadyOrdersPage = () => {
         <Box sx={{ flex: 1, width: "100%", padding: "2rem", overflow: "auto" }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
             <Typography variant="h4" fontWeight="bold">
-              Pedidos Listos para Retirar
+              Pedidos listos para retirar
             </Typography>
 
             <Button variant="contained" startIcon={<RefreshIcon />} onClick={fetchData} sx={{ borderRadius: "10px" }}>

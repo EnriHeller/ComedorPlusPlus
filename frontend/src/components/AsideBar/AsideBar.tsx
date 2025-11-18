@@ -29,15 +29,16 @@ const AsideBar = ({ mobile }: any) => {
         maxWidth: "7.5rem",
         backgroundColor: "var(--color-cream)",
         borderRadius: "0.5rem",
-        padding: mobile ? "5rem 0.75rem" : "1.25rem 0.75rem",
+        padding: mobile ? "5rem 0.75rem 1.25rem 0.75rem" : "1.25rem 0.75rem",
         boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.15)",
         height: "100%",
         flexDirection: "column",
         alignItems: "center",
-        gap: "3rem",
+        gap: "2rem",
+        justifyContent: "space-between",
       }}
     >
-      <Stack gap={"2rem"}>
+      <Stack gap={"2rem"} alignItems="center">
         <img
           src={logo}
           alt="Logo"
@@ -54,7 +55,7 @@ const AsideBar = ({ mobile }: any) => {
         </Typography>
       </Stack>
 
-      <Stack gap={"1rem"}>
+      <Stack gap={"1rem"} sx={{ flex: 1, overflowY: "auto", paddingY: "1rem" }}>
         {MENU_BUTTONS.filter((button) => button.roles.includes(roleKey as UserRoleKey) || !button.roles).map(
           (button, i) => (
             <AsideButton key={i} iconName={button.iconName} label={button.label} route={button.route} />
@@ -62,7 +63,7 @@ const AsideBar = ({ mobile }: any) => {
         )}
       </Stack>
 
-      <Stack marginTop={"5rem"}>
+      <Stack paddingBottom="2rem">
         <CustomIconButton iconName={"LogOut" as IconName} iconColor={"var(--color-light)"} onClick={handleLogOut} />
       </Stack>
     </Stack>
