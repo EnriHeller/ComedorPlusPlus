@@ -55,6 +55,7 @@ export interface AuthFormProps {
   isLoading?: boolean;
   className?: string;
   showForgotPassword?: boolean;
+  onFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export interface AuthLogoProps {

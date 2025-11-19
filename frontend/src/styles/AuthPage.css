@@ -251,6 +251,60 @@ body {
   color: var(--color-neutral);
 }
 
+/* Custom File Input */
+.file-input-wrapper {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.file-input-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 0;
+  padding: 0;
+  border: 2px solid var(--color-accent);
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.file-input-label:hover {
+  border-color: var(--color-primary);
+}
+
+.file-input-button {
+  background: var(--color-accent);
+  color: #fff;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  border-right: 2px solid var(--color-accent);
+  white-space: nowrap;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  border-radius: 30px;
+  margin-right: 20px;
+}
+
+.file-input-label:hover .file-input-button {
+  background: var(--color-primary);
+}
+
+.file-input-text {
+  padding: 15px 20px;
+  color: var(--color-neutral);
+  font-size: 16px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .auth-submit-btn {
   background: var(--gradient-primary);
   border: none;
