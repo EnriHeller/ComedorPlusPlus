@@ -11,12 +11,15 @@ import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 
+import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 import ar.uba.fi.ingsoft1.product_example.tag.TagRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.items.ItemDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;
 
 class ProductServiceTest {
 
@@ -115,4 +118,49 @@ class ProductServiceTest {
         assertTrue(exception.getMessage().contains("Product not found"));
         verify(productRepository, never()).save(any());
     }
+
+    @Test
+    void productReturnsCorrectItemType() {
+        Product product = new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, "");
+        assertEquals(ItemType.PRODUCT, product.getItemType());
+    }
+
+    @Test
+    void productStartsWithEmptyRelations() {
+        Product product = new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, "");
+
+        assertTrue(product.getTags().isEmpty());
+        assertTrue(product.getComboProducts().isEmpty());
+        assertTrue(product.getProductIngredients().isEmpty());
+        assertTrue(product.getOrderProduct().isEmpty());
+    }
+
+    @Test
+    void productAllowsAddingTags() {
+        Product product = new Product(NAME, 10, "", DESCRIPTION, PRICE, ProductType.PREPARED, "");
+
+        Tag tag1 = new Tag("Vegano");
+        tag1.setId(1L);
+
+        Tag tag2 = new Tag("Sin TACC");
+        tag2.setId(2L);
+
+        product.getTags().add(tag1);
+        product.getTags().add(tag2);
+
+        assertEquals(2, product.getTags().size());
+    }
+
+    @Test
+    void toDTOIncludesBasicProductFields() {
+        Product product = new Product(NAME, 10, "photo.jpg", DESCRIPTION, PRICE, ProductType.PREPARED, "photoUrl");
+        product.setId(ID);
+
+        var dto = ItemDTO.fromProduct(product);
+
+        assertEquals(NAME, dto.name());
+        assertEquals(PRICE, dto.price());
+        assertEquals("photoUrl", dto.photoUrl());
+    }
+
 }
