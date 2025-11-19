@@ -61,4 +61,17 @@ public class Product extends Item {
         return ItemDTO.fromProduct(this).withPromotions(allPromos);
     }
 
+    public Integer getStock() {
+        if (this.type == ProductType.READY) {
+            return stock;
+        }
+        if (productIngredients == null || productIngredients.isEmpty()) {
+            return 0;
+        }
+        return productIngredients.stream()
+                .mapToInt(pi -> pi.getIngredient().getQuantity() / pi.getQuantity())
+                .min()
+                .orElse(0);
+    }
+
 }

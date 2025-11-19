@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;
 import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
@@ -17,10 +18,12 @@ import java.util.Set;
 @MappedSuperclass
 @Data
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public abstract class Item implements PricedEntity {
 
     @Id
     @GeneratedValue
+    @EqualsAndHashCode.Include
     private Long id;
 
     private String name;
