@@ -2,7 +2,6 @@ import { Box, Stack } from "@mui/material";
 import { useEffect, useState } from "react";
 
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside.tsx";
-import { EditOrderModal } from "@/components/OrderModal/EditOrderModal.tsx";
 import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorModule.tsx";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
@@ -10,7 +9,6 @@ import { ordersService } from "@/services/OrderService";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
 import { getOrdersColumns } from "@/utils/columns/ordersGestorColumns.tsx";
 import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
-import { ComponentType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
 import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
@@ -18,7 +16,6 @@ import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { OrdersResponse } from "@/utils/interfaces/services";
 
 export const OrdersGestorPage = () => {
-  const [openModal, setOpenModal] = useState<boolean>(false);
   const [data, setData] = useState<OrdersResponse[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<any>();
   const getToken = useAccessTokenGetter();
@@ -73,15 +70,7 @@ export const OrdersGestorPage = () => {
       "No se pudo eliminar el pedido",
     );
 
-  const columns = getOrdersColumns(
-    handleStatusChange,
-    handleDelete,
-    setSelectedOrder,
-    setOpenModal,
-    openModal,
-    getToken,
-    handleResponse,
-  );
+  const columns = getOrdersColumns(handleStatusChange, handleDelete, setSelectedOrder, getToken, handleResponse);
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
@@ -106,14 +95,6 @@ export const OrdersGestorPage = () => {
         >
           <GestorModule data={data} columns={columns} name="pedidos" loading={loading} />
         </Box>
-        <EditOrderModal
-          id={selectedOrder?.id}
-          open={openModal}
-          setOpenModal={setOpenModal}
-          type={ComponentType.ORDER}
-          onSuccess={fetchOrders}
-          showSnackbar={showSnackbar}
-        />
       </ProtectedRoute>
     </Stack>
   );

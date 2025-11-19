@@ -1,12 +1,16 @@
 package ar.uba.fi.ingsoft1.product_example.orders;
 
-import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
+import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderComboRepository;
+import ar.uba.fi.ingsoft1.product_example.OrderProduct.OrderProductRepository;
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.payments.PaymentRepository;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @Transactional
@@ -14,6 +18,9 @@ import java.util.Optional;
 class OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderProductRepository orderProductRepository;
+    private final OrderComboRepository orderComboRepository;
+    private final PaymentRepository paymentRepository;
 
     public List<OrderDTO> getOrdersByName(OrderSearchDTO filter) {
         return orderRepository.findByNameContaining(filter.name().orElse("")).stream().map(OrderDTO::new).toList();
@@ -29,7 +36,6 @@ class OrderService {
         return new OrderDTO(orderRepository.save(order));
     }
 
-
     public Optional<OrderDTO> updateOrder(Long id, OrderUpdateDTO update) throws ItemNotFoundException {
         if (!orderRepository.existsById(id)) {
             throw new ItemNotFoundException("Order not found", id);
@@ -41,12 +47,31 @@ class OrderService {
         if (!orderRepository.existsById(id)) {
             throw new ItemNotFoundException("Order not found", id);
         }
+
+        // Borrar primero los pagos asociados (si existen)
+        paymentRepository.deleteByOrderId(id);
+
+        // Borrar los OrderProduct y OrderCombo asociados
+        orderProductRepository.deleteByOrderId(id);
+        orderComboRepository.deleteByOrderId(id);
+
+        // Ahora borrar el pedido
         orderRepository.deleteById(id);
     }
 
-    public List<ReadyOrderDTO> getReadyOrders() {
-        return orderRepository.findByStatus(OrderStatus.READY)
-                .stream()
+    public List<ReadyOrderDTO> getReadyOrders(Long userId) {
+        List<Order> orders = orderRepository.findByStatus(OrderStatus.READY);
+
+        // Si userId es null, devolver todos los pedidos listos
+        if (userId == null) {
+            return orders.stream()
+                    .map(ReadyOrderDTO::new)
+                    .toList();
+        }
+
+        // Si userId está presente, filtrar por usuario
+        return orders.stream()
+                .filter(order -> order.getUserId().equals(userId))
                 .map(ReadyOrderDTO::new)
                 .toList();
     }

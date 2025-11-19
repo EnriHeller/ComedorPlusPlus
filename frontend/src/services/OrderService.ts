@@ -54,6 +54,10 @@ class OrderService extends Service {
     return this.request("GET", "/orders/ready", token);
   }
 
+  async getMyReadyOrders(token: string, userId: string) {
+    return this.request("GET", `/orders/ready?userId=${userId}`, token);
+  }
+
   async getMyOrders(token: string, userId: string) {
     return this.request("GET", `/orders?name=${userId}`, token);
   }

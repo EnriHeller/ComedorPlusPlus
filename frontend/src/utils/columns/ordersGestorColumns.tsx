@@ -12,8 +12,6 @@ export const getOrdersColumns = (
   handleStatusChange: (id: string, status: string) => void,
   handleDelete: () => void,
   setSelectedOrder: (p: any) => void,
-  setOpenModal: (v: boolean) => void,
-  openModal: boolean,
   getToken: () => Promise<string>,
   handleResponse: (response: Response, parser: (json: any) => any) => Promise<any>,
 ): ColumnDef<OrdersResponse>[] => [
@@ -49,14 +47,6 @@ export const getOrdersColumns = (
   {
     accessorKey: "actions",
     header: "Acciones",
-    cell: ({ row }) => (
-      <ActionsCell
-        row={row}
-        handleDelete={handleDelete}
-        setSelectedProduct={setSelectedOrder}
-        setOpenEModal={setOpenModal}
-        openEModal={openModal}
-      />
-    ),
+    cell: ({ row }) => <ActionsCell row={row} handleDelete={handleDelete} setSelectedProduct={setSelectedOrder} />,
   },
 ];

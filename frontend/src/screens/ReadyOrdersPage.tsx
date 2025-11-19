@@ -27,10 +27,11 @@ export const ReadyOrdersPage = () => {
   const userId = useUserId();
 
   const fetchReadyOrders = async () => {
+    if (!userId) return;
     await fetchDataWithSnackbar(
       getToken,
       handleResponse,
-      (token) => ordersService.getReadyOrders(token),
+      (token) => ordersService.getMyReadyOrders(token, String(userId)),
       setReadyOrders,
       showSnackbar,
       "No se pudieron obtener los pedidos listos.",

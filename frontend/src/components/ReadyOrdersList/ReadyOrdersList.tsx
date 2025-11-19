@@ -51,10 +51,6 @@ export const ReadyOrdersList = ({ orders, loading, onRefresh, getToken, handleRe
                       Pedido #{o.id}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="text.secondary">
-                      {o.name}
-                    </Typography>
-
                     <Typography variant="body1" mt={1}>
                       Importe: <strong>${o.price}</strong>
                     </Typography>
