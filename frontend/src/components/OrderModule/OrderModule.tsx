@@ -1,23 +1,13 @@
-import {
-  Alert,
-  Box,
-  Button,
-  Divider,
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  Paper,
-  Radio,
-  RadioGroup,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
 import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
+import { AdditionalNotes } from "@/components/OrderModule/AdditionalNotes";
+import { EmptyCart } from "@/components/OrderModule/EmptyCart";
+import { OrderSummary } from "@/components/OrderModule/OrderSummary";
+import { PaymentMethodSelector } from "@/components/OrderModule/PaymentMethodSelector";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { cartService } from "@/services/CartService.ts";
 import { ordersService } from "@/services/OrderService.ts";
@@ -43,7 +33,6 @@ export const OrderModule = () => {
   const [cart, setCart] = useState<CartRes | undefined>(undefined);
 
   const itemsLength = (cart?.products.length || 0) + (cart?.combos.length || 0);
-  const items = cart?.products.concat(cart?.combos);
 
   const fetchCart = async () => {
     if (!userId) return;
@@ -202,61 +191,7 @@ export const OrderModule = () => {
   };
 
   if (itemsLength === 0) {
-    return (
-      <Stack
-        sx={{
-          width: "100%",
-          height: "100%",
-          overflowY: "auto",
-          padding: { xs: 2, sm: 3 },
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <CustomSnackbar
-          description={snackBarProps.description}
-          horizontal="center"
-          message={snackBarProps.message}
-          open={snackBarProps.open}
-          type={snackBarProps.type}
-          vertical="top"
-          onClose={closeSnackbar}
-        />
-
-        <Box sx={{ maxWidth: "600px", width: "100%" }}>
-          {/* Mensaje de carrito vacío */}
-          <Box
-            sx={{
-              textAlign: "center",
-              padding: { xs: 3, sm: 4 },
-              backgroundColor: "#f9fafb",
-              borderRadius: "16px",
-              border: "1px solid #e5e7eb",
-            }}
-          >
-            <Typography variant="h5" fontWeight={600} mb={2}>
-              Tu carrito está vacío
-            </Typography>
-            <Typography color="text.secondary" mb={3}>
-              Agrega productos para realizar un pedido
-            </Typography>
-            <Button
-              variant="contained"
-              onClick={() => setPath("/menu")}
-              sx={{
-                background: "var(--gradient-primary)",
-                borderRadius: "25px",
-                padding: "12px 32px",
-                fontFamily: "var(--font-family)",
-              }}
-            >
-              Ver Menú
-            </Button>
-          </Box>
-        </Box>
-      </Stack>
-    );
+    return <EmptyCart snackBarProps={snackBarProps} closeSnackbar={closeSnackbar} />;
   }
 
   return (
@@ -309,301 +244,23 @@ export const OrderModule = () => {
             />
           </Stack>
 
-          <Paper elevation={0} sx={{ padding: { xs: 2, sm: 3 }, borderRadius: "16px", border: "1px solid #e5e7eb" }}>
-            <FormControl component="fieldset" fullWidth>
-              <FormLabel component="legend" sx={{ fontWeight: 600, fontSize: "1.1rem", mb: 2, color: "#1f2937" }}>
-                Método de Pago
-              </FormLabel>
-              <RadioGroup value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-                <FormControlLabel
-                  value="efectivo"
-                  control={<Radio />}
-                  label="Efectivo"
-                  sx={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: paymentMethod === "efectivo" ? "2px solid var(--color-primary)" : "1px solid #e5e7eb",
-                    mb: 1,
-                    background: paymentMethod === "efectivo" ? "#f3f4f6" : "transparent",
-                    transition: "all 0.2s ease",
-                  }}
-                />
-                <FormControlLabel
-                  value="billetera"
-                  control={<Radio />}
-                  label="Billetera Virtual"
-                  sx={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: paymentMethod === "billetera" ? "2px solid var(--color-primary)" : "1px solid #e5e7eb",
-                    mb: 1,
-                    background: paymentMethod === "billetera" ? "#f3f4f6" : "transparent",
-                    transition: "all 0.2s ease",
-                  }}
-                />
-                <FormControlLabel
-                  value="tarjeta"
-                  control={<Radio />}
-                  label="Tarjeta de Crédito/Débito"
-                  sx={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: paymentMethod === "tarjeta" ? "2px solid var(--color-primary)" : "1px solid #e5e7eb",
-                    mb: 1,
-                    background: paymentMethod === "tarjeta" ? "#f3f4f6" : "transparent",
-                    transition: "all 0.2s ease",
-                  }}
-                />
-              </RadioGroup>
-            </FormControl>
+          <PaymentMethodSelector
+            paymentMethod={paymentMethod}
+            setPaymentMethod={setPaymentMethod}
+            cardNumber={cardNumber}
+            setCardNumber={setCardNumber}
+            cardName={cardName}
+            setCardName={setCardName}
+            cardExpiry={cardExpiry}
+            setCardExpiry={setCardExpiry}
+            cardCvv={cardCvv}
+            setCardCvv={setCardCvv}
+          />
 
-            {/* Formulario de Tarjeta */}
-            {paymentMethod === "tarjeta" && (
-              <Box
-                sx={{
-                  mt: 3,
-                  animation: "slideDown 0.3s ease",
-                  "@keyframes slideDown": {
-                    from: { opacity: 0, transform: "translateY(-10px)" },
-                    to: { opacity: 1, transform: "translateY(0)" },
-                  },
-                }}
-              >
-                <Divider sx={{ mb: 2 }} />
-                <Typography variant="subtitle2" fontWeight={600} mb={2} color="text.secondary">
-                  Datos de la Tarjeta
-                </Typography>
-                <Stack spacing={2}>
-                  <TextField
-                    fullWidth
-                    label="Número de Tarjeta"
-                    placeholder="1234 5678 9012 3456"
-                    value={cardNumber}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\s/g, "");
-                      if (value.length <= 16 && /^\d*$/.test(value)) {
-                        setCardNumber(value.replace(/(\d{4})/g, "$1 ").trim());
-                      }
-                    }}
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        fontFamily: "var(--font-family)",
-                      },
-                    }}
-                  />
-                  <TextField
-                    fullWidth
-                    label="Nombre del Titular"
-                    placeholder="JUAN PEREZ"
-                    value={cardName}
-                    onChange={(e) => setCardName(e.target.value.toUpperCase())}
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        fontFamily: "var(--font-family)",
-                      },
-                    }}
-                  />
-                  <Stack direction="row" spacing={2}>
-                    <TextField
-                      fullWidth
-                      label="Vencimiento"
-                      placeholder="MM/AA"
-                      value={cardExpiry}
-                      onChange={(e) => {
-                        const value = e.target.value.replace(/\D/g, "");
-                        if (value.length <= 4) {
-                          const formatted = value.length >= 2 ? `${value.slice(0, 2)}/${value.slice(2)}` : value;
-                          setCardExpiry(formatted);
-                        }
-                      }}
-                      sx={{
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "12px",
-                          fontFamily: "var(--font-family)",
-                        },
-                      }}
-                    />
-                    <TextField
-                      fullWidth
-                      label="CVV"
-                      placeholder="123"
-                      type="password"
-                      value={cardCvv}
-                      onChange={(e) => {
-                        const value = e.target.value.replace(/\D/g, "");
-                        if (value.length <= 4) {
-                          setCardCvv(value);
-                        }
-                      }}
-                      sx={{
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "12px",
-                          fontFamily: "var(--font-family)",
-                        },
-                      }}
-                    />
-                  </Stack>
-                </Stack>
-              </Box>
-            )}
-
-            {/* QR de Billetera Virtual */}
-            {paymentMethod === "billetera" && (
-              <Box
-                sx={{
-                  mt: 3,
-                  textAlign: "center",
-                  animation: "slideDown 0.3s ease",
-                  "@keyframes slideDown": {
-                    from: { opacity: 0, transform: "translateY(-10px)" },
-                    to: { opacity: 1, transform: "translateY(0)" },
-                  },
-                }}
-              >
-                <Divider sx={{ mb: 2 }} />
-                <Typography variant="subtitle2" fontWeight={600} mb={2} color="text.secondary">
-                  Escaneá el código QR
-                </Typography>
-                <Box
-                  sx={{
-                    display: "inline-block",
-                    padding: "20px",
-                    background: "white",
-                    borderRadius: "16px",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                  }}
-                >
-                  <img
-                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://mercadopago.com/pago/ejemplo"
-                    alt="QR de pago"
-                    style={{
-                      width: "200px",
-                      height: "200px",
-                      display: "block",
-                    }}
-                  />
-                </Box>
-                <Stack spacing={1} mt={2} sx={{ background: "#f9fafb", padding: "12px", borderRadius: "12px" }}>
-                  <Typography variant="body2" fontWeight={600}>
-                    Alias: restaurant.pedidos
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    CVU: 0000003100012345678901
-                  </Typography>
-                </Stack>
-              </Box>
-            )}
-          </Paper>
-
-          <Paper elevation={0} sx={{ padding: { xs: 2, sm: 3 }, borderRadius: "16px", border: "1px solid #e5e7eb" }}>
-            <Typography variant="h6" fontWeight={600} mb={2}>
-              Notas Adicionales
-            </Typography>
-            <TextField
-              fullWidth
-              multiline
-              rows={3}
-              placeholder="Ej: Sin cebolla, extra picante, timbre roto..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: "12px",
-                  fontFamily: "var(--font-family)",
-                },
-              }}
-            />
-          </Paper>
+          <AdditionalNotes notes={notes} setNotes={setNotes} />
         </Stack>
 
-        <Stack
-          sx={{
-            width: { xs: "100%", md: "400px" },
-            position: { xs: "relative", md: "sticky" },
-            top: { md: 20 },
-            height: "fit-content",
-          }}
-        >
-          <Paper elevation={0} sx={{ padding: { xs: 2, sm: 3 }, borderRadius: "16px", border: "1px solid #e5e7eb" }}>
-            <Typography variant="h6" fontWeight={600} mb={2}>
-              Resumen del Pedido
-            </Typography>
-
-            <Stack spacing={2} mb={2}>
-              {items?.map((item) => (
-                <Stack
-                  key={item.id}
-                  direction="row"
-                  justifyContent="space-between"
-                  sx={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    background: "#f9fafb",
-                  }}
-                >
-                  <Stack>
-                    <Typography fontWeight={500} fontSize="0.95rem">
-                      {item.name}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {item.quantity} x ${item.price.toFixed(2)}
-                    </Typography>
-                  </Stack>
-                  <Typography fontWeight={600}>${(item.price * item.quantity).toFixed(2)}</Typography>
-                </Stack>
-              ))}
-            </Stack>
-
-            <Divider sx={{ my: 2 }} />
-
-            <Stack spacing={1.5}>
-              <Stack direction="row" justifyContent="space-between">
-                <Typography color="text.secondary">Subtotal</Typography>
-                <Typography fontWeight={500}>${cart?.totalPrice?.toFixed(2)}</Typography>
-              </Stack>
-
-              <Divider />
-
-              <Stack direction="row" justifyContent="space-between">
-                <Typography variant="h6" fontWeight={700}>
-                  Total
-                </Typography>
-                <Typography variant="h6" fontWeight={700} color="var(--color-primary)">
-                  ${cart?.totalPrice?.toFixed(2)}
-                </Typography>
-              </Stack>
-            </Stack>
-
-            <Button
-              variant="contained"
-              fullWidth
-              onClick={handleSubmitOrder}
-              disabled={loading}
-              sx={{
-                mt: 3,
-                background: "var(--gradient-primary)",
-                py: 1.5,
-                borderRadius: "25px",
-                fontFamily: "var(--font-family)",
-                fontSize: "1rem",
-                fontWeight: 600,
-                boxShadow: "0 1px 15px rgba(36, 16, 35, 0.3)",
-                ":hover": {
-                  transform: "translateY(-2px)",
-                },
-                transition: "all 0.3s ease",
-              }}
-            >
-              {loading ? "Procesando..." : "Confirmar Pedido"}
-            </Button>
-
-            <Alert severity="info" sx={{ mt: 2, borderRadius: "12px" }}>
-              <Typography variant="body2">Tiempo estimado de entrega: 10-15 minutos</Typography>
-            </Alert>
-          </Paper>
-        </Stack>
+        <OrderSummary cart={cart} loading={loading} onSubmit={handleSubmitOrder} />
       </Stack>
     </Stack>
   );
