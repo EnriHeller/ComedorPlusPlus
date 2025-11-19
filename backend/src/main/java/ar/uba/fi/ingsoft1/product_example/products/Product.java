@@ -66,7 +66,7 @@ public class Product extends Item {
             return stock;
         }
         if (productIngredients == null || productIngredients.isEmpty()) {
-            return 0;
+            return stock;
         }
         return productIngredients.stream()
                 .mapToInt(pi -> pi.getIngredient().getQuantity() / pi.getQuantity())
