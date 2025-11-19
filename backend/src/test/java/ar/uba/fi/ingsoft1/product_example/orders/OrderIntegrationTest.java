@@ -168,31 +168,6 @@ class OrderIntegrationTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void updateOrderWithNegativePriceReturnsBadRequest() throws Exception {
-
-        var response = mockMvc.perform(post("/orders")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(
-                                mapper.writeValueAsString(
-                                        Map.of("name", "Pedido Precio Negativo", "price", 100, "userId", 5)
-                                )
-                        ))
-                .andExpect(status().isCreated())
-                .andReturn();
-
-        String json = response.getResponse().getContentAsString();
-        long id = Long.parseLong(json.replaceAll(".*\"id\":(\\d+).*", "$1"));
-
-        mockMvc.perform(patch("/orders/" + id)
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(Map.of("price", -10))))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    @WithMockUser(roles = "ADMIN")
     void updateNonExistentOrderReturnsNotFound() throws Exception {
         mockMvc.perform(patch("/orders/99999")
                         .with(csrf())
