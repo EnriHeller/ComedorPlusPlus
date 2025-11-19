@@ -27,7 +27,7 @@ const SIGNUP_FIELDS = [
       { label: "Seleccionar género", value: "" },
       { label: "Femenino", value: "FEMALE" },
       { label: "Masculino", value: "MALE" },
-      { label: "Otro", value: "OTHER" },
+      { label: "Prefiero no decirlo", value: "OTHER" },
     ],
   },
   { name: "domicilio", type: "text", placeholder: "Domicilio", required: false },
@@ -128,13 +128,12 @@ export function AuthPage() {
     try {
       await signupMutation.mutateAsync(transformSignupData(formData));
     } catch (error: any) {
-      // Verificar si el error es por duplicado de email o username
       const errorMsg = error?.message || "";
-      if (errorMsg.includes("409") || errorMsg.includes("duplicate") || errorMsg.includes("already exists")) {
-        setErrorMessage("El email o nombre de usuario ya está registrado. Por favor, usa otro.");
-      } else {
-        setErrorMessage("Error al registrarse. Por favor, intenta nuevamente.");
-      }
+        if (errorMsg.includes("409") || errorMsg.includes("duplicate") || errorMsg.includes("already exists")) {
+          setErrorMessage("El email o nombre de usuario ya está registrado. Por favor, usa otro.");
+        } else {
+          setErrorMessage("Error al registrarse. Por favor, intenta nuevamente.");
+        }
     }
   };
 
