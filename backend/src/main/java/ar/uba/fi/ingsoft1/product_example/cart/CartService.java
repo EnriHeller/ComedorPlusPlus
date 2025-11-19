@@ -38,6 +38,20 @@ public class CartService {
 
 
     public CartProductItemDTO createCartProductItem(CartProductItemCreateDTO data) {
+        Long cartId = data.cartId();
+        Long productId = data.productId();
+        int quantityToAdd = data.quantity();
+
+        var productItem = cartProductItemRepository.findByCartIdAndProductId(cartId, productId);
+
+        if (productItem.isPresent()) {
+            CartProductItem item = productItem.get();
+            item.setQuantity(item.getQuantity() + quantityToAdd);
+
+            CartProductItem saved = cartProductItemRepository.save(item);
+            return new CartProductItemDTO(saved);
+        }
+
         var entity = data.asCartProductItem(
                 cartRepository::getReferenceById,
                 productRepository::getReferenceById
@@ -46,6 +60,20 @@ public class CartService {
     }
 
     public CartComboItemDTO createCartComboItem(CartComboItemCreateDTO data) {
+        Long cartId = data.cartId();
+        Long comboId = data.comboId();
+        int quantityToAdd = data.quantity();
+
+        var comboItem = cartComboItemRepository.findByCartIdAndComboId(cartId, comboId);
+
+        if (comboItem.isPresent()) {
+            CartComboItem item = comboItem.get();
+            item.setQuantity(item.getQuantity() + quantityToAdd);
+
+            CartComboItem saved = cartComboItemRepository.save(item);
+            return new CartComboItemDTO(saved);
+        }
+
         var entity = data.asCartComboItem(
                 cartRepository::getReferenceById,
                 comboRepository::getReferenceById
