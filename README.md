@@ -76,7 +76,7 @@ Sistema integral para la gestión de un comedor universitario que permite la adm
 - Configuración de promociones
 - Gestión de métodos de pago
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 ### Arquitectura General del Sistema
 
@@ -180,7 +180,7 @@ ar.uba.fi.ingsoft1.product_example/
 - **Documentación**: OpenAPI/Swagger generada automáticamente
 - **Ventaja**: Contrato claro entre frontend y backend
 
-## 🎨 Diseño del Sistema
+## Diseño del Sistema
 
 ### Modelo de Dominio
 
@@ -333,7 +333,7 @@ La API sigue los principios **RESTful**:
 - `404 Not Found`: Recurso no encontrado
 - `500 Internal Server Error`: Error del servidor
 
-## ✨ Principios de Diseño
+## Principios de Diseño
 
 ### SOLID
 
@@ -390,7 +390,7 @@ Dependencia de abstracciones, no de implementaciones:
 - Backend: Lógica de negocio y validaciones
 - Base de datos: Persistencia e integridad
 
-## 🛡️ Atributos de Calidad
+## Atributos de Calidad
 
 ### 1. **Mantenibilidad**
 
@@ -531,7 +531,7 @@ npm run dev
 
 Consultar los README específicos de cada subproyecto para más detalles.
 
-## 🛠️ Tecnologías Utilizadas
+## Tecnologías Utilizadas
 
 ### Backend
 
@@ -567,14 +567,14 @@ Consultar los README específicos de cada subproyecto para más detalles.
 - **Git**: Control de versiones
 - **GitHub Actions**: CI/CD (pipeline configurado)
 
-## 📚 Documentación Adicional
+## Documentación Adicional
 
 - [Documentación del Frontend](./frontend/README.md)
 - [Documentación del Backend](./backend/README.md)
 - [Arquitectura del Frontend](./docs/frontend-architecture.md)
 - [Cambios Realizados](./apunte/cambios.md)
 
-## 🎓 Contexto Académico
+## Contexto Académico
 
 Este proyecto fue desarrollado como trabajo práctico para la materia **Ingeniería de Software I** de la Facultad de Ingeniería de la Universidad de Buenos Aires (FIUBA).
 
