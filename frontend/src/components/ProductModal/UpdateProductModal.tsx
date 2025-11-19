@@ -45,6 +45,13 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   const [preview, setPreview] = useState<string | null>(null);
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
+    useEffect(() => {
+        if (productType === "PREPARED") {
+            setStock("");
+        }
+    }, [productType]);
+
+
 
 
   const text = type === ComponentType.PRODUCT ? "producto" : "combo";
@@ -54,9 +61,9 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
     { label: "Nombre", value: name, onChange: setName, multiline: false, required: isCreate },
     { label: "Precio", value: price, onChange: setPrice, multiline: false, required: isCreate },
     { label: "Descripción", value: description, onChange: setDescription, multiline: true, required: isCreate },
-    ...(type === ComponentType.PRODUCT
-      ? [{ label: "Stock", value: stock, onChange: setStock, multiline: true, required: isCreate }]
-      : []),
+      ...(type === ComponentType.PRODUCT && productType === "READY"
+          ? [{ label: "Stock", value: stock, onChange: setStock, multiline: false, required: isCreate }]
+          : []),
   ];
 
     const fetchTags = async () =>
