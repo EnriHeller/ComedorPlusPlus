@@ -65,9 +65,9 @@ class ComboService {
 
         return switch (sort) {
             case "price_asc" -> Double.compare(c1.getPrice(), c2.getPrice());
-            case "price_desc" -> Double.compare(c1.getPrice(), c2.getPrice());
+            case "price_desc" -> Double.compare(c2.getPrice(), c1.getPrice());
             case "name_asc" -> c1.getName().compareToIgnoreCase(c2.getName());
-            case "name_desc" -> c1.getName().compareToIgnoreCase(c2.getName());
+            case "name_desc" -> c2.getName().compareToIgnoreCase(c1.getName());
             default -> 0;
         };
     }
