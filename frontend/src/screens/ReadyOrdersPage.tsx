@@ -1,12 +1,11 @@
-import RefreshIcon from "@mui/icons-material/Refresh";
-import { Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { useEffect, useState } from "react";
 
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside";
 import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
-import { MyOrdersList } from "@/components/MyOrdersList";
-import { OrderItemsButton } from "@/components/OrderItemsButton";
+import { MyOrdersSection } from "@/components/MyOrdersSection";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack";
+import { ReadyOrdersList } from "@/components/ReadyOrdersList";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs";
 import { ordersService } from "@/services/OrderService";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
@@ -91,67 +90,22 @@ export const ReadyOrdersPage = () => {
       <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.ROOT}>
         <Box sx={{ flex: 1, width: "100%", padding: "2rem", overflow: "auto" }}>
           {/* Sección de Pedidos Listos */}
-          <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-            <Typography variant="h4" fontWeight="bold">
-              Pedidos listos para retirar
-            </Typography>
-
-            <Button variant="contained" startIcon={<RefreshIcon />} onClick={fetchData} sx={{ borderRadius: "10px" }}>
-              Actualizar
-            </Button>
-          </Stack>
-
-          {!loading && readyOrders.length === 0 && (
-            <Typography variant="h6" color="text.secondary" textAlign="center" mt={5} mb={5}>
-              No hay pedidos listos actualmente.
-            </Typography>
-          )}
-
-          <Stack spacing={2} mb={5}>
-            {!loading &&
-              readyOrders.map((o) => (
-                <Card
-                  key={o.id}
-                  sx={{
-                    borderRadius: "14px",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                    padding: "0.5rem",
-                    transition: "transform 0.15s ease",
-                    "&:hover": { transform: "scale(1.01)" },
-                  }}
-                >
-                  <CardContent>
-                    <Stack direction="row" justifyContent="space-between" alignItems="center">
-                      <Box>
-                        <Typography variant="h6" fontWeight="bold">
-                          Pedido #{o.id}
-                        </Typography>
-
-                        <Typography variant="subtitle1" color="text.secondary">
-                          {o.name}
-                        </Typography>
-
-                        <Typography variant="body1" mt={1}>
-                          Importe: <strong>${o.price}</strong>
-                        </Typography>
-                      </Box>
-
-                      <OrderItemsButton orderId={o.id} getToken={getToken} handleResponse={handleResponse} />
-                    </Stack>
-                  </CardContent>
-                </Card>
-              ))}
-          </Stack>
+          <ReadyOrdersList
+            orders={readyOrders}
+            loading={loading}
+            onRefresh={fetchData}
+            getToken={getToken}
+            handleResponse={handleResponse}
+          />
 
           {/* Sección de Mis Pedidos (no listos) */}
-          {!loading && (
-            <MyOrdersList
-              orders={myOrders}
-              onCancelOrder={handleCancelOrder}
-              getToken={getToken}
-              handleResponse={handleResponse}
-            />
-          )}
+          <MyOrdersSection
+            orders={myOrders}
+            loading={loading}
+            onCancelOrder={handleCancelOrder}
+            getToken={getToken}
+            handleResponse={handleResponse}
+          />
         </Box>
       </ProtectedRoute>
     </Stack>
