@@ -31,13 +31,14 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   type,
   onSuccess,
   showSnackbar,
+  initialProductType
 }) => {
   const [name, setName] = useState("");
   const [categories, setCategories] = useState<TagResponse[] | undefined>(undefined);
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
-  const [productType, setProductType] = useState<string>("READY");
+  const [productType, setProductType] = useState<string>(initialProductType ?? "READY");
   const [selectedIngredients, setSelectedIngredients] = useState<SelectedIngredient[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([]);
   const [selectedTag, setSelectedTag] = useState<TagResponse | undefined>();
@@ -45,12 +46,18 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   const [preview, setPreview] = useState<string | null>(null);
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
-    useEffect(() => {
-        if (productType === "PREPARED") {
-            setStock("");
-        }
-    }, [productType]);
 
+  useEffect(() => {
+      if (open && mode === ModalType.EDIT && initialProductType) {
+          setProductType(initialProductType);
+      }
+  }, [open, mode, initialProductType]);
+
+  useEffect(() => {
+      if (productType === "PREPARED") {
+          setStock("");
+      }
+  }, [productType]);
 
 
 
