@@ -18,7 +18,6 @@ import { useLocation } from "wouter";
 
 import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx";
 import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
-import { MyOrdersList } from "@/components/MyOrdersList";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { cartService } from "@/services/CartService.ts";
 import { ordersService } from "@/services/OrderService.ts";
@@ -42,7 +41,6 @@ export const OrderModule = () => {
   const [cardCvv, setCardCvv] = useState("");
   const userId = useUserId();
   const [cart, setCart] = useState<CartRes | undefined>(undefined);
-  const [myOrders, setMyOrders] = useState<OrdersResponse[]>([]);
 
   const itemsLength = (cart?.products.length || 0) + (cart?.combos.length || 0);
   const items = cart?.products.concat(cart?.combos);
@@ -56,30 +54,6 @@ export const OrderModule = () => {
       setCart(data[0]);
     } catch (error) {
       showSnackbar("No se pudo cargar tu carrito", "error", "Por favor, intente nuevamente más tarde.");
-    }
-  };
-
-  const fetchMyOrders = async () => {
-    if (!userId) return;
-    try {
-      const token = await getToken();
-      const res = await ordersService.getMyOrders(token, String(userId));
-      const data = await handleResponse(res, (json) => json as OrdersResponse[]);
-      setMyOrders(data);
-    } catch (error) {
-      showSnackbar("No se pudieron cargar tus pedidos", "error", "Por favor, intente nuevamente más tarde.");
-    }
-  };
-
-  const handleCancelOrder = async (orderId: string) => {
-    try {
-      const token = await getToken();
-      const res = await ordersService.cancelOrder(token, orderId);
-      await handleResponse(res, (json) => json);
-      showSnackbar("Pedido cancelado correctamente", "success");
-      await fetchMyOrders(); // Actualizar la lista
-    } catch (error) {
-      showSnackbar("No se pudo cancelar el pedido", "error", "Por favor, intente nuevamente más tarde.");
     }
   };
 
@@ -101,7 +75,6 @@ export const OrderModule = () => {
   useEffect(() => {
     if (!userId) return;
     fetchCart();
-    fetchMyOrders();
   }, [userId]);
 
   const validateCardData = () => {
@@ -236,6 +209,9 @@ export const OrderModule = () => {
           height: "100%",
           overflowY: "auto",
           padding: { xs: 2, sm: 3 },
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
         }}
       >
         <CustomSnackbar
@@ -248,7 +224,7 @@ export const OrderModule = () => {
           onClose={closeSnackbar}
         />
 
-        <Box sx={{ maxWidth: "900px", margin: "0 auto", width: "100%" }}>
+        <Box sx={{ maxWidth: "600px", width: "100%" }}>
           {/* Mensaje de carrito vacío */}
           <Box
             sx={{
@@ -257,7 +233,6 @@ export const OrderModule = () => {
               backgroundColor: "#f9fafb",
               borderRadius: "16px",
               border: "1px solid #e5e7eb",
-              mb: 4,
             }}
           >
             <Typography variant="h5" fontWeight={600} mb={2}>
@@ -279,14 +254,6 @@ export const OrderModule = () => {
               Ver Menú
             </Button>
           </Box>
-
-          {/* Lista de pedidos del usuario */}
-          <MyOrdersList
-            orders={myOrders}
-            onCancelOrder={handleCancelOrder}
-            getToken={getToken}
-            handleResponse={handleResponse}
-          />
         </Box>
       </Stack>
     );

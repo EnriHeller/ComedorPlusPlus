@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside";
 import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
+import { MyOrdersList } from "@/components/MyOrdersList";
 import { OrderItemsButton } from "@/components/OrderItemsButton";
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs";
@@ -11,31 +12,59 @@ import { ordersService } from "@/services/OrderService";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
 import { PAGE_ROLES } from "@/utils/constants/UserRoles";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData";
-import { useUserRole } from "@/utils/helpers/getRole";
+import { useUserId, useUserRole } from "@/utils/helpers/getRole";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper";
 import { OrdersResponse } from "@/utils/interfaces/services";
 
 export const ReadyOrdersPage = () => {
-  const [orders, setOrders] = useState<OrdersResponse[]>([]);
+  const [readyOrders, setReadyOrders] = useState<OrdersResponse[]>([]);
+  const [myOrders, setMyOrders] = useState<OrdersResponse[]>([]);
   const [loading, setLoading] = useState(true);
 
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const roleKey = useUserRole();
+  const userId = useUserId();
 
-  const fetchData = async () => {
-    setLoading(true);
-
+  const fetchReadyOrders = async () => {
     await fetchDataWithSnackbar(
       getToken,
       handleResponse,
       (token) => ordersService.getReadyOrders(token),
-      setOrders,
+      setReadyOrders,
       showSnackbar,
       "No se pudieron obtener los pedidos listos.",
     );
+  };
 
+  const fetchMyOrders = async () => {
+    if (!userId) return;
+    try {
+      const token = await getToken();
+      const res = await ordersService.getMyOrders(token, String(userId));
+      const data = await handleResponse(res, (json) => json as OrdersResponse[]);
+      setMyOrders(data);
+    } catch (error) {
+      showSnackbar("No se pudieron cargar tus pedidos", "error", "Por favor, intente nuevamente más tarde.");
+    }
+  };
+
+  const handleCancelOrder = async (orderId: string) => {
+    try {
+      const token = await getToken();
+      const res = await ordersService.cancelOrder(token, orderId);
+      await handleResponse(res, (json) => json);
+      showSnackbar("Pedido cancelado correctamente", "success");
+      await fetchMyOrders(); // Actualizar la lista
+    } catch (error) {
+      showSnackbar("No se pudo cancelar el pedido", "error", "Por favor, intente nuevamente más tarde.");
+    }
+  };
+
+  const fetchData = async () => {
+    setLoading(true);
+    await Promise.all([fetchReadyOrders(), fetchMyOrders()]);
     setLoading(false);
   };
 
@@ -45,7 +74,7 @@ export const ReadyOrdersPage = () => {
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
-      <LoadingOverlay open={loading} message="Cargando pedidos listos..." />
+      <LoadingOverlay open={loading} message="Cargando pedidos..." />
 
       <CustomSnackbar
         description={snackBarProps.description}
@@ -61,6 +90,7 @@ export const ReadyOrdersPage = () => {
 
       <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.ROOT}>
         <Box sx={{ flex: 1, width: "100%", padding: "2rem", overflow: "auto" }}>
+          {/* Sección de Pedidos Listos */}
           <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
             <Typography variant="h4" fontWeight="bold">
               Pedidos listos para retirar
@@ -71,15 +101,15 @@ export const ReadyOrdersPage = () => {
             </Button>
           </Stack>
 
-          {!loading && orders.length === 0 && (
-            <Typography variant="h6" color="text.secondary" textAlign="center" mt={5}>
+          {!loading && readyOrders.length === 0 && (
+            <Typography variant="h6" color="text.secondary" textAlign="center" mt={5} mb={5}>
               No hay pedidos listos actualmente.
             </Typography>
           )}
 
-          <Stack spacing={2}>
+          <Stack spacing={2} mb={5}>
             {!loading &&
-              orders.map((o) => (
+              readyOrders.map((o) => (
                 <Card
                   key={o.id}
                   sx={{
@@ -112,6 +142,16 @@ export const ReadyOrdersPage = () => {
                 </Card>
               ))}
           </Stack>
+
+          {/* Sección de Mis Pedidos (no listos) */}
+          {!loading && (
+            <MyOrdersList
+              orders={myOrders}
+              onCancelOrder={handleCancelOrder}
+              getToken={getToken}
+              handleResponse={handleResponse}
+            />
+          )}
         </Box>
       </ProtectedRoute>
     </Stack>
