@@ -1,6 +1,8 @@
 package ar.uba.fi.ingsoft1.product_example.combo;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.tag.Tag;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -9,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class ComboServiceTest {
@@ -86,6 +89,169 @@ class ComboServiceTest {
         when(comboRepository.existsById(1L)).thenReturn(true);
         comboService.deleteCombo(1L);
         verify(comboRepository).deleteById(1L);
+    }
+
+    @Test
+    void getComboById_ReturnsDto() {
+        var combo = new Combo("Combo Test", "Desc", 100.0, null, null);
+        combo.setId(1L);
+
+        when(comboRepository.findById(1L)).thenReturn(Optional.of(combo));
+
+        var result = comboService.getComboById(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals("Combo Test", result.get().name());
+    }
+
+    @Test
+    void getComboById_ReturnsEmptyIfNotFound() {
+        when(comboRepository.findById(99L)).thenReturn(Optional.empty());
+
+        var result = comboService.getComboById(99L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void updateCombo_ThrowsIfComboNotFound() {
+        when(comboRepository.findById(100L)).thenReturn(Optional.empty());
+
+        var update = new ComboUpdateDTO(Optional.of("Nuevo"), Optional.empty(),
+                                        Optional.empty(), Optional.empty(), Optional.empty());
+
+        assertThrows(ItemNotFoundException.class, () -> comboService.updateCombo(100L, update));
+    }
+
+    @Test
+    void deleteCombo_ThrowsIfComboIsInOrders() {
+        when(comboRepository.existsById(1L)).thenReturn(true);
+        when(orderComboRepository.findByCombo_Id(1L)).thenReturn(List.of(new ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderCombo()));
+
+        assertThrows(IllegalStateException.class, () -> comboService.deleteCombo(1L));
+    }
+
+    @Test
+    void deleteCombo_AlsoDeletesComboProducts() throws ItemNotFoundException {
+        when(comboRepository.existsById(2L)).thenReturn(true);
+        when(orderComboRepository.findByCombo_Id(2L)).thenReturn(List.of());
+
+        comboService.deleteCombo(2L);
+
+        verify(comboProductRepository).deleteByComboId(2L);
+        verify(comboRepository).deleteById(2L);
+    }
+
+    @Test
+    void addTagCombo_AddsTagAndSaves() {
+        var combo = new Combo("Combo", "D", 200.0, null, null);
+        combo.setId(1L);
+
+        var tag = new Tag("Vegano");
+        tag.setId(10L);
+
+        when(comboRepository.findById(1L)).thenReturn(Optional.of(combo));
+        when(tagRepository.findById(10L)).thenReturn(Optional.of(tag));
+        when(comboRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        var result = comboService.addTagCombo(1L, 10L);
+
+        assertTrue(result.isPresent());
+        assertTrue(combo.getTags().contains(tag));
+    }
+
+    @Test
+    void addTagCombo_ReturnsEmptyIfComboNotFound() {
+        when(comboRepository.findById(1L)).thenReturn(Optional.empty());
+
+        var result = comboService.addTagCombo(1L, 10L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void addTagCombo_ReturnsEmptyIfTagNotFound() {
+        var combo = new Combo("Combo", "D", 200.0, null, null);
+        combo.setId(1L);
+
+        when(comboRepository.findById(1L)).thenReturn(Optional.of(combo));
+        when(tagRepository.findById(10L)).thenReturn(Optional.empty());
+
+        var result = comboService.addTagCombo(1L, 10L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void removeTagCombo_RemovesTagAndSaves() {
+        var combo = new Combo("Combo", "D", 200.0, null, null);
+        combo.setId(1L);
+
+        var tag = new Tag("Vegano");
+        tag.setId(10L);
+
+        combo.addTag(tag);
+
+        when(comboRepository.findById(1L)).thenReturn(Optional.of(combo));
+        when(tagRepository.findById(10L)).thenReturn(Optional.of(tag));
+        when(comboRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        var result = comboService.removeTagCombo(1L, 10L);
+
+        assertTrue(result.isPresent());
+        assertFalse(combo.getTags().contains(tag));
+    }
+
+    @Test
+    void removeTagCombo_ReturnsEmptyIfComboNotFound() {
+        when(comboRepository.findById(1L)).thenReturn(Optional.empty());
+
+        var result = comboService.removeTagCombo(1L, 10L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void removeTagCombo_ReturnsEmptyIfTagNotFound() {
+        var combo = new Combo("C", "D", 100.0, null, null);
+        combo.setId(1L);
+
+        when(comboRepository.findById(1L)).thenReturn(Optional.of(combo));
+        when(tagRepository.findById(10L)).thenReturn(Optional.empty());
+
+        var result = comboService.removeTagCombo(1L, 10L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getCombosByFilter_SortsByPriceAsc() {
+        var c1 = new Combo("A", "d", 300.0, null, null); c1.setId(1L);
+        var c2 = new Combo("B", "d", 100.0, null, null); c2.setId(2L);
+
+        when(comboRepository.findAll()).thenReturn(List.of(c1, c2));
+
+        var filter = new ComboSearchDTO(null, null, null, "price_asc");
+
+        var result = comboService.getCombosByFilter(filter);
+
+        assertEquals(List.of(2L, 1L),
+                result.stream().map(ComboDTO::id).toList());
+    }
+
+    @Test
+    void getCombosByFilter_SortsByNameDesc() {
+        var c1 = new Combo("Alpha", "d", 100.0, null, null); c1.setId(1L);
+        var c2 = new Combo("Bravo", "d", 200.0, null, null); c2.setId(2L);
+
+        when(comboRepository.findAll()).thenReturn(List.of(c1, c2));
+
+        var filter = new ComboSearchDTO(null, null, null, "name_desc");
+
+        var result = comboService.getCombosByFilter(filter);
+
+        assertEquals(List.of("Bravo", "Alpha"),
+                result.stream().map(ComboDTO::name).toList());
     }
 }
 
