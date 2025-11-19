@@ -8,7 +8,6 @@ import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
