@@ -11,14 +11,17 @@ import jakarta.persistence.MapsId;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.EqualsAndHashCode;
 
 @Entity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class ComboProduct {
 
     @EmbeddedId
+    @EqualsAndHashCode.Include
     private ComboProductPK id;
 
     @ManyToOne
