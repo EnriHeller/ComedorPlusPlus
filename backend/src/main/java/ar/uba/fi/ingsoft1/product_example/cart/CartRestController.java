@@ -4,6 +4,7 @@ package ar.uba.fi.ingsoft1.product_example.cart;
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.*;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.*;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.NotAvailableStockException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,7 @@ public class CartRestController {
 
     @PostMapping("/cart-product")
     @ResponseStatus(HttpStatus.CREATED)
-    public CartProductItemDTO createCartProductItem(@Valid @RequestBody CartProductItemCreateDTO data) {
+    public CartProductItemDTO createCartProductItem(@Valid @RequestBody CartProductItemCreateDTO data) throws NotAvailableStockException {
         return cartService.createCartProductItem(data);
     }
 
