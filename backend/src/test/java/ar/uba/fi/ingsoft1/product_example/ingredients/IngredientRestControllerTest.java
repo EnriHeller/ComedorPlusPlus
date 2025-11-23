@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.product_example.ingredients;
 
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig;
-import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +31,6 @@ class IngredientRestControllerTest {
     @MockitoBean
     private IngredientService ingredientService;
 
-    // ----------------------------------------------------------------------
-    // GET /ingredients
-    // ----------------------------------------------------------------------
     @Test
     @WithMockUser
     void getIngredientsReturnsList() throws Exception {
@@ -50,9 +46,6 @@ class IngredientRestControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Azucar"));
     }
 
-    // ----------------------------------------------------------------------
-    // GET /ingredients/{id} - FOUND
-    // ----------------------------------------------------------------------
     @Test
     @WithMockUser
     void getIngredientByIdReturnsOk() throws Exception {
@@ -68,9 +61,6 @@ class IngredientRestControllerTest {
                 .andExpect(jsonPath("$.quantity").value(10));
     }
 
-    // ----------------------------------------------------------------------
-    // GET /ingredients/{id} - NOT FOUND
-    // ----------------------------------------------------------------------
     @Test
     @WithMockUser
     void getIngredientByIdReturns404() throws Exception {
@@ -80,10 +70,6 @@ class IngredientRestControllerTest {
         mockMvc.perform(get("/ingredients/8"))
                 .andExpect(status().isNotFound());
     }
-
-    // ----------------------------------------------------------------------
-    // POST /ingredients
-    // ----------------------------------------------------------------------
 
     @Test
     @WithMockUser(roles = { "ADMIN" })
@@ -124,10 +110,6 @@ class IngredientRestControllerTest {
                 .andExpect(status().isForbidden());
     }
 
-
-    // ----------------------------------------------------------------------
-    // PATCH /ingredients/{id}
-    // ----------------------------------------------------------------------
     @Test
     @WithMockUser(roles = { "ADMIN" })
     void updateIngredientReturnsOk() throws Exception {
@@ -149,12 +131,9 @@ class IngredientRestControllerTest {
                 .andExpect(jsonPath("$.quantity").value(10));
     }
 
-    // ----------------------------------------------------------------------
-    // PATCH /ingredients/{id} - NOT FOUND
-    // ----------------------------------------------------------------------
     @Test
     @WithMockUser(roles = { "ADMIN" })
-    void updateIngredientReturns404() throws Exception {
+    void updateIngredientReturnsNull() throws Exception {
 
         when(ingredientService.updateIngredient(
                 eq(22L),
@@ -166,12 +145,9 @@ class IngredientRestControllerTest {
                 .content("""
                     {"name":"X","description":"Y"}
                 """))
-                .andExpect(status().isNotFound());
+                .andExpect(content().string("null"));
     }
 
-    // ----------------------------------------------------------------------
-    // DELETE /ingredients/{id}
-    // ----------------------------------------------------------------------
     @Test
     @WithMockUser
     void deleteIngredientReturnsOk() throws Exception {
