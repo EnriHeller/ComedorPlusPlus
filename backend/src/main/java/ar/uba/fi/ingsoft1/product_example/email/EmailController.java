@@ -153,11 +153,9 @@ public class EmailController {
             return "La cuenta ya estaba verificada";
         }
 
-        // Activar usuario
         user.setActive(true);
         userRepository.save(user);
 
-        // Eliminar token usado
         verificationTokenRepository.delete(savedToken);
 
         return "Email verificado correctamente. ¡Ahora podés iniciar sesión!";

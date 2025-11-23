@@ -33,7 +33,6 @@ public class UserServiceTest {
 
     private UserService userService;
 
-    // ✔️ Opción 1: record simple para usar en tests
     record TestCredentials(String email, String password) implements UserCredentials {}
 
     @BeforeEach
@@ -73,10 +72,6 @@ public class UserServiceTest {
                 () -> userService.loadUserByUsername("nope"));
     }
 
-    // -----------------------------------------------------------------------------------------
-    // createUser()
-    // -----------------------------------------------------------------------------------------
-
     @Test
     void createUser_WhenEmailExists_ThrowsConflict() {
         User existing = new User();
@@ -100,32 +95,24 @@ public class UserServiceTest {
 
         var result = userService.createUser(data);
 
-        // No tokens (email verification needed)
         assertTrue(result.isEmpty());
 
-        // User saved
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
         assertFalse(userCaptor.getValue().isActive());
         assertEquals("ENCODED", userCaptor.getValue().getPassword());
 
-        // Verification token saved
         verify(verificationTokenRepository).save(any(EmailVerificationToken.class));
 
-        // Email sent
         verify(emailService).sendEmail(eq("a@a.com"), anyString(), anyString());
     }
-
-    // -----------------------------------------------------------------------------------------
-    // loginUser()
-    // -----------------------------------------------------------------------------------------
 
     @Test
     void loginUser_WhenUserInactive_ThrowsForbidden() {
         User user = new User();
         user.setEmail("a@a.com");
         user.setPassword("HASH");
-        user.setActive(false); // ❗ no verificado
+        user.setActive(false);
 
         UserCredentials creds = new TestCredentials("a@a.com", "123");
 
@@ -180,10 +167,6 @@ public class UserServiceTest {
         assertTrue(result.isEmpty());
     }
 
-    // -----------------------------------------------------------------------------------------
-    // refresh()
-    // -----------------------------------------------------------------------------------------
-
     @Test
     void refresh_WhenTokenExists_ReturnsNewTokens() {
         User user = new User();
@@ -218,10 +201,6 @@ public class UserServiceTest {
         assertTrue(result.isEmpty());
     }
 
-    // -----------------------------------------------------------------------------------------
-    // updateUser()
-    // -----------------------------------------------------------------------------------------
-
     @Test
     void updateUser_WhenExists_UpdatesFields() {
         User user = new User();
@@ -249,10 +228,6 @@ public class UserServiceTest {
         assertTrue(result.isEmpty());
     }
 
-    // -----------------------------------------------------------------------------------------
-    // updateUserRole()
-    // -----------------------------------------------------------------------------------------
-
     @Test
     void updateUserRole_WhenExists_UpdatesRole() {
         User user = new User();
@@ -275,10 +250,6 @@ public class UserServiceTest {
 
         assertTrue(result.isEmpty());
     }
-
-    // -----------------------------------------------------------------------------------------
-    // findAll, findById
-    // -----------------------------------------------------------------------------------------
 
     @Test
     void findAll_ReturnsRepositoryResult() {
