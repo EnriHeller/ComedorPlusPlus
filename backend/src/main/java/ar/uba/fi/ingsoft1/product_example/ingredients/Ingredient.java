@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.EqualsAndHashCode;
 

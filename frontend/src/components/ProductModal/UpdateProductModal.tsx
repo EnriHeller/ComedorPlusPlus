@@ -25,13 +25,14 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   type,
   onSuccess,
   showSnackbar,
+  initialProductType
 }) => {
   const [name, setName] = useState("");
   const [categories, setCategories] = useState<TagResponse[] | undefined>(undefined);
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
-  const [productType, setProductType] = useState<string>("READY");
+  const [productType, setProductType] = useState<string>(initialProductType ?? "READY");
   const [selectedIngredients, setSelectedIngredients] = useState<SelectedIngredient[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([]);
   const [selectedTag, setSelectedTag] = useState<TagResponse | undefined>();
@@ -40,6 +41,20 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
+
+  useEffect(() => {
+      if (open && mode === ModalType.EDIT && initialProductType) {
+          setProductType(initialProductType);
+      }
+  }, [open, mode, initialProductType]);
+
+  useEffect(() => {
+      if (productType === "PREPARED") {
+          setStock("");
+      }
+  }, [productType]);
+
+
   const text = type === ComponentType.PRODUCT ? "producto" : "combo";
   const isCreate = mode === ModalType.CREATE;
 
@@ -47,9 +62,9 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
     { label: "Nombre", value: name, onChange: setName, multiline: false, required: isCreate },
     { label: "Precio", value: price, onChange: setPrice, multiline: false, required: isCreate },
     { label: "Descripción", value: description, onChange: setDescription, multiline: true, required: isCreate },
-    ...(type === ComponentType.PRODUCT
-      ? [{ label: "Stock", value: stock, onChange: setStock, multiline: true, required: isCreate }]
-      : []),
+      ...(type === ComponentType.PRODUCT && productType === "READY"
+          ? [{ label: "Stock", value: stock, onChange: setStock, multiline: false, required: isCreate }]
+          : []),
   ];
 
   const fetchTags = async () =>

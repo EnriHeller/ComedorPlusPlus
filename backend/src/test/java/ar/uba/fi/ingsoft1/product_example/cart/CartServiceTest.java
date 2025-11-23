@@ -88,6 +88,7 @@ public class CartServiceTest {
         Product product = new Product();
         product.setId(2L);
         product.setPrice(10.0);
+        product.setStock(5);
 
         CartProductItem saved = new CartProductItem();
         saved.setId(10L);
@@ -225,12 +226,17 @@ public class CartServiceTest {
         Product product = new Product();
         product.setId(2L);
         product.setPrice(10.0);
-        
+
+        Cart cart = new Cart();
+        cart.setId(1L);
+
         CartProductItem item = new CartProductItem();
         item.setId(10L);
         item.setQuantity(1);
         item.setProduct(product);
+        item.setCart(cart);
 
+        when(cartRepository.findById(1L)).thenReturn(Optional.of(cart));
         when(cartProductItemRepository.findById(10L))
                 .thenReturn(Optional.of(item));
         when(cartProductItemRepository.save(any()))
@@ -302,12 +308,17 @@ public class CartServiceTest {
         Combo combo = new Combo();
         combo.setId(2L);
         combo.setPrice(10.0);
+
+        Cart cart = new Cart();
+        cart.setId(1L);
         
         CartComboItem item = new CartComboItem();
         item.setId(10L);
         item.setQuantity(1);
         item.setCombo(combo);
+        item.setCart(cart);
 
+        when(cartRepository.findById(1L)).thenReturn(Optional.of(cart));
         when(cartComboItemRepository.findById(10L))
                 .thenReturn(Optional.of(item));
         when(cartComboItemRepository.save(any()))

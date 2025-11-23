@@ -1,21 +1,26 @@
 package ar.uba.fi.ingsoft1.product_example.cart;
 
+import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.*;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.*;
+import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.NotAvailableStockException;
+import ar.uba.fi.ingsoft1.product_example.products.Product;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -29,6 +34,38 @@ public class CartService {
     private final CartComboItemRepository cartComboItemRepository;
     private final PromotionService promotionService;
 
+    private Map<Long, Integer> countProducts(Cart cart) {
+        Map<Long, Integer> cartItemsMap = new HashMap<>();
+        for (CartProductItem product : cart.getProductItems()) {
+            cartItemsMap.merge(product.getProduct().getId(), product.getQuantity(), Integer::sum);
+        }
+        for (CartComboItem c : cart.getComboItems()) {
+            Combo combo = c.getCombo();
+            for (ComboProduct cp : combo.getComboProducts()) {
+                int units = cp.getQuantity() * c.getQuantity();
+                cartItemsMap.merge(cp.getProduct().getId(), units, Integer::sum);
+            }
+        }
+        return cartItemsMap;
+    }
+
+    private void validateStock(Cart cart) throws NotAvailableStockException {
+        Map<Long, Integer> productCount = countProducts(cart);
+
+        for (var entry : productCount.entrySet()) {
+            Product p = productRepository.getReferenceById(entry.getKey());
+            int requested = entry.getValue();
+            int available = p.getStock();
+
+            if (requested > available) {
+                throw new NotAvailableStockException(
+                        p.getName(), requested, available
+                );
+            }
+        }
+    }
+
+
     public CartDTO createCart(CartCreateDTO data) {
         Cart cart = data.asCart(userRepository::getReferenceById);
         cartRepository.save(cart);
@@ -36,21 +73,51 @@ public class CartService {
         return new CartDTO(cart, activePromotions);
     }
 
+    public CartProductItemDTO createCartProductItem(CartProductItemCreateDTO data) throws NotAvailableStockException {
+        Long cartId = data.cartId();
+        Long productId = data.productId();
+        int quantityToAdd = data.quantity();
 
-    public CartProductItemDTO createCartProductItem(CartProductItemCreateDTO data) {
-        var entity = data.asCartProductItem(
-                cartRepository::getReferenceById,
-                productRepository::getReferenceById
-        );
-        return new CartProductItemDTO(cartProductItemRepository.save(entity));
+        Cart cart = cartRepository.getReferenceById(cartId);
+        CartProductItem item = cartProductItemRepository
+                .findByCartIdAndProductId(cartId, productId)
+                .orElse(null);
+
+        if (item == null) {
+            item = data.asCartProductItem(
+                    cartRepository::getReferenceById,
+                    productRepository::getReferenceById
+            );
+            cart.getProductItems().add(item);
+        } else {
+            item.setQuantity(item.getQuantity() + quantityToAdd);
+        }
+        validateStock(cart);
+        CartProductItem saved = cartProductItemRepository.save(item);
+        return new CartProductItemDTO(saved);
     }
 
-    public CartComboItemDTO createCartComboItem(CartComboItemCreateDTO data) {
-        var entity = data.asCartComboItem(
-                cartRepository::getReferenceById,
-                comboRepository::getReferenceById
-        );
-        return new CartComboItemDTO(cartComboItemRepository.save(entity));
+    public CartComboItemDTO createCartComboItem(CartComboItemCreateDTO data) throws NotAvailableStockException {
+        Long cartId = data.cartId();
+        Long comboId = data.comboId();
+        int quantityToAdd = data.quantity();
+        Cart cart = cartRepository.getReferenceById(cartId);
+        CartComboItem item = cartComboItemRepository
+                .findByCartIdAndComboId(cartId, comboId)
+                .orElse(null);
+
+        if (item == null) {
+            item = data.asCartComboItem(
+                    cartRepository::getReferenceById,
+                    comboRepository::getReferenceById
+            );
+            cart.getComboItems().add(item);
+        } else {
+            item.setQuantity(item.getQuantity() + quantityToAdd);
+        }
+        validateStock(cart);
+        CartComboItem saved = cartComboItemRepository.save(item);
+        return new CartComboItemDTO(saved);
     }
 
     public List<CartDTO> searchCarts(Long userId) {
@@ -120,16 +187,24 @@ public class CartService {
                 .toList();
     }
 
-    public CartProductItemDTO updateCartProductItem(CartProductItemUpdateDTO data) throws ItemNotFoundException {
+    public CartProductItemDTO updateCartProductItem(CartProductItemUpdateDTO data) throws ItemNotFoundException, NotAvailableStockException{
         var item = cartProductItemRepository.findById(data.productId()).orElseThrow(() -> new ItemNotFoundException("CartProductItem", data.productId()));
         data.applyTo(item);
+        cartProductItemRepository.save(item);
+        Cart cart = cartRepository.findById(item.getCart().getId())
+                .orElseThrow(() -> new ItemNotFoundException("Cart", item.getCart().getId()));
 
+        validateStock(cart);
         return new CartProductItemDTO(cartProductItemRepository.save(item));
     }
 
     public CartComboItemDTO updateCartComboItem(CartComboItemUpdateDTO data) throws ItemNotFoundException {
         var item = cartComboItemRepository.findById(data.comboId()).orElseThrow(() -> new ItemNotFoundException("CartComboItem", data.comboId()));
         data.applyTo(item);
+        cartComboItemRepository.save(item);
+        Cart cart = cartRepository.findById(item.getCart().getId())
+                .orElseThrow(() -> new ItemNotFoundException("Cart", item.getCart().getId()));
+        validateStock(cart);
         return new CartComboItemDTO(cartComboItemRepository.save(item));
     }
 
@@ -157,9 +232,7 @@ public class CartService {
     public void clearCart(Long cartId) throws ItemNotFoundException {
         Cart cart = cartRepository.findById(cartId)
                 .orElseThrow(() -> new ItemNotFoundException("Cart", cartId));
-
         cart.clear();
-
         cartRepository.save(cart);
     }
 }

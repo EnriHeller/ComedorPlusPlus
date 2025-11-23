@@ -14,6 +14,7 @@ export const CartDrawer = ({ open, onClose, cart, fetchCart, getToken, showSnack
     try {
       const token = await getToken();
       await cartService.clearCart(token, cart?.id || "");
+      await fetchCart();
     } catch {
       showSnackbar("No se pudo vaciar el carrito", "error", "Por favor, intente denuevo más tarde");
     }

@@ -39,6 +39,7 @@ export interface AddProductToComboModalProps extends CustomModalProps {
 export interface ProductModalProps extends CustomModalProps {
   mode: ModalType;
   id?: string;
+  initialProductType?: string;
 }
 
 export interface GenericListModalProps<T> {

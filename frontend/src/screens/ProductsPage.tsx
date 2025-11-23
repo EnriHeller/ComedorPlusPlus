@@ -115,6 +115,7 @@ export const ProductsPage = () => {
           onSuccess={fetchData}
           showSnackbar={showSnackbar}
           mode={ModalType.EDIT}
+          initialProductType={selectedProduct?.type}
         />
         <IngredientsProdModal
           open={openIModal}

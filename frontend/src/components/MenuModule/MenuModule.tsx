@@ -224,7 +224,10 @@ const MenuModule = () => {
               />
             </Box>
             <CartButton
-              totalItems={(cart?.products.length || 0) + (cart?.combos.length || 0)}
+                totalItems={
+                    (cart?.products?.reduce((sum, p) => sum + p.quantity, 0) || 0) +
+                    (cart?.combos?.reduce((sum, c) => sum + c.quantity, 0) || 0)
+                }
               onClick={() => setCartOpen(!cartOpen)}
             />
             <CartDrawer
