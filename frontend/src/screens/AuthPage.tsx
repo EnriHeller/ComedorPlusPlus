@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation } from "wouter";
 
 import { AuthForm, AuthToggleSection, ErrorMessage } from "@/components/Auth";
 import { useLogin, useSignup } from "@/services/UserServices";
@@ -50,6 +51,7 @@ export function AuthPage() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [formData, setFormData] = useState<AuthFormData>(INITIAL_FORM_DATA);
   const [errorMessage, setErrorMessage] = useState("");
+  const [, setLocation] = useLocation();
 
   const loginMutation = useLogin();
   const signupMutation = useSignup();
@@ -110,8 +112,17 @@ export function AuthPage() {
         email: formData.email,
         password: formData.password,
       });
-    } catch (error) {
-      setErrorMessage("Login failed. Please check your credentials.");
+    } catch (error: any) {
+      const errorMsg = error?.message || "";
+      
+      // Verificar si es un error 403 (cuenta no verificada)
+      if (errorMsg.includes("403") || errorMsg.includes("Forbidden")) {
+        setErrorMessage("Debes verificar tu email antes de iniciar sesión. Revisá tu casilla de correo.");
+      } else if (errorMsg.includes("401") || errorMsg.includes("Unauthorized")) {
+        setErrorMessage("Email o contraseña incorrectos. Por favor, verifica tus credenciales.");
+      } else {
+        setErrorMessage("Error al iniciar sesión. Por favor, intenta nuevamente.");
+      }
     }
   };
 
@@ -127,6 +138,8 @@ export function AuthPage() {
 
     try {
       await signupMutation.mutateAsync(transformSignupData(formData));
+      // Redirigir a la página de éxito después del registro
+      setLocation("/registration-success");
     } catch (error: any) {
       const errorMsg = error?.message || "";
         if (errorMsg.includes("409") || errorMsg.includes("duplicate") || errorMsg.includes("already exists")) {

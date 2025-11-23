@@ -2,15 +2,21 @@ package ar.uba.fi.ingsoft1.product_example.user;
 
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.product_example.email.EmailService;
+import ar.uba.fi.ingsoft1.product_example.email.EmailVerificationToken;
+import ar.uba.fi.ingsoft1.product_example.email.EmailVerificationTokenRepository;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,15 +29,27 @@ class UserService implements UserDetailsService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final RefreshTokenService refreshTokenService;
+    private final EmailService emailService;
+    private final EmailVerificationTokenRepository verificationTokenRepository;
+    
+    @Value("${app.frontend.base-url}")
+    private String frontendBaseUrl;
 
     @Autowired
-    UserService(JwtService jwtService, PasswordEncoder passwordEncoder, UserRepository userRepository,
-            RefreshTokenService refreshTokenService) {
+    UserService(JwtService jwtService,
+                PasswordEncoder passwordEncoder,
+                UserRepository userRepository,
+                RefreshTokenService refreshTokenService,
+                EmailService emailService,  // ⭐ AGREGAR
+                EmailVerificationTokenRepository verificationTokenRepository) { // ⭐ AGREGAR
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.refreshTokenService = refreshTokenService;
+        this.emailService = emailService; // ⭐ AGREGAR
+        this.verificationTokenRepository = verificationTokenRepository; // ⭐ AGREGAR
     }
+
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -43,18 +61,47 @@ class UserService implements UserDetailsService {
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
         if (userRepository.findByEmail(data.email()).isPresent()) {
-            return loginUser(data);
-        } else {
-            var user = data.asUser(passwordEncoder::encode);
-            userRepository.save(user);
-            return Optional.of(generateTokens(user));
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya está registrado");
         }
+        
+        var user = data.asUser(passwordEncoder::encode);
+        user.setActive(false);
+        userRepository.save(user);
+
+        EmailVerificationToken token = new EmailVerificationToken(data.email());
+        verificationTokenRepository.save(token);
+
+        String verificationLink = frontendBaseUrl + "/verify?token=" + token.getToken();
+        String subject = "Verificá tu cuenta - Comedor++";
+        String message = "¡Gracias por registrarte en Comedor++!\n\n" +
+                "Para activar tu cuenta, hacé clic en el siguiente enlace:\n" +
+                verificationLink + "\n\n" +
+                "Este enlace expira en 24 horas.\n\n" +
+                "Si no te registraste, ignorá este mensaje.";
+
+        emailService.sendEmail(data.email(), subject, message);
+
+        // NO retornar tokens - el usuario debe verificar su email primero
+        return Optional.empty();
     }
 
     Optional<TokenDTO> loginUser(UserCredentials data) {
         Optional<User> maybeUser = userRepository.findByEmail(data.email());
-        return maybeUser.filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
-                .map(this::generateTokens);
+
+        return maybeUser.filter(user -> {
+            // Validar contraseña
+            if (!passwordEncoder.matches(data.password(), user.getPassword())) {
+                return false;
+            }
+
+            // ⭐ AGREGAR ESTA VALIDACIÓN
+            if (!user.isActive()) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Debes verificar tu email antes de iniciar sesión. Revisá tu casilla de correo.");
+            }
+
+            return true;
+        }).map(this::generateTokens);
     }
 
     Optional<TokenDTO> refresh(RefreshDTO data) {

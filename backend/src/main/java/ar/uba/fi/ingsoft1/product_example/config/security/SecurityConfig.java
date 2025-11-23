@@ -23,7 +23,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     public static final String[] PUBLIC_ENDPOINTS = { "/users", "/sessions", "/email/forgot-password",
-            "/email/reset-password", "/email/validate-token" };
+            "/email/reset-password", "/email/validate-token", "/email/verify", "/email/send-verification" };
 
     private final JwtAuthFilter authFilter;
 
@@ -64,7 +64,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/users/{id}/role").hasRole("ADMIN")
                         .requestMatchers("/payments/**").authenticated()
                         .requestMatchers("/combos/**").authenticated()
-                        .requestMatchers("/email/**").authenticated()
                         .requestMatchers("/orders/**").authenticated()
                         .requestMatchers("/ingredients/**").authenticated()
                         .requestMatchers("/combos-products/**").authenticated()
