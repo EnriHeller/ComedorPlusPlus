@@ -10,9 +10,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Optional;
 
-import org.apache.catalina.core.ApplicationContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -171,4 +171,63 @@ class PaymentServiceTest {
         when(paymentRepository.findById(1L)).thenReturn(Optional.empty());
         assertTrue(paymentService.confirmPayment(1L, true).isEmpty());
     }
+
+    @Test
+    void getPaymentById_found_returnsDTO() {
+        Order order = new Order();
+        Payment payment = new Payment(order, 80.0);
+        payment.setId(5L);
+        payment.setStatus(PaymentStatus.APPROVED);
+
+        when(paymentRepository.findById(5L)).thenReturn(Optional.of(payment));
+
+        Optional<PaymentDTO> result = paymentService.getPaymentById(5L);
+
+        assertTrue(result.isPresent());
+        assertEquals(5L, result.get().id());
+        assertEquals(PaymentStatus.APPROVED, result.get().status());
+    }
+
+    @Test
+    void getPaymentById_notFound_returnsEmpty() {
+        when(paymentRepository.findById(50L)).thenReturn(Optional.empty());
+
+        Optional<PaymentDTO> result = paymentService.getPaymentById(50L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+void getAllPayments_returnsMappedDTOList() {
+    Order order = new Order();
+
+    Payment p1 = new Payment(order, 10.0);
+    p1.setId(1L);
+    p1.setStatus(PaymentStatus.APPROVED);
+
+    Payment p2 = new Payment(order, 20.0);
+    p2.setId(2L);
+    p2.setStatus(PaymentStatus.REJECTED);
+
+    when(paymentRepository.findAll()).thenReturn(List.of(p1, p2));
+
+    List<PaymentDTO> result = paymentService.getAllPayments();
+
+    assertEquals(2, result.size());
+    assertEquals(1L, result.get(0).id());
+    assertEquals(2L, result.get(1).id());
+    assertEquals(PaymentStatus.APPROVED, result.get(0).status());
+    assertEquals(PaymentStatus.REJECTED, result.get(1).status());
+}
+
+    @Test
+    void getAllPayments_emptyList_returnsEmptyList() {
+        when(paymentRepository.findAll()).thenReturn(List.of());
+
+        List<PaymentDTO> result = paymentService.getAllPayments();
+
+        assertTrue(result.isEmpty());
+    }
+
+
 }

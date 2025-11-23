@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.promotion;
+package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCreateDTO;
@@ -7,13 +7,16 @@ import ar.uba.fi.ingsoft1.product_example.promotions.PromotionRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.expirations.ExpirationType;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionType;
+import ar.uba.fi.ingsoft1.product_example.promotions.promotionItems.PromotionItemsDTO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,7 +37,7 @@ class PromotionServiceTest {
     }
 
     @Test
-    void create_savesPromotionAndReturnsDTO() {
+    void create_savesPromotionDayAndReturnsDTO() {
         Promotion promo = new Promotion();
         promo.setId(1L);
 
@@ -50,6 +53,43 @@ class PromotionServiceTest {
                 "10",
                 ExpirationType.DAY,
                 "WEDNESDAY",
+                List.of(itemStub),
+                "",
+                ""
+        );
+
+        when(promotionRepository.save(any())).thenAnswer(invocation -> {
+            Promotion p = invocation.getArgument(0);
+            p.setId(1L);
+            return p;
+        });
+
+
+        PromotionDTO result = promotionService.create(dto);
+
+        verify(promotionRepository).save(any(Promotion.class));
+        assertEquals(1L, result.id());
+        assertEquals("Promo Test", result.name());
+    }
+
+
+    @Test
+    void create_savesPromotionHourAndReturnsDTO() {
+        Promotion promo = new Promotion();
+        promo.setId(1L);
+
+        var itemStub = mock(ar.uba.fi.ingsoft1.product_example.promotions.promotionItems.PromotionItemsCreateDTO.class);
+        PromotionItems promoItem = new PromotionItems();
+
+        when(itemStub.asPromotionItems(any())).thenReturn(promoItem);
+
+        PromotionCreateDTO dto = new PromotionCreateDTO(
+                "Promo Test",
+                "",
+                PromotionType.DISCOUNT,
+                "10",
+                ExpirationType.HOUR,
+                "10:30,10:45",
                 List.of(itemStub),
                 "",
                 ""
@@ -150,5 +190,52 @@ class PromotionServiceTest {
         List<Promotion> result = promotionService.getActivePromotions();
 
         assertThat(result).containsExactly(active);
+    }
+
+    @Test
+    void appliesFieldsCorrectly() {
+        var promo = new Promotion();
+        promo.setName("Old");
+        promo.setItems(new ArrayList<>(List.of(new PromotionItems(promo, 99L, ItemType.PRODUCT))));
+
+        var update = new PromotionUpdateDTO(
+            "NewName",
+            "NewDesc",
+            PromotionType.NXM,
+            "3,2",
+            ExpirationType.DATE,
+            "2025-01-01",
+            "photo.png",
+            "url",
+            List.of(new PromotionItemsDTO(1L, 10L, 5L, ItemType.COMBO))
+        );
+
+        var result = update.applyTo(promo);
+
+        assertEquals("NewName", result.getName());
+        assertEquals("NewDesc", result.getDescription());
+        assertEquals(PromotionType.NXM, result.getType());
+        assertEquals("3,2", result.getParams());
+        assertEquals(ExpirationType.DATE, result.getExpirationType());
+        assertEquals("2025-01-01", result.getExpirationValue());
+        assertEquals("photo.png", result.getPhoto());
+        assertEquals("url", result.getPhotoUrl());
+
+        assertEquals(1, result.getItems().size());
+        assertEquals(5L, result.getItems().get(0).getItemId());
+    }
+
+    @Test
+    void nullFieldsDoNotOverwrite() {
+        var promo = new Promotion();
+        promo.setName("Old");
+
+        var update = new PromotionUpdateDTO(
+            null, null, null, null, null, null, null, null, null
+        );
+
+        update.applyTo(promo);
+
+        assertEquals("Old", promo.getName());
     }
 }

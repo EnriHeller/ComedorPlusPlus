@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.combo;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.items.ItemDTO;
 import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +27,8 @@ class ComboServiceTest {
     void setUp() {
         comboRepository = Mockito.mock(ComboRepository.class);
         orderComboRepository = Mockito.mock(ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderComboRepository.class);
-        comboProductRepository = Mockito.mock(ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProductRepository.class);
+        comboProductRepository = Mockito
+                .mock(ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProductRepository.class);
         tagRepository = Mockito.mock(ar.uba.fi.ingsoft1.product_example.tag.TagRepository.class);
 
         comboService = new ComboService(comboRepository, tagRepository, orderComboRepository, comboProductRepository);
@@ -118,15 +120,29 @@ class ComboServiceTest {
         when(comboRepository.findById(100L)).thenReturn(Optional.empty());
 
         var update = new ComboUpdateDTO(Optional.of("Nuevo"), Optional.empty(),
-                                        Optional.empty(), Optional.empty(), Optional.empty());
+                Optional.empty(), Optional.empty(), Optional.empty());
 
         assertThrows(ItemNotFoundException.class, () -> comboService.updateCombo(100L, update));
+    }
+
+
+    @Test
+    void toDTOIncludesBasicComboFields() {
+        Combo combo = new Combo("combo", "desc", 20.0, "", "photoUrl");
+        combo.setId(1L);
+
+        var dto = ItemDTO.fromCombo(combo);
+
+        assertEquals("combo", dto.name());
+        assertEquals(20.0, dto.price());
+        assertEquals("photoUrl", dto.photoUrl());
     }
 
     @Test
     void deleteCombo_ThrowsIfComboIsInOrders() {
         when(comboRepository.existsById(1L)).thenReturn(true);
-        when(orderComboRepository.findByCombo_Id(1L)).thenReturn(List.of(new ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderCombo()));
+        when(orderComboRepository.findByCombo_Id(1L))
+                .thenReturn(List.of(new ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderCombo()));
 
         assertThrows(IllegalStateException.class, () -> comboService.deleteCombo(1L));
     }
@@ -226,8 +242,10 @@ class ComboServiceTest {
 
     @Test
     void getCombosByFilter_SortsByPriceAsc() {
-        var c1 = new Combo("A", "d", 300.0, null, null); c1.setId(1L);
-        var c2 = new Combo("B", "d", 100.0, null, null); c2.setId(2L);
+        var c1 = new Combo("A", "d", 300.0, null, null);
+        c1.setId(1L);
+        var c2 = new Combo("B", "d", 100.0, null, null);
+        c2.setId(2L);
 
         when(comboRepository.findAll()).thenReturn(List.of(c1, c2));
 
@@ -241,8 +259,10 @@ class ComboServiceTest {
 
     @Test
     void getCombosByFilter_SortsByNameDesc() {
-        var c1 = new Combo("Alpha", "d", 100.0, null, null); c1.setId(1L);
-        var c2 = new Combo("Bravo", "d", 200.0, null, null); c2.setId(2L);
+        var c1 = new Combo("Alpha", "d", 100.0, null, null);
+        c1.setId(1L);
+        var c2 = new Combo("Bravo", "d", 200.0, null, null);
+        c2.setId(2L);
 
         when(comboRepository.findAll()).thenReturn(List.of(c1, c2));
 
@@ -254,4 +274,3 @@ class ComboServiceTest {
                 result.stream().map(ComboDTO::name).toList());
     }
 }
-

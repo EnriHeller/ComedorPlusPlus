@@ -165,9 +165,6 @@
 					<exclude>ar/uba/fi/ingsoft1/product_example/**/**/JwtService.class</exclude>
 					<exclude>ar/uba/fi/ingsoft1/product_example/**/**/RefreshTokenService.class</exclude>
 				</excludes>
-				<includes>
-					<include>**/*Service.class</include>
-				</includes>
 				</configuration>
 				<executions>
 					<execution>
