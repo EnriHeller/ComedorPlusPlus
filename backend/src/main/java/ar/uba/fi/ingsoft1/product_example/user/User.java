@@ -58,7 +58,7 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String role;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean active = false;
 
 

@@ -39,12 +39,26 @@ export function useRefresh() {
 }
 
 export function useSignup() {
-  const [, setToken] = useToken();
-
+  // NO seteamos el token automáticamente
   return useMutation({
     mutationFn: async (req: SignupRequest) => {
-      const tokens = await auth("POST", "/users", req);
-      setToken({ state: "LOGGED_IN", tokens });
+      const response = await fetch(BASE_API_URL + "/users", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(req),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Failed with status ${response.status}: ${errorText}`);
+      }
+
+      // El backend ahora retorna un mensaje de éxito, no tokens
+      const result = await response.json();
+      return { success: true, message: result.message };
     },
   });
 }

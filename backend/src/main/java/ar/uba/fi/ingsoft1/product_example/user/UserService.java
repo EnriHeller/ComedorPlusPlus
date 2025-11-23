@@ -8,6 +8,7 @@ import ar.uba.fi.ingsoft1.product_example.email.EmailVerificationTokenRepository
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -30,6 +31,9 @@ class UserService implements UserDetailsService {
     private final RefreshTokenService refreshTokenService;
     private final EmailService emailService;
     private final EmailVerificationTokenRepository verificationTokenRepository;
+    
+    @Value("${app.frontend.base-url}")
+    private String frontendBaseUrl;
 
     @Autowired
     UserService(JwtService jwtService,
@@ -57,27 +61,28 @@ class UserService implements UserDetailsService {
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
         if (userRepository.findByEmail(data.email()).isPresent()) {
-            return loginUser(data);
-        } else {
-            var user = data.asUser(passwordEncoder::encode);
-            user.setActive(false);
-            userRepository.save(user);
-
-            EmailVerificationToken token = new EmailVerificationToken(data.email());
-            verificationTokenRepository.save(token);
-
-            String verificationLink = "http://localhost:20100/verify?token=" + token.getToken();
-            String subject = "Verificá tu cuenta - Comedor";
-            String message = "¡Bienvenido al sistema de comedor!\n\n" +
-                    "Para activar tu cuenta, hacé clic en el siguiente enlace:\n" +
-                    verificationLink + "\n\n" +
-                    "Este enlace expira en 24 horas.\n\n" +
-                    "Si no te registraste, ignorá este mensaje.";
-
-            emailService.sendEmail(data.email(), subject, message);
-
-            return Optional.of(generateTokens(user));
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya está registrado");
         }
+        
+        var user = data.asUser(passwordEncoder::encode);
+        user.setActive(false);
+        userRepository.save(user);
+
+        EmailVerificationToken token = new EmailVerificationToken(data.email());
+        verificationTokenRepository.save(token);
+
+        String verificationLink = frontendBaseUrl + "/verify?token=" + token.getToken();
+        String subject = "Verificá tu cuenta - Comedor++";
+        String message = "¡Gracias por registrarte en Comedor++!\n\n" +
+                "Para activar tu cuenta, hacé clic en el siguiente enlace:\n" +
+                verificationLink + "\n\n" +
+                "Este enlace expira en 24 horas.\n\n" +
+                "Si no te registraste, ignorá este mensaje.";
+
+        emailService.sendEmail(data.email(), subject, message);
+
+        // NO retornar tokens - el usuario debe verificar su email primero
+        return Optional.empty();
     }
 
     Optional<TokenDTO> loginUser(UserCredentials data) {

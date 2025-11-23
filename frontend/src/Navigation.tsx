@@ -14,7 +14,8 @@ import {OrdersGestorPage} from "@/screens/OrdersGestorPage.tsx";
 import {ForgotPasswordPage} from "@/screens/ForgotPasswordPage.tsx";
 import {ResetPasswordPage} from "@/screens/ResetPasswordPage.tsx";
 import {ReadyOrdersPage} from "@/screens/ReadyOrdersPage";
-import {VerifyEmailPage} from "@/screens/VerifyEmailPage.tsx"; // ⭐ AGREGAR ESTE IMPORT
+import {VerifyEmailPage} from "@/screens/VerifyEmailPage.tsx";
+import {RegistrationSuccessPage} from "@/screens/RegistrationSuccessPage.tsx";
 
 
 export const Navigation = () => {
@@ -74,9 +75,11 @@ export const Navigation = () => {
                     <Route path="/reset-password">
                         <ResetPasswordPage />
                     </Route>
-                    {/* ⭐ AGREGAR ESTA RUTA */}
                     <Route path="/verify">
                         <VerifyEmailPage />
+                    </Route>
+                    <Route path="/registration-success">
+                        <RegistrationSuccessPage />
                     </Route>
                     <Route>
                         <Redirect href="/auth" />

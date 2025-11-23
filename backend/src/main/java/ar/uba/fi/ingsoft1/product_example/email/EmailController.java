@@ -114,10 +114,8 @@ public class EmailController {
         }
 
         // Eliminar token anterior si existe
-        EmailVerificationToken oldToken = verificationTokenRepository.findByEmail(email);
-        if (oldToken != null) {
-            verificationTokenRepository.remove(oldToken.getToken());
-        }
+        Optional<EmailVerificationToken> oldToken = verificationTokenRepository.findByEmail(email);
+        oldToken.ifPresent(verificationTokenRepository::delete);
 
         // Generar nuevo token
         EmailVerificationToken newToken = new EmailVerificationToken(email);
@@ -138,12 +136,13 @@ public class EmailController {
     @GetMapping("/verify")
     @ResponseStatus(HttpStatus.OK)
     public String verifyEmail(@RequestParam String token) {
-        EmailVerificationToken savedToken = verificationTokenRepository.find(token);
+        Optional<EmailVerificationToken> savedTokenOpt = verificationTokenRepository.findById(token);
 
-        if (savedToken == null || savedToken.isExpired()) {
+        if (savedTokenOpt.isEmpty() || savedTokenOpt.get().isExpired()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token inválido o expirado");
         }
 
+        EmailVerificationToken savedToken = savedTokenOpt.get();
         Optional<User> userOpt = userRepository.findByEmail(savedToken.getEmail());
         if (userOpt.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado");
@@ -159,7 +158,7 @@ public class EmailController {
         userRepository.save(user);
 
         // Eliminar token usado
-        verificationTokenRepository.remove(token);
+        verificationTokenRepository.delete(savedToken);
 
         return "Email verificado correctamente. ¡Ahora podés iniciar sesión!";
     }

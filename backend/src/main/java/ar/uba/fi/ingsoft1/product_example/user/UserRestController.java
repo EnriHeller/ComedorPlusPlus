@@ -29,12 +29,18 @@ class UserRestController {
     @PostMapping(produces = "application/json")
     @Operation(summary = "Create a new user")
     @ResponseStatus(HttpStatus.CREATED)
+    @ApiResponse(responseCode = "201", description = "User created - verification email sent", content = @Content)
     @ApiResponse(responseCode = "409", description = "User already exists", content = @Content)
-    ResponseEntity<TokenDTO> signUp(@Valid @NonNull @RequestBody UserCreateDTO data)
+    ResponseEntity<?> signUp(@Valid @NonNull @RequestBody UserCreateDTO data)
             throws MethodArgumentNotValidException {
-        return userService.createUser(data).map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
-                .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
+        userService.createUser(data);
+        // Siempre retorna 201 CREATED con mensaje de éxito (sin tokens)
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new MessageResponse("Usuario registrado exitosamente. Revisa tu correo para verificar tu cuenta."));
     }
+    
+    // Clase interna para respuesta de mensaje
+    record MessageResponse(String message) {}
 
     @GetMapping
     @Operation(summary = "List all users including role")
