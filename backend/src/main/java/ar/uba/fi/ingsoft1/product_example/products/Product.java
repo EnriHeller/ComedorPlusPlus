@@ -63,10 +63,10 @@ public class Product extends Item {
 
     public Integer getStock() {
         if (this.type == ProductType.READY) {
-            return stock;
+            return stock == null ? 0 : stock;
         }
         if (productIngredients == null || productIngredients.isEmpty()) {
-            return stock;
+            return stock == null ? 0 : stock;
         }
         return productIngredients.stream()
                 .mapToInt(pi -> pi.getIngredient().getQuantity() / pi.getQuantity())
