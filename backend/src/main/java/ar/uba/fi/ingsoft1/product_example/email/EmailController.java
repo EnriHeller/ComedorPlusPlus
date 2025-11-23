@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import ar.uba.fi.ingsoft1.product_example.user.User;
@@ -26,7 +28,9 @@ public class EmailController {
     private final PasswordTokenRepository tokenRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    
+    private final EmailVerificationTokenRepository verificationTokenRepository;
+
+
     @Value("${app.frontend.base-url}")
     private String frontendBaseUrl;
 
@@ -93,4 +97,71 @@ public class EmailController {
 
         return "Token válido";
     }
+
+    @PostMapping("/send-verification")
+    @ResponseStatus(HttpStatus.OK)
+    public String sendVerificationEmail(@RequestBody Map<String, String> body) {
+        String email = body.get("email");
+
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            return "Si el email existe, recibirás un correo de verificación.";
+        }
+
+        User user = userOpt.get();
+        if (user.isActive()) {
+            return "Esta cuenta ya está verificada.";
+        }
+
+        // Eliminar token anterior si existe
+        EmailVerificationToken oldToken = verificationTokenRepository.findByEmail(email);
+        if (oldToken != null) {
+            verificationTokenRepository.remove(oldToken.getToken());
+        }
+
+        // Generar nuevo token
+        EmailVerificationToken newToken = new EmailVerificationToken(email);
+        verificationTokenRepository.save(newToken);
+
+        // Enviar email
+        String verificationLink = frontendBaseUrl + "/verify?token=" + newToken.getToken();
+        String subject = "Verificá tu cuenta";
+        String message = "Para activar tu cuenta, hacé clic en el siguiente enlace:\n" +
+                verificationLink + "\n\n" +
+                "Este enlace expira en 24 horas.";
+
+        emailService.sendEmail(email, subject, message);
+
+        return "Si el email existe, recibirás un correo de verificación.";
+    }
+
+    @GetMapping("/verify")
+    @ResponseStatus(HttpStatus.OK)
+    public String verifyEmail(@RequestParam String token) {
+        EmailVerificationToken savedToken = verificationTokenRepository.find(token);
+
+        if (savedToken == null || savedToken.isExpired()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token inválido o expirado");
+        }
+
+        Optional<User> userOpt = userRepository.findByEmail(savedToken.getEmail());
+        if (userOpt.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado");
+        }
+
+        User user = userOpt.get();
+        if (user.isActive()) {
+            return "La cuenta ya estaba verificada";
+        }
+
+        // Activar usuario
+        user.setActive(true);
+        userRepository.save(user);
+
+        // Eliminar token usado
+        verificationTokenRepository.remove(token);
+
+        return "Email verificado correctamente. ¡Ahora podés iniciar sesión!";
+    }
+
 }

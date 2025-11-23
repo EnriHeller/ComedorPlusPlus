@@ -14,71 +14,77 @@ import {OrdersGestorPage} from "@/screens/OrdersGestorPage.tsx";
 import {ForgotPasswordPage} from "@/screens/ForgotPasswordPage.tsx";
 import {ResetPasswordPage} from "@/screens/ResetPasswordPage.tsx";
 import {ReadyOrdersPage} from "@/screens/ReadyOrdersPage";
+import {VerifyEmailPage} from "@/screens/VerifyEmailPage.tsx"; // ⭐ AGREGAR ESTE IMPORT
+
 
 export const Navigation = () => {
-  const [tokenState] = useToken();
-  switch (tokenState.state) {
-    case "LOGGED_IN":
-    case "REFRESHING":
-      return (
-          <Switch>
-              <Route path="/dashboard">
-                  <Dashboard />
-              </Route>
-              <Route path="/order">
-                  <OrderPage />
-              </Route>
-              <Route path="/user">
-                  <UserPage />
-              </Route>
-              <Route path="/products">
-                  <ProductsPage />
-              </Route>
-              <Route path="/ingredients">
-                  <IngredientsPage />
-              </Route>
-              <Route path="/employees">
-                  <EmployeesPage />
-              </Route>
-              <Route path="/sales">
-                  <PromotionsPage />
-              </Route>
-              <Route path="/combos">
-                  <CombosPage />
-              </Route>
-              <Route path="/gestorOrders">
-                  <OrdersGestorPage />
-              </Route>
-              <Route path="/">
-                  <MainScreen />
-              </Route>
-              <Route path="/orders/ready">
-                <ReadyOrdersPage />
-              </Route>
-              <Route>
-                  <Redirect href="/" />
-              </Route>
-          </Switch>
-      );
-    case "LOGGED_OUT":
-      return (
-        <Switch>
-          <Route path="/auth">
-            <AuthPage />
-          </Route>
-          <Route path="/forgot-password">
-            <ForgotPasswordPage />
-          </Route> 
-          <Route path="/reset-password">
-            <ResetPasswordPage />
-          </Route> 
-          <Route>
-            <Redirect href="/auth" />
-          </Route>
-        </Switch>
-      );
-    default:
-      // Make the compiler check this is unreachable
-      return tokenState satisfies never;
-  }
+    const [tokenState] = useToken();
+    switch (tokenState.state) {
+        case "LOGGED_IN":
+        case "REFRESHING":
+            return (
+                <Switch>
+                    <Route path="/dashboard">
+                        <Dashboard />
+                    </Route>
+                    <Route path="/order">
+                        <OrderPage />
+                    </Route>
+                    <Route path="/user">
+                        <UserPage />
+                    </Route>
+                    <Route path="/products">
+                        <ProductsPage />
+                    </Route>
+                    <Route path="/ingredients">
+                        <IngredientsPage />
+                    </Route>
+                    <Route path="/employees">
+                        <EmployeesPage />
+                    </Route>
+                    <Route path="/sales">
+                        <PromotionsPage />
+                    </Route>
+                    <Route path="/combos">
+                        <CombosPage />
+                    </Route>
+                    <Route path="/gestorOrders">
+                        <OrdersGestorPage />
+                    </Route>
+                    <Route path="/">
+                        <MainScreen />
+                    </Route>
+                    <Route path="/orders/ready">
+                        <ReadyOrdersPage />
+                    </Route>
+                    <Route>
+                        <Redirect href="/" />
+                    </Route>
+                </Switch>
+            );
+        case "LOGGED_OUT":
+            return (
+                <Switch>
+                    <Route path="/auth">
+                        <AuthPage />
+                    </Route>
+                    <Route path="/forgot-password">
+                        <ForgotPasswordPage />
+                    </Route>
+                    <Route path="/reset-password">
+                        <ResetPasswordPage />
+                    </Route>
+                    {/* ⭐ AGREGAR ESTA RUTA */}
+                    <Route path="/verify">
+                        <VerifyEmailPage />
+                    </Route>
+                    <Route>
+                        <Redirect href="/auth" />
+                    </Route>
+                </Switch>
+            );
+        default:
+            // Make the compiler check this is unreachable
+            return tokenState satisfies never;
+    }
 };

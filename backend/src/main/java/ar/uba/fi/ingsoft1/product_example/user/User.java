@@ -58,6 +58,10 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String role;
 
+    @Column(nullable = false)
+    private boolean active = false;
+
+
     // Constructor con campos obligatorios solamente
     public User(String username, String surname, String email, String password) {
         this.username = username;
@@ -81,6 +85,8 @@ public class User implements UserDetails, UserCredentials {
         this.role = "ROLE_USER"; // Rol por defecto
         this.photo = photo;
     }
+
+
 
     @Override
     public String email() {
@@ -133,6 +139,6 @@ public class User implements UserDetails, UserCredentials {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return this.active;
     }
 }
