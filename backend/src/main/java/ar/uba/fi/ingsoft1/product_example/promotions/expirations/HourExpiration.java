@@ -1,9 +1,11 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.expirations;
 
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 public class HourExpiration implements Expiration {
+    private static final ZoneId ARGENTINA_ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
     private LocalTime start;
     private LocalTime end;
 
@@ -15,7 +17,7 @@ public class HourExpiration implements Expiration {
     }
 
     public boolean isExpired() {
-        LocalTime now = LocalTime.now();
+        LocalTime now = LocalTime.now(ARGENTINA_ZONE);
         return now.isBefore(start) || now.isAfter(end);
     }
 }
