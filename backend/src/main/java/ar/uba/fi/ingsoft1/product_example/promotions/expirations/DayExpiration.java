@@ -3,10 +3,9 @@ package ar.uba.fi.ingsoft1.product_example.promotions.expirations;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Calendar;
-import java.util.Date;
 
 public class DayExpiration implements Expiration {
+    private static final ZoneId ARGENTINA_ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
     private DayOfWeek dayOfWeek;
 
     public DayExpiration(String value) {
@@ -14,7 +13,6 @@ public class DayExpiration implements Expiration {
     }
 
     public boolean isExpired() {
-        return LocalDate.now().getDayOfWeek() != dayOfWeek;
+        return LocalDate.now(ARGENTINA_ZONE).getDayOfWeek() != dayOfWeek;
     }
-
 }

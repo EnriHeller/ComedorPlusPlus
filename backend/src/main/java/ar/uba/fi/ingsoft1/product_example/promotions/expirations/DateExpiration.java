@@ -1,7 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.expirations;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -13,7 +13,8 @@ public class DateExpiration implements Expiration {
 
     public DateExpiration(String value) {
         try {
-            this.expDate = Date.from(Instant.parse(value));
+            OffsetDateTime odt = OffsetDateTime.parse(value);
+            this.expDate = Date.from(odt.toInstant());
             return;
         } catch (Exception ignore) {}
 
@@ -27,12 +28,13 @@ public class DateExpiration implements Expiration {
                     .toFormatter();
 
             LocalDateTime ldt = LocalDateTime.parse(value, FLEXIBLE);
-            this.expDate = Date.from(ldt.atZone(ZoneId.systemDefault()).toInstant());
+            this.expDate = Date.from(ldt.atZone(ZoneId.of("America/Argentina/Buenos_Aires")).toInstant());
             return;
         } catch (Exception ignore) {}
 
         throw new IllegalArgumentException("Invalid date format: " + value);
     }
+
 
 
 
