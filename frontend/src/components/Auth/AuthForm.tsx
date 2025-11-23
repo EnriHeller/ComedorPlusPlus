@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
 
 import { AuthFormProps } from "@/utils/interfaces/components/components.ts";
@@ -12,8 +13,20 @@ export function AuthForm({
   isLoading = false,
   className = "",
   showForgotPassword = false,
+  onFileChange,
 }: AuthFormProps) {
   const [, setLocation] = useLocation();
+  const [fileName, setFileName] = useState<string>("");
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFileName(file.name);
+    }
+    if (onFileChange) {
+      onFileChange(e);
+    }
+  };
 
   return (
     <div className={`auth-form-container ${className}`}>
@@ -34,6 +47,22 @@ export function AuthForm({
                 </option>
               ))}
             </select>
+          ) : field.type === "file" ? (
+            <div key={field.name} className="file-input-wrapper">
+              <input
+                type="file"
+                name={field.name}
+                accept="image/*"
+                onChange={handleFileInputChange}
+                required={field.required}
+                id={`file-${field.name}`}
+                style={{ display: "none" }}
+              />
+              <label htmlFor={`file-${field.name}`} className="file-input-label">
+                <span className="file-input-text">{fileName || field.placeholder}</span>
+                <span className="file-input-button">Buscar imagen</span>
+              </label>
+            </div>
           ) : (
             <input
               key={field.name}
@@ -43,6 +72,7 @@ export function AuthForm({
               value={formData[field.name] || ""}
               onChange={onInputChange}
               required={field.required}
+              min={field.type === "number" ? "0" : undefined}
             />
           ),
         )}

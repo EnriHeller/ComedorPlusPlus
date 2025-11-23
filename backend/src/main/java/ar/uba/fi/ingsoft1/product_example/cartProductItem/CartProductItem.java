@@ -44,6 +44,5 @@ public class CartProductItem implements PricedItem {
     public PricedEntity getEntity() {
         return product;
     }
-
 }
 

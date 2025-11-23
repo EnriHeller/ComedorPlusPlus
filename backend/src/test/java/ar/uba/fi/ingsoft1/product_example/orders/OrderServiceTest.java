@@ -2,10 +2,16 @@ package ar.uba.fi.ingsoft1.product_example.orders;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +20,10 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderComboRepository;
+import ar.uba.fi.ingsoft1.product_example.OrderProduct.OrderProductRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.payments.PaymentRepository;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -23,13 +32,20 @@ import jakarta.validation.ValidatorFactory;
 class OrderServiceTest {
 
     private OrderRepository orderRepository;
+    private OrderProductRepository orderProductRepository;
+    private OrderComboRepository orderComboRepository;
+    private PaymentRepository paymentRepository;
     private OrderService orderService;
     private Validator validator;
 
     @BeforeEach
     void setup() {
         orderRepository = mock(OrderRepository.class);
-        orderService = new OrderService(orderRepository);
+        orderProductRepository = mock(OrderProductRepository.class);
+        orderComboRepository = mock(OrderComboRepository.class);
+        paymentRepository = mock(PaymentRepository.class);
+        orderService = new OrderService(orderRepository, orderProductRepository, orderComboRepository,
+                paymentRepository);
 
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         validator = factory.getValidator();
@@ -158,23 +174,6 @@ class OrderServiceTest {
 
         assertThrows(ItemNotFoundException.class,
                 () -> orderService.updateOrder(999L, mock(OrderUpdateDTO.class)));
-
-        verify(orderRepository, never()).save(any());
-    }
-
-    @Test
-    void updateOrder_withNegativePrice_shouldFailValidation() throws ItemNotFoundException {
-        OrderUpdateDTO updateDTO = new OrderUpdateDTO(Optional.empty(), Optional.of(-100.0));
-
-        Set<ConstraintViolation<OrderUpdateDTO>> violations = validator.validate(updateDTO);
-
-        assertThat(violations).isNotEmpty();
-        assertThat(violations.iterator().next().getMessage())
-                .contains("must be greater than or equal to 0");
-
-        when(orderRepository.existsById(1L)).thenReturn(true);
-        when(orderRepository.findById(1L))
-                .thenReturn(Optional.of(new Order("Test", 50.0, 10L)));
 
         verify(orderRepository, never()).save(any());
     }

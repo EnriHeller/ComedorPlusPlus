@@ -20,6 +20,7 @@ import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext
 import { userService } from "@/services/usersService";
 import { useUserId } from "@/utils/helpers/getRole.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
+import { compressImageToBase64 } from "@/utils/imageCompression";
 import { UserData } from "@/utils/interfaces/services.ts";
 
 export const UserProfile = () => {
@@ -134,14 +135,17 @@ export const UserProfile = () => {
     setEditedData({ ...editedData, [field]: value });
   };
 
-  const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setEditedData({ ...editedData, photo: reader.result as string });
-      };
-      reader.readAsDataURL(file);
+      try {
+        // Comprimir la imagen a base64 (máx 255 caracteres)
+        const compressedBase64 = await compressImageToBase64(file);
+        setEditedData({ ...editedData, photo: compressedBase64 });
+      } catch (error) {
+        console.error("Error al comprimir la imagen:", error);
+        showSnackbar("Error al procesar la imagen", "error", "Por favor, intenta con otra imagen.");
+      }
     }
   };
 

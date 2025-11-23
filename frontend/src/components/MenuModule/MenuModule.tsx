@@ -6,6 +6,7 @@ import CustomIconButton from "@/components/CustomIconButton/CustomIconButton.tsx
 import { CartDrawer } from "@/components/Drawers/CartDrawer.tsx";
 import FilterDrawer from "@/components/Drawers/FilterDrawer.tsx";
 import SortDrawer from "@/components/Drawers/SortDrawer.tsx";
+import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
 import { CartButton } from "@/components/ProductCard/CartButton.tsx";
 import ProductCard from "@/components/ProductCard/ProductCard.tsx";
 import SearchBar from "@/components/SearchBar/SearchBar.tsx";
@@ -44,6 +45,7 @@ const MenuModule = () => {
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const [promos, setPromos] = useState<PromotionRes[] | undefined>(undefined);
   const [cart, setCart] = useState<CartRes | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
 
   const addProduct = (quantity: number, productId: string) => {
     addItem(
@@ -136,9 +138,13 @@ const MenuModule = () => {
   }, [userId]);
 
   useEffect(() => {
-    fetchTags();
-    fetchPromos();
-    fetchData();
+    const loadInitialData = async () => {
+      setLoading(true);
+      await Promise.all([fetchTags(), fetchPromos(), fetchData()]);
+      setLoading(false);
+    };
+
+    loadInitialData();
   }, [debouncedSearch, filters, sort]);
 
   const handleSearch = (query: string) => {
@@ -253,6 +259,7 @@ const MenuModule = () => {
               gap: { xs: 1, sm: 1.5, md: 2 },
               width: "100%",
               paddingBottom: { xs: "0.5rem", sm: "1rem" },
+              justifyItems: "center",
             }}
           >
             {products?.map((product) => (
@@ -293,6 +300,7 @@ const MenuModule = () => {
           />
         )}
       </Stack>
+      <LoadingOverlay open={loading} message="Cargando menú..." />
       <FilterDrawer
         open={filterOpen}
         onClose={() => setFilterOpen(!filterOpen)}

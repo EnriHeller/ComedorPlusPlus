@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { AuthForm, AuthToggleSection, ErrorMessage } from "@/components/Auth";
 import { useLogin, useSignup } from "@/services/UserServices";
 import "@/styles/AuthPage.css";
+import { compressImageToBase64 } from "@/utils/imageCompression";
 import { AuthFormData } from "@/utils/interfaces/services.ts";
 
 const LOGIN_FIELDS = [
@@ -26,11 +27,11 @@ const SIGNUP_FIELDS = [
       { label: "Seleccionar género", value: "" },
       { label: "Femenino", value: "FEMALE" },
       { label: "Masculino", value: "MALE" },
-      { label: "Otro", value: "OTHER" },
+      { label: "Prefiero no decirlo", value: "OTHER" },
     ],
   },
   { name: "domicilio", type: "text", placeholder: "Domicilio", required: false },
-  { name: "foto", type: "url", placeholder: "URL de foto (opcional)", required: false },
+  { name: "foto", type: "file", placeholder: "Foto de perfil (opcional)", required: false },
 ];
 
 const INITIAL_FORM_DATA: AuthFormData = {
@@ -55,6 +56,19 @@ export function AuthPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        const compressedBase64 = await compressImageToBase64(file);
+        setFormData((prev) => ({ ...prev, foto: compressedBase64 }));
+      } catch (error) {
+        console.error("Error al comprimir la imagen:", error);
+        setErrorMessage("Error al procesar la imagen. Por favor, intenta con otra imagen.");
+      }
+    }
   };
 
   const resetForm = () => {
@@ -113,8 +127,13 @@ export function AuthPage() {
 
     try {
       await signupMutation.mutateAsync(transformSignupData(formData));
-    } catch (error) {
-      setErrorMessage("Signup failed. Please try again.");
+    } catch (error: any) {
+      const errorMsg = error?.message || "";
+        if (errorMsg.includes("409") || errorMsg.includes("duplicate") || errorMsg.includes("already exists")) {
+          setErrorMessage("El email o nombre de usuario ya está registrado. Por favor, usa otro.");
+        } else {
+          setErrorMessage("Error al registrarse. Por favor, intenta nuevamente.");
+        }
     }
   };
 
@@ -164,6 +183,7 @@ export function AuthPage() {
           fields={SIGNUP_FIELDS}
           formData={formData}
           onInputChange={handleInputChange}
+          onFileChange={handleFileChange}
           onSubmit={handleSignup}
           submitText={signupMutation.isPending ? "Registrando..." : "Registrarse"}
           isLoading={signupMutation.isPending}

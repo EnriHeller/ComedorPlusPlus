@@ -1,19 +1,24 @@
 package ar.uba.fi.ingsoft1.product_example.items;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionSummaryDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;
 import ar.uba.fi.ingsoft1.product_example.tag.Tag;
-import jakarta.persistence.*;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 @MappedSuperclass
 @Data
@@ -31,6 +36,7 @@ public abstract class Item implements PricedEntity {
     private Double price;
 
     @Basic(fetch = FetchType.LAZY)
+    @Column(columnDefinition = "TEXT")
     private String photo;
 
     private String photoUrl;
@@ -69,8 +75,7 @@ public abstract class Item implements PricedEntity {
 
     public List<PromotionSummaryDTO> collectPromotions(
             Map<Long, List<PromotionSummaryDTO>> directPromos,
-            List<PromotionItems> tagPromos
-    ) {
+            List<PromotionItems> tagPromos) {
         List<PromotionSummaryDTO> promos = new ArrayList<>();
         promos.addAll(directPromos.getOrDefault(getId(), List.of()));
         promos.addAll(collectTagPromotions(tagPromos));
@@ -79,18 +84,18 @@ public abstract class Item implements PricedEntity {
 
     public abstract ItemDTO toDTOWithPromotions(
             Map<Long, List<PromotionSummaryDTO>> directPromos,
-            List<PromotionItems> tagPromos
-    );
+            List<PromotionItems> tagPromos);
 
     public boolean matchesFilter(ItemSearchDTO filter) {
-        if (filter == null) return true;
+        if (filter == null)
+            return true;
 
         boolean matchesName = filter.name() == null || this.matchesName(filter.name());
         boolean matchesMinPrice = filter.minPrice() == null || this.getPrice() >= filter.minPrice();
         boolean matchesMaxPrice = filter.maxPrice() == null || this.getPrice() <= filter.maxPrice();
         boolean matchesType = filter.type() == null || filter.type() == getItemType();
         boolean matchesCategories = filter.categories() == null || filter.categories().isEmpty() ||
-                        this.getTags().stream().anyMatch(t -> filter.categories().contains(t.getId()));
+                this.getTags().stream().anyMatch(t -> filter.categories().contains(t.getId()));
 
         return matchesName && matchesMinPrice && matchesMaxPrice && matchesType && matchesCategories;
     }

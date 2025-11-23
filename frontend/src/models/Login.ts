@@ -4,10 +4,10 @@ export const SignupRequestSchema = z.object({
   username: z.string().min(1, "Username must not be empty"),
   surname: z.string().min(1, "Surname must not be empty"),
   email: z.string().email("Must be a valid email"),
-  age: z.number().min(1, "Age must be greater than 0"),
-  gender: z.string().min(1, "Gender must not be empty"),
-  address: z.string().min(1, "Address must not be empty"),
-  photo: z.string(),
+  age: z.number().nullable().optional(),
+  gender: z.string().nullable().optional(),
+  address: z.string().nullable().optional(),
+  photo: z.string().nullable().optional(),
   password: z.string().min(1, "Password must not be empty"),
 });
 
@@ -36,5 +36,5 @@ export const AuthRoleSchema = z.object({
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1),
   role: z.string().min(1),
-    id: z.number(),
+  id: z.number(),
 });

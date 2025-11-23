@@ -1,27 +1,21 @@
 import { Dialog, DialogContent, Stack } from "@mui/material";
-import {FC, useEffect, useState} from "react";
+import { FC, useEffect, useState } from "react";
 
-import {
-    CloseButton,
-    FieldsInput,
-    FinalButton,
-    ModalTitle,
-} from "@/components/CustomModal/Utils.tsx";
+import { CloseButton, FieldsInput, FinalButton, ModalTitle } from "@/components/CustomModal/Utils.tsx";
 import { UploadImage } from "@/components/CustomModal/uploadImage.tsx";
-import {IngredientsSelector, ProductsSelector} from "@/components/Selectors/SelectorsWrappers.tsx";
+import { GeneralSelector } from "@/components/Selectors/GeneralSelector.tsx";
+import { IngredientsSelector, ProductsSelector } from "@/components/Selectors/SelectorsWrappers.tsx";
 import { combosService } from "@/services/CombosService.ts";
 import { ingredientsService } from "@/services/IngredientService.ts";
 import { productsService } from "@/services/ProductService.ts";
-import {useAccessTokenGetter, useHandleResponse} from "@/services/TokenContext.tsx";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
+import { tagsService } from "@/services/tagsService.ts";
 import { dialogContentStyles, dialogStyles } from "@/styles/styles.ts";
 import { ComponentType, ModalType } from "@/utils/constants/mappings.ts";
-import { toBase64 } from "@/utils/helpers/toBase64.ts";
+import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
 import { ProductModalProps } from "@/utils/interfaces/components/ModalProps.ts";
-import {SelectedIngredient, SelectedProduct} from "@/utils/interfaces/components/components.ts";
-import {GeneralSelector} from "@/components/Selectors/GeneralSelector.tsx";
-import {TagResponse} from "@/utils/interfaces/services.ts";
-import {tagsService} from "@/services/tagsService.ts";
-import {fetchDataWithSnackbar} from "@/utils/helpers/fetchData.ts";
+import { SelectedIngredient, SelectedProduct } from "@/utils/interfaces/components/components.ts";
+import { TagResponse } from "@/utils/interfaces/services.ts";
 
 export const UpdateProductModal: FC<ProductModalProps> = ({
   open,
@@ -42,10 +36,11 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   const [selectedIngredients, setSelectedIngredients] = useState<SelectedIngredient[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([]);
   const [selectedTag, setSelectedTag] = useState<TagResponse | undefined>();
-  const [image, setImage] = useState<File | null>(null);
+  const [image, setImage] = useState<string | null>(null); // Cambiado a string (base64)
   const [preview, setPreview] = useState<string | null>(null);
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
+
 
   useEffect(() => {
       if (open && mode === ModalType.EDIT && initialProductType) {
@@ -60,7 +55,6 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   }, [productType]);
 
 
-
   const text = type === ComponentType.PRODUCT ? "producto" : "combo";
   const isCreate = mode === ModalType.CREATE;
 
@@ -73,15 +67,15 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
           : []),
   ];
 
-    const fetchTags = async () =>
-        fetchDataWithSnackbar<TagResponse>(
-            getToken,
-            handleResponse,
-            (token) => tagsService.getTags(token),
-            setCategories,
-            showSnackbar,
-            "No se pudieron obtener las categorías",
-        );
+  const fetchTags = async () =>
+    fetchDataWithSnackbar<TagResponse>(
+      getToken,
+      handleResponse,
+      (token) => tagsService.getTags(token),
+      setCategories,
+      showSnackbar,
+      "No se pudieron obtener las categorías",
+    );
 
   const handleClose = () => {
     setName("");
@@ -106,9 +100,9 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
       if (stock) body.stock = stock;
       if (productType) body.type = productType;
       if (image) {
-        const base64 = await toBase64(image);
-        body.photo = base64;
-        body.photoUrl = image.name;
+        // image ya es base64 comprimido
+        body.photo = image;
+        body.photoUrl = ""; // Puede ser vacío o un nombre por defecto
       }
 
       let res;
@@ -143,9 +137,9 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
         }
 
         if (selectedTag && type === ComponentType.PRODUCT) {
-            await productsService.addTag(token, newId, selectedTag.id);
+          await productsService.addTag(token, newId, selectedTag.id);
         } else if (selectedTag && type === ComponentType.COMBO) {
-            await combosService.addTag(token, newId, selectedTag.id)
+          await combosService.addTag(token, newId, selectedTag.id);
         }
       }
 
@@ -161,9 +155,9 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
     }
   };
 
-    useEffect(() => {
-        fetchTags();
-    }, []);
+  useEffect(() => {
+    fetchTags();
+  }, []);
 
   return (
     <Dialog open={open} onClose={handleClose} sx={dialogStyles}>
@@ -182,37 +176,38 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
           <FieldsInput fields={fields} />
 
           {isCreate && (
-              <GeneralSelector
-                  value={selectedTag?.id ?? ""}
-                  onChange={(id: string) => {
-                      const tag = categories?.find(c => c.id === id);
-                      setSelectedTag(tag);
-                  }}
-                  options={categories?.map(c => ({
-                      value: c.id,
-                      label: c.name
-                  })) || []}
-                  label={"Categoría"}
-                  withCreation={true}
-                  onCreateOption={async (newName) => {
-                      const token = await getToken();
-                      await tagsService.createTag(token, newName);
-                      fetchTags();
-                  }}
-
-              />
+            <GeneralSelector
+              value={selectedTag?.id ?? ""}
+              onChange={(id: string) => {
+                const tag = categories?.find((c) => c.id === id);
+                setSelectedTag(tag);
+              }}
+              options={
+                categories?.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                })) || []
+              }
+              label={"Categoría"}
+              withCreation={true}
+              onCreateOption={async (newName) => {
+                const token = await getToken();
+                await tagsService.createTag(token, newName);
+                fetchTags();
+              }}
+            />
           )}
 
           {isCreate && type === ComponentType.PRODUCT && (
             <>
-                <GeneralSelector
-                    value={productType}
-                    onChange={setProductType}
-                    options={[
-                        { value: "READY", label: "Listo" },
-                        { value: "PREPARED", label: "Elaborado" }
-                    ]}
-                />
+              <GeneralSelector
+                value={productType}
+                onChange={setProductType}
+                options={[
+                  { value: "READY", label: "Listo" },
+                  { value: "PREPARED", label: "Elaborado" },
+                ]}
+              />
               {productType === "PREPARED" && (
                 <IngredientsSelector
                   selectedIngredients={selectedIngredients}

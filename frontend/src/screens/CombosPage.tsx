@@ -19,7 +19,7 @@ import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Product } from "@/utils/interfaces/components/cards.ts";
-import {ProductsResponse} from "@/utils/interfaces/services.ts";
+import { ProductsResponse } from "@/utils/interfaces/services.ts";
 
 export const CombosPage = () => {
   const [selectedCombo, setSelectedCombo] = useState<Product>();
@@ -33,9 +33,11 @@ export const CombosPage = () => {
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const roleKey = useUserRole();
   const { Modals } = ModalConfigs();
+  const [loading, setLoading] = useState(true);
 
-  const fetchData = async () =>
-    fetchDataWithSnackbar<ProductsResponse>(
+  const fetchData = async () => {
+    setLoading(true);
+    await fetchDataWithSnackbar<ProductsResponse>(
       getToken,
       handleResponse,
       (token) => combosService.getCombos(token),
@@ -43,6 +45,8 @@ export const CombosPage = () => {
       showSnackbar,
       "No se pudieron obtener los combos",
     );
+    setLoading(false);
+  };
 
   const handleOnClick = ({ row }: any) => {
     setOpenPModal(!openPModal);
@@ -93,6 +97,7 @@ export const CombosPage = () => {
           name="combos"
           setOpenCreateModal={setOpenCModal}
           openCreateModal={openCModal}
+          loading={loading}
         />
         <UpdateProductModal
           open={openCModal}

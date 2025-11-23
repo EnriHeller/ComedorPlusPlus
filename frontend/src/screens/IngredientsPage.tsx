@@ -29,8 +29,11 @@ export const IngredientsPage = () => {
   const { Modals } = ModalConfigs();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const roleKey = useUserRole();
-  const fetchIngredients = async () =>
-    fetchDataWithSnackbar<IngredientsResponse>(
+  const [loading, setLoading] = useState(true);
+
+  const fetchIngredients = async () => {
+    setLoading(true);
+    await fetchDataWithSnackbar<IngredientsResponse>(
       getToken,
       handleResponse,
       (token) => ingredientsService.getIngredients(token),
@@ -38,6 +41,8 @@ export const IngredientsPage = () => {
       showSnackbar,
       "No se pudieron obtener los ingredientes",
     );
+    setLoading(false);
+  };
 
   useEffect(() => {
     fetchIngredients();
@@ -84,6 +89,7 @@ export const IngredientsPage = () => {
             name="ingredientes"
             setOpenCreateModal={setOpenCModal}
             openCreateModal={openCModal}
+            loading={loading}
           />
         </Box>
         <IngredientModal

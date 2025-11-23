@@ -15,6 +15,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientBatchCreateDTO.SingleProductIngredientDTO;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.ingredients.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
@@ -112,5 +113,106 @@ class ProductIngredientServiceTest {
 
                 assertThrows(ItemNotFoundException.class,
                                 () -> productIngredientService.delete(1L, 2L));
+        }
+
+        @Test
+        void updateProductIngredientSuccessfully() throws ItemNotFoundException {
+        var existing = PRODUCT_INGREDIENT;
+
+        when(productIngredientRepository.findById(any(ProductIngredientPK.class)))
+                .thenReturn(Optional.of(existing));
+        when(productIngredientRepository.save(any(ProductIngredient.class)))
+                .thenReturn(existing);
+
+        var updateDto = new ProductIngredientUpdateDTO(Optional.of(15));
+        var result = productIngredientService.update(1L, 2L, updateDto);
+
+        assertEquals(15, result.quantity());
+        verify(productIngredientRepository).save(existing);
+        }
+
+        @Test
+        void updateNonExistingProductIngredientThrows() {
+        when(productIngredientRepository.findById(any(ProductIngredientPK.class)))
+                .thenReturn(Optional.empty());
+
+        var updateDto = new ProductIngredientUpdateDTO(Optional.of(20));
+
+        assertThrows(ItemNotFoundException.class,
+                () -> productIngredientService.update(1L, 2L, updateDto));
+        }
+
+        @Test
+        void getByIngredientIdReturnsList() {
+        when(productIngredientRepository.findByIngredient_Id(2L))
+                .thenReturn(List.of(PRODUCT_INGREDIENT));
+
+        var result = productIngredientService.getByIngredientId(2L);
+
+        assertEquals(1, result.size());
+        assertEquals(1L, result.get(0).productId());
+        }
+
+        @Test
+        void createFailsWhenProductDoesNotExist() {
+        when(productRepository.getReferenceById(1L))
+                .thenThrow(new RuntimeException("Product not found"));
+
+        var dto = new ProductIngredientCreateDTO(5, 1L, 2L);
+
+        assertThrows(RuntimeException.class,
+                () -> productIngredientService.create(dto));
+        }
+
+        @Test
+        void createFailsWhenIngredientDoesNotExist() {
+        when(ingredientRepository.getReferenceById(2L))
+                .thenThrow(new RuntimeException("Ingredient not found"));
+
+        var dto = new ProductIngredientCreateDTO(5, 1L, 2L);
+
+        assertThrows(RuntimeException.class,
+                () -> productIngredientService.create(dto));
+        }
+
+        @Test
+        void createBatchSuccessfully() {
+        var batchDto = new ProductIngredientBatchCreateDTO(
+                1L,
+                List.of(new SingleProductIngredientDTO(2L, 7))
+        );
+
+        when(productIngredientRepository.saveAll(any()))
+                .thenReturn(List.of(PRODUCT_INGREDIENT));
+
+        var result = productIngredientService.createBatch(batchDto);
+
+        assertEquals(1, result.size());
+        assertEquals(1L, result.get(0).productId());
+        assertEquals(2L, result.get(0).ingredientId());
+        assertEquals(5, result.get(0).quantity());
+        }
+
+        @Test
+        void createBatchFailsWhenIngredientDoesNotExist() {
+        var batchDto = new ProductIngredientBatchCreateDTO(
+                1L,
+                List.of(new SingleProductIngredientDTO(999L, 5))
+        );
+
+        when(ingredientRepository.getReferenceById(999L))
+                .thenThrow(new RuntimeException("Ingredient not found"));
+
+        assertThrows(RuntimeException.class,
+                () -> productIngredientService.createBatch(batchDto));
+        }
+
+        @Test
+        void getByProductIdReturnsEmptyList() {
+        when(productIngredientRepository.findByProduct_Id(1L))
+                .thenReturn(List.of());
+
+        var result = productIngredientService.getByProductId(1L);
+        assertTrue(result.isEmpty());
         }
 }

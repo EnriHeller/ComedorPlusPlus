@@ -1,43 +1,70 @@
-import { Box, Stack, Typography, Card, CardContent, Button } from "@mui/material";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import { Box, Stack } from "@mui/material";
 import { useEffect, useState } from "react";
 
 import ResponsiveAside from "@/components/AsideBar/ResponsiveAside";
-import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack";
-import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs";
-import { useSnackbar } from "@/utils/helpers/snackbarHelper";
-
-import { ordersService } from "@/services/OrderService";
-import { OrdersResponse } from "@/utils/interfaces/services";
-import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
-
-import { PAGE_ROLES } from "@/utils/constants/UserRoles";
-import { useUserRole } from "@/utils/helpers/getRole";
-import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData";
-
 import LoadingOverlay from "@/components/LoadingSpinner/LoadingOverlay";
+import { MyOrdersSection } from "@/components/MyOrdersSection";
+import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack";
+import { ReadyOrdersList } from "@/components/ReadyOrdersList";
+import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs";
+import { ordersService } from "@/services/OrderService";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
+import { PAGE_ROLES } from "@/utils/constants/UserRoles";
+import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData";
+import { useUserId, useUserRole } from "@/utils/helpers/getRole";
+import { useSnackbar } from "@/utils/helpers/snackbarHelper";
+import { OrdersResponse } from "@/utils/interfaces/services";
 
 export const ReadyOrdersPage = () => {
-  const [orders, setOrders] = useState<OrdersResponse[]>([]);
+  const [readyOrders, setReadyOrders] = useState<OrdersResponse[]>([]);
+  const [myOrders, setMyOrders] = useState<OrdersResponse[]>([]);
   const [loading, setLoading] = useState(true);
 
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
   const roleKey = useUserRole();
+  const userId = useUserId();
 
-  const fetchData = async () => {
-    setLoading(true);
-
+  const fetchReadyOrders = async () => {
+    if (!userId) return;
     await fetchDataWithSnackbar(
       getToken,
       handleResponse,
-      (token) => ordersService.getReadyOrders(token),
-      setOrders,
+      (token) => ordersService.getMyReadyOrders(token, String(userId)),
+      setReadyOrders,
       showSnackbar,
-      "No se pudieron obtener los pedidos listos."
+      "No se pudieron obtener los pedidos listos.",
     );
+  };
 
+  const fetchMyOrders = async () => {
+    if (!userId) return;
+    try {
+      const token = await getToken();
+      const res = await ordersService.getMyOrders(token, String(userId));
+      const data = await handleResponse(res, (json) => json as OrdersResponse[]);
+      setMyOrders(data);
+    } catch (error) {
+      showSnackbar("No se pudieron cargar tus pedidos", "error", "Por favor, intente nuevamente más tarde.");
+    }
+  };
+
+  const handleCancelOrder = async (orderId: string) => {
+    try {
+      const token = await getToken();
+      const res = await ordersService.cancelOrder(token, orderId);
+      await handleResponse(res, (json) => json);
+      showSnackbar("Pedido cancelado correctamente", "success");
+      await fetchMyOrders(); // Actualizar la lista
+    } catch (error) {
+      showSnackbar("No se pudo cancelar el pedido", "error", "Por favor, intente nuevamente más tarde.");
+    }
+  };
+
+  const fetchData = async () => {
+    setLoading(true);
+    await Promise.all([fetchReadyOrders(), fetchMyOrders()]);
     setLoading(false);
   };
 
@@ -47,7 +74,7 @@ export const ReadyOrdersPage = () => {
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">
-      <LoadingOverlay open={loading} message="Cargando pedidos listos..." />
+      <LoadingOverlay open={loading} message="Cargando pedidos..." />
 
       <CustomSnackbar
         description={snackBarProps.description}
@@ -63,57 +90,23 @@ export const ReadyOrdersPage = () => {
 
       <ProtectedRoute userRole={roleKey} allowedRoles={PAGE_ROLES.ROOT}>
         <Box sx={{ flex: 1, width: "100%", padding: "2rem", overflow: "auto" }}>
+          {/* Sección de Pedidos Listos */}
+          <ReadyOrdersList
+            orders={readyOrders}
+            loading={loading}
+            onRefresh={fetchData}
+            getToken={getToken}
+            handleResponse={handleResponse}
+          />
 
-          <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-            <Typography variant="h4" fontWeight="bold">
-              Pedidos Listos para Retirar
-            </Typography>
-
-            <Button
-              variant="contained"
-              startIcon={<RefreshIcon />}
-              onClick={fetchData}
-              sx={{ borderRadius: "10px" }}
-            >
-              Actualizar
-            </Button>
-          </Stack>
-
-          {!loading && orders.length === 0 && (
-            <Typography variant="h6" color="text.secondary" textAlign="center" mt={5}>
-              No hay pedidos listos actualmente.
-            </Typography>
-          )}
-
-          <Stack spacing={2}>
-            {!loading &&
-              orders.map((o) => (
-                <Card
-                  key={o.id}
-                  sx={{
-                    borderRadius: "14px",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                    padding: "0.5rem",
-                    transition: "transform 0.15s ease",
-                    "&:hover": { transform: "scale(1.01)" },
-                  }}
-                >
-                  <CardContent>
-                    <Typography variant="h6" fontWeight="bold">
-                      Pedido #{o.id}
-                    </Typography>
-
-                    <Typography variant="subtitle1" color="text.secondary">
-                      {o.name}
-                    </Typography>
-
-                    <Typography variant="body1" mt={1}>
-                      Importe: <strong>${o.price}</strong>
-                    </Typography>
-                  </CardContent>
-                </Card>
-              ))}
-          </Stack>
+          {/* Sección de Mis Pedidos (no listos) */}
+          <MyOrdersSection
+            orders={myOrders}
+            loading={loading}
+            onCancelOrder={handleCancelOrder}
+            getToken={getToken}
+            handleResponse={handleResponse}
+          />
         </Box>
       </ProtectedRoute>
     </Stack>

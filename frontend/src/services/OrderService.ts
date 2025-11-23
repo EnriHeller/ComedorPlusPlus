@@ -1,6 +1,6 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
-import {OrderComboCreate, OrderProductCreate, OrderCreateRequest, OrdersReq} from "@/utils/interfaces/services";
+import { OrderComboCreate, OrderCreateRequest, OrderProductCreate, OrdersReq } from "@/utils/interfaces/services";
 
 class OrderService extends Service {
   constructor() {
@@ -52,6 +52,18 @@ class OrderService extends Service {
 
   async getReadyOrders(token: string) {
     return this.request("GET", "/orders/ready", token);
+  }
+
+  async getMyReadyOrders(token: string, userId: string) {
+    return this.request("GET", `/orders/ready?userId=${userId}`, token);
+  }
+
+  async getMyOrders(token: string, userId: string) {
+    return this.request("GET", `/orders?name=${userId}`, token);
+  }
+
+  async cancelOrder(token: string, orderId: string) {
+    return this.request("PATCH", `/orders/${orderId}`, token, { status: "CANCELED" });
   }
 }
 

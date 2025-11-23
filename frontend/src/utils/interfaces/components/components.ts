@@ -55,6 +55,7 @@ export interface AuthFormProps {
   isLoading?: boolean;
   className?: string;
   showForgotPassword?: boolean;
+  onFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export interface AuthLogoProps {
@@ -165,4 +166,5 @@ export interface PromotionModalProps {
   open: boolean;
   isCreate: boolean;
   showSnackbar: (msg: string, type: SnackType, desc: string) => void;
+  onSuccess?: () => void;
 }

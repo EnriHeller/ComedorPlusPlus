@@ -2,9 +2,9 @@ import { USER_ROLES, UserRoleKey } from "./UserRoles";
 
 export const MENU_BUTTONS = [
   {
-    iconName: "User",
-    label: "Mi Usuario",
-    route: "/user",
+    iconName: "Store",
+    label: "Menú",
+    route: "/",
     roles: [USER_ROLES.CHEF.key, USER_ROLES.ADMIN.key, USER_ROLES.USER.key].map((role) => role as UserRoleKey),
   },
   {
@@ -15,20 +15,20 @@ export const MENU_BUTTONS = [
   },
   {
     iconName: "ShoppingCart",
-    label: "Mi Pedido",
+    label: "Carrito",
     route: "/order",
     roles: [USER_ROLES.CHEF.key, USER_ROLES.ADMIN.key, USER_ROLES.USER.key].map((role) => role as UserRoleKey),
   },
   {
-    iconName: "Store",
-    label: "Menú",
-    route: "/",
+    iconName: "CheckCircle",
+    label: "Mis Pedidos",
+    route: "/orders/ready",
     roles: [USER_ROLES.CHEF.key, USER_ROLES.ADMIN.key, USER_ROLES.USER.key].map((role) => role as UserRoleKey),
   },
   {
-    iconName: "CheckCircle",
-    label: "Pedidos Listos",
-    route: "/orders/ready",
+    iconName: "User",
+    label: "Mi Usuario",
+    route: "/user",
     roles: [USER_ROLES.CHEF.key, USER_ROLES.ADMIN.key, USER_ROLES.USER.key].map((role) => role as UserRoleKey),
   },
 ] as const;
