@@ -129,6 +129,63 @@ class ItemServiceTest {
     }
 
     @Test
+    void getItems_sortsByPriceDesc() {
+        Product p1 = mockProduct(1L, "A", 300);
+        Product p2 = mockProduct(2L, "B", 100);
+
+        when(productRepository.findAll()).thenReturn(List.of(p1, p2));
+        when(comboRepository.findAll()).thenReturn(List.of());
+
+        when(promotionItemsRepository.findByItemType(any())).thenReturn(List.of());
+        when(promotionItemsRepository.findByItemType(ItemType.TAG)).thenReturn(List.of());
+
+        ItemSearchDTO filter = new ItemSearchDTO(null, null, null, "price_desc", null, null);
+
+        List<ItemDTO> result = itemService.getItems(filter);
+
+        assertEquals(1L, result.get(0).id());
+        assertEquals(2L, result.get(1).id());
+    }
+
+    @Test
+    void getItems_sortsByNameAsc() {
+        Product p1 = mockProduct(1L, "A", 300);
+        Product p2 = mockProduct(2L, "B", 100);
+
+        when(productRepository.findAll()).thenReturn(List.of(p1, p2));
+        when(comboRepository.findAll()).thenReturn(List.of());
+
+        when(promotionItemsRepository.findByItemType(any())).thenReturn(List.of());
+        when(promotionItemsRepository.findByItemType(ItemType.TAG)).thenReturn(List.of());
+
+        ItemSearchDTO filter = new ItemSearchDTO(null, null, null, "name_asc", null, null);
+
+        List<ItemDTO> result = itemService.getItems(filter);
+
+        assertEquals(1L, result.get(0).id());
+        assertEquals(2L, result.get(1).id());
+    }
+
+    @Test
+    void getItems_sortsByNameDesc() {
+        Product p1 = mockProduct(1L, "A", 300);
+        Product p2 = mockProduct(2L, "B", 100);
+
+        when(productRepository.findAll()).thenReturn(List.of(p1, p2));
+        when(comboRepository.findAll()).thenReturn(List.of());
+
+        when(promotionItemsRepository.findByItemType(any())).thenReturn(List.of());
+        when(promotionItemsRepository.findByItemType(ItemType.TAG)).thenReturn(List.of());
+
+        ItemSearchDTO filter = new ItemSearchDTO(null, null, null, "name_desc", null, null);
+
+        List<ItemDTO> result = itemService.getItems(filter);
+
+        assertEquals(2L, result.get(0).id());
+        assertEquals(1L, result.get(1).id());
+    }
+
+    @Test
     void getItems_appliesFilterOnItems() {
         Product p1 = mockProduct(1L, "Match", 100);
         Product p2 = mockProduct(2L, "NoMatch", 200);
