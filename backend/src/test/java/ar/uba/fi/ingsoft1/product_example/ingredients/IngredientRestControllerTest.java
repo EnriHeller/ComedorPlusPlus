@@ -43,7 +43,7 @@ class IngredientRestControllerTest {
         mockMvc.perform(get("/ingredients"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].name").value("Azucar"));
+                .andExpect(jsonPath("$[0].name").value("Azúcar"));
     }
 
     @Test
