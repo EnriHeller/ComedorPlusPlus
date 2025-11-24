@@ -35,7 +35,7 @@ class IngredientRestControllerTest {
     @WithMockUser
     void getIngredientsReturnsList() throws Exception {
 
-        var dto = new IngredientDTO(1L, "Azucar", 20);
+        var dto = new IngredientDTO(1L, "Azúcar", 20);
 
         when(ingredientService.getIngredientsByName(any(IngredientSearchDTO.class)))
             .thenReturn(List.of(dto));

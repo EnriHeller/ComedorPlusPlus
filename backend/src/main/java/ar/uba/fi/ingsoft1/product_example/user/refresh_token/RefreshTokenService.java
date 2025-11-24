@@ -49,4 +49,8 @@ public class RefreshTokenService {
     Instant getExpirationFor(Instant reference) {
         return reference.plus(expiration, ChronoUnit.MILLIS);
     }
+
+    public void deleteAllForUser(Long userId) {
+        refreshTokenRepository.deleteByUserId(userId);
+    }
 }
