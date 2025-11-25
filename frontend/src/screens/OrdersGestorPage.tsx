@@ -17,7 +17,6 @@ import { OrdersResponse } from "@/utils/interfaces/services";
 
 export const OrdersGestorPage = () => {
   const [data, setData] = useState<OrdersResponse[]>([]);
-  const [selectedOrder, setSelectedOrder] = useState<any>();
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
   const { snackBarProps, showSnackbar, closeSnackbar } = useSnackbar();
@@ -60,17 +59,17 @@ export const OrdersGestorPage = () => {
     }
   };
 
-  const handleDelete = () =>
+  const handleDelete = (orderId: number) =>
     handleDeleteWithSnackbar(
       getToken,
       (token, id) => ordersService.deleteOrder(token, String(id)),
-      selectedOrder?.id,
+      orderId,
       fetchOrders,
       showSnackbar,
       "No se pudo eliminar el pedido",
     );
 
-  const columns = getOrdersColumns(handleStatusChange, handleDelete, setSelectedOrder, getToken, handleResponse);
+  const columns = getOrdersColumns(handleStatusChange, handleDelete, getToken, handleResponse);
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">

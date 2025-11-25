@@ -18,7 +18,6 @@ import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { PromotionRes } from "@/utils/interfaces/services.ts";
 
 export const PromotionsPage = () => {
-  const [selectedPromo, setSelectedPromo] = useState<PromotionRes>();
   const [data, setData] = useState<PromotionRes[]>([]);
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
@@ -45,17 +44,17 @@ export const PromotionsPage = () => {
     fetchData();
   }, []);
 
-  const handleDelete = () =>
+  const handleDelete = (promotionId: number) =>
     handleDeleteWithSnackbar(
       getToken,
       (token, id) => promotionService.deletePromotion(token, String(id)),
-      selectedPromo?.id,
+      promotionId,
       fetchData,
       showSnackbar,
       "No se pudo eliminar la promoción",
     );
 
-  const columns = getPromotionsColumns(handleDelete, setSelectedPromo);
+  const columns = getPromotionsColumns(handleDelete);
 
   return (
     <Stack flexDirection={{ xs: "column", sm: "row" }} height="100%" width="100%">

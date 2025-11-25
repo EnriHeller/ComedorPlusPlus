@@ -28,8 +28,7 @@ export const ActionsCell = ({
   };
 
   const handleRemove = () => {
-    setSelectedProduct(row.original);
-    handleDelete();
+    handleDelete(row.original.id);
     handleClose();
   };
 

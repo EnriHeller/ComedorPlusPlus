@@ -57,11 +57,11 @@ export const CombosPage = () => {
     fetchData();
   }, []);
 
-  const handleDelete = () =>
+  const handleDelete = (comboId: number) =>
     handleDeleteWithSnackbar(
       getToken,
       (token, id) => combosService.deleteCombo(token, String(id)),
-      selectedCombo?.id,
+      comboId,
       fetchData,
       showSnackbar,
       "No se pudo eliminar el combo",

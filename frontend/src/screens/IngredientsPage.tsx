@@ -48,11 +48,11 @@ export const IngredientsPage = () => {
     fetchIngredients();
   }, []);
 
-  const handleDelete = () =>
+  const handleDelete = (ingredientId: number) =>
     handleDeleteWithSnackbar(
       getToken,
       (token, id) => ingredientsService.deleteIngredient(token, String(id)),
-      selectedIngredient?.id,
+      ingredientId,
       fetchIngredients,
       showSnackbar,
       "No se pudo eliminar el ingrediente",

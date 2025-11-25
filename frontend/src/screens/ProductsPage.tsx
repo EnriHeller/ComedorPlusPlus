@@ -55,11 +55,11 @@ export const ProductsPage = () => {
     fetchData();
   }, []);
 
-  const handleDelete = () =>
+  const handleDelete = (productId: number) =>
     handleDeleteWithSnackbar(
       getToken,
       (token, id) => productsService.deleteProduct(token, String(id)),
-      selectedProduct?.id,
+      productId,
       fetchData,
       showSnackbar,
       "No se pudo eliminar el producto",

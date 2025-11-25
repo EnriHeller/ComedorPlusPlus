@@ -10,8 +10,7 @@ import { OrdersResponse } from "@/utils/interfaces/services.ts";
 
 export const getOrdersColumns = (
   handleStatusChange: (id: string, status: string) => void,
-  handleDelete: () => void,
-  setSelectedOrder: (p: any) => void,
+  handleDelete: (orderId: number) => void,
   getToken: () => Promise<string>,
   handleResponse: (response: Response, parser: (json: any) => any) => Promise<any>,
 ): ColumnDef<OrdersResponse>[] => [
@@ -47,6 +46,6 @@ export const getOrdersColumns = (
   {
     accessorKey: "actions",
     header: "Acciones",
-    cell: ({ row }) => <ActionsCell row={row} handleDelete={handleDelete} setSelectedProduct={setSelectedOrder} />,
+    cell: ({ row }) => <ActionsCell row={row} handleDelete={handleDelete} />,
   },
 ];
