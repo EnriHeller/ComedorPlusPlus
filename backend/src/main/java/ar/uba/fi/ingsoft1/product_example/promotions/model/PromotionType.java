@@ -4,4 +4,6 @@ public enum PromotionType {
     DISCOUNT,
     NXM,
     GIFT,
+    ORDER_TOTAL_DISCOUNT
 }
+
