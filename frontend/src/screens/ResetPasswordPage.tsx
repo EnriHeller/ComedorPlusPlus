@@ -259,7 +259,11 @@ export const ResetPasswordPage = () => {
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton onClick={() => setShowPassword(!showPassword)} edge="end" disabled={loading}>
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                      {showPassword ? (
+                        <VisibilityOff sx={{ color: "white" }} />
+                      ) : (
+                        <Visibility sx={{ color: "white" }} />
+                      )}
                     </IconButton>
                   </InputAdornment>
                 ),
@@ -298,7 +302,11 @@ export const ResetPasswordPage = () => {
                       edge="end"
                       disabled={loading}
                     >
-                      {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                      {showConfirmPassword ? (
+                        <VisibilityOff sx={{ color: "white" }} />
+                      ) : (
+                        <Visibility sx={{ color: "white" }} />
+                      )}
                     </IconButton>
                   </InputAdornment>
                 ),

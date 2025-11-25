@@ -47,8 +47,8 @@ const MenuModule = () => {
   const [cart, setCart] = useState<CartRes | undefined>(undefined);
   const [loading, setLoading] = useState(true);
 
-  const addProduct = (quantity: number, productId: string) => {
-    addItem(
+  const addProduct = async (quantity: number, productId: string) => {
+    await addItem(
       cartService.addProduct.bind(cartService),
       "productId",
       productId,
@@ -58,11 +58,11 @@ const MenuModule = () => {
       showSnackbar,
       cart?.id || "",
     );
-    fetchCart();
+    await fetchCart();
   };
 
-  const addCombo = (quantity: number, comboId: string) => {
-    addItem(
+  const addCombo = async (quantity: number, comboId: string) => {
+    await addItem(
       cartService.addCombo.bind(cartService),
       "comboId",
       comboId,
@@ -72,7 +72,7 @@ const MenuModule = () => {
       showSnackbar,
       cart?.id || "",
     );
-    fetchCart();
+    await fetchCart();
   };
 
   const fetchPromos = async () =>
@@ -224,10 +224,10 @@ const MenuModule = () => {
               />
             </Box>
             <CartButton
-                totalItems={
-                    (cart?.products?.reduce((sum, p) => sum + p.quantity, 0) || 0) +
-                    (cart?.combos?.reduce((sum, c) => sum + c.quantity, 0) || 0)
-                }
+              totalItems={
+                (cart?.products?.reduce((sum, p) => sum + p.quantity, 0) || 0) +
+                (cart?.combos?.reduce((sum, c) => sum + c.quantity, 0) || 0)
+              }
               onClick={() => setCartOpen(!cartOpen)}
             />
             <CartDrawer

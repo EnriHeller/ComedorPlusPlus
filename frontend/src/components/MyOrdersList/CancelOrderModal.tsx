@@ -34,6 +34,12 @@ export const CancelOrderModal = ({ open, onClose, onConfirm }: CancelOrderModalP
             borderRadius: "8px",
             textTransform: "none",
             fontWeight: 600,
+            color: "white",
+            borderColor: "white",
+            "&:hover": {
+              borderColor: "white",
+              backgroundColor: "rgba(255, 255, 255, 0.1)",
+            },
           }}
         >
           Cancelar
