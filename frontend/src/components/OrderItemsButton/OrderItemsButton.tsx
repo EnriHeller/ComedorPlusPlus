@@ -40,9 +40,8 @@ export const OrderItemsButton = ({
           return parsedProds.concat(parsedCbs);
         }}
         getToken={getToken}
-        itemKey="itemId"
-        itemName="name"
-        itemQuantity="quantity"
+        columnTitles={["Nombre", "Cantidad"]}
+        columnKeys={["name", "quantity"]}
         id={orderId}
       />
     </>
