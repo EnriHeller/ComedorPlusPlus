@@ -1,12 +1,13 @@
 import { Dialog, DialogContent, Stack } from "@mui/material";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 
 import { CloseButton, FieldsInput, FinalButton, ModalTitle } from "@/components/CustomModal/Utils.tsx";
-import { getFields } from "@/components/IngredientModal/utils.tsx";
 import { ingredientsService } from "@/services/IngredientService";
 import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
 import { dialogContentStyles, dialogStyles } from "@/styles/styles.ts";
 import { ModalType } from "@/utils/constants/mappings.ts";
+import { FormField } from "@/utils/helpers/formValidation.ts";
+import { useFormValidation } from "@/utils/hooks/useFormValidation.ts";
 import { IngredientModalProps } from "@/utils/interfaces/components/components.ts";
 
 export const IngredientModal: FC<IngredientModalProps> = ({
@@ -19,23 +20,70 @@ export const IngredientModal: FC<IngredientModalProps> = ({
 }) => {
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
+  const [formTouched, setFormTouched] = useState(false);
   const getToken = useAccessTokenGetter();
+  const { fieldErrors, fieldHelperTexts, validateRequiredFields, clearFieldError, resetValidation } =
+    useFormValidation();
+
+  const isCreate = mode === ModalType.CREATE;
+
+  const handleFieldChange = (setter: (value: string) => void, fieldName: string) => (value: string) => {
+    setter(value);
+    if (!formTouched && isCreate) {
+      setFormTouched(true);
+      validateRequiredFields(fields);
+    } else if (fieldErrors[fieldName.toLowerCase()]) {
+      clearFieldError(fieldName.toLowerCase());
+    }
+  };
 
   const handleClose = () => {
     setName("");
     setQuantity("");
+    setFormTouched(false);
+    resetValidation();
     setOpenModal(!open);
   };
 
-  const fields = getFields({
-    required: mode === ModalType.CREATE,
-    name,
-    setName,
-    quantity,
-    setQuantity,
-  });
+  const fields: FormField[] = [
+    {
+      label: "Nombre",
+      value: name,
+      onChange: handleFieldChange(setName, "nombre"),
+      multiline: false,
+      required: isCreate,
+      error: fieldErrors.nombre,
+      helperText: fieldHelperTexts.nombre,
+    },
+    {
+      label: "Cantidad",
+      value: quantity,
+      onChange: handleFieldChange(setQuantity, "cantidad"),
+      multiline: false,
+      required: isCreate,
+      error: fieldErrors.cantidad,
+      helperText: fieldHelperTexts.cantidad,
+    },
+  ];
+
+  // Activate validation immediately when opening in CREATE mode
+  useEffect(() => {
+    if (open && isCreate) {
+      setFormTouched(true);
+      // Trigger initial validation to show red borders
+      setTimeout(() => validateRequiredFields(fields), 0);
+    }
+  }, [open, isCreate]);
 
   const handleOnClick = async () => {
+    // Validate required fields only when creating
+    if (isCreate) {
+      const isValid = validateRequiredFields(fields);
+      if (!isValid) {
+        return; // Don't close modal if validation fails
+      }
+    }
+
     try {
       const token = await getToken();
       const body: any = {};

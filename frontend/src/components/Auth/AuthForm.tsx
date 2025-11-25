@@ -8,12 +8,14 @@ export function AuthForm({
   fields,
   formData,
   onInputChange,
+  onInputFocus,
   onSubmit,
   submitText,
   isLoading = false,
   className = "",
   showForgotPassword = false,
   onFileChange,
+  fieldErrors = {},
 }: AuthFormProps) {
   const [, setLocation] = useLocation();
   const [fileName, setFileName] = useState<string>("");
@@ -64,16 +66,19 @@ export function AuthForm({
               </label>
             </div>
           ) : (
-            <input
-              key={field.name}
-              type={field.type}
-              name={field.name}
-              placeholder={field.placeholder}
-              value={formData[field.name] || ""}
-              onChange={onInputChange}
-              required={field.required}
-              min={field.type === "number" ? "0" : undefined}
-            />
+            <div key={field.name} className="input-wrapper">
+              <input
+                type={field.type}
+                name={field.name}
+                placeholder={field.required ? `${field.placeholder} *` : field.placeholder}
+                value={formData[field.name] || ""}
+                onChange={onInputChange}
+                onFocus={onInputFocus}
+                required={field.required}
+                className={fieldErrors[field.name] ? "error" : ""}
+                min={field.type === "number" ? "0" : undefined}
+              />
+            </div>
           ),
         )}
 

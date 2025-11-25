@@ -70,6 +70,8 @@ export const FieldsInput = ({ fields }: any) => {
             onChange={field.onChange}
             multiline={field.multiline}
             required={field.required}
+            error={field.error}
+            helperText=""
           />
         </Box>
       ))}

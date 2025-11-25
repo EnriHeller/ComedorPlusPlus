@@ -51,13 +51,42 @@ export function AuthPage() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [formData, setFormData] = useState<AuthFormData>(INITIAL_FORM_DATA);
   const [errorMessage, setErrorMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [formTouched, setFormTouched] = useState(false);
   const [, setLocation] = useLocation();
 
   const loginMutation = useLogin();
   const signupMutation = useSignup();
 
+  const validateAllFields = (fieldsToValidate: typeof LOGIN_FIELDS | typeof SIGNUP_FIELDS) => {
+    const errors: Record<string, string> = {};
+    fieldsToValidate.forEach((field) => {
+      if (
+        field.required &&
+        (!formData[field.name as keyof AuthFormData] ||
+          String(formData[field.name as keyof AuthFormData]).trim() === "")
+      ) {
+        errors[field.name] = "Este campo es obligatorio";
+      }
+    });
+    setFieldErrors(errors);
+  };
+
+  const handleInputFocus = () => {
+    if (!formTouched) {
+      setFormTouched(true);
+      // Validate fields based on current form
+      const fieldsToValidate = isSignUp ? SIGNUP_FIELDS : LOGIN_FIELDS;
+      validateAllFields(fieldsToValidate);
+    }
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    // Clear field error when user starts typing
+    if (fieldErrors[e.target.name]) {
+      setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+    }
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,6 +105,7 @@ export function AuthPage() {
   const resetForm = () => {
     setFormData(INITIAL_FORM_DATA);
     setErrorMessage("");
+    setFieldErrors({});
   };
 
   const validateSignupData = (data: AuthFormData) => {
@@ -106,6 +136,21 @@ export function AuthPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
+    setFieldErrors({});
+
+    // Validate required fields
+    const errors: Record<string, string> = {};
+    if (!formData.email || formData.email.trim() === "") {
+      errors.email = "Este campo es obligatorio";
+    }
+    if (!formData.password || formData.password.trim() === "") {
+      errors.password = "Este campo es obligatorio";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
 
     try {
       await loginMutation.mutateAsync({
@@ -114,7 +159,7 @@ export function AuthPage() {
       });
     } catch (error: any) {
       const errorMsg = error?.message || "";
-      
+
       // Verificar si es un error 403 (cuenta no verificada)
       if (errorMsg.includes("403") || errorMsg.includes("Forbidden")) {
         setErrorMessage("Debes verificar tu email antes de iniciar sesión. Revisá tu casilla de correo.");
@@ -129,6 +174,24 @@ export function AuthPage() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
+    setFieldErrors({});
+
+    // Validate required fields
+    const errors: Record<string, string> = {};
+    SIGNUP_FIELDS.forEach((field) => {
+      if (
+        field.required &&
+        (!formData[field.name as keyof AuthFormData] ||
+          String(formData[field.name as keyof AuthFormData]).trim() === "")
+      ) {
+        errors[field.name] = "Este campo es obligatorio";
+      }
+    });
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
 
     const validationError = validateSignupData(formData);
     if (validationError) {
@@ -142,16 +205,17 @@ export function AuthPage() {
       setLocation("/registration-success");
     } catch (error: any) {
       const errorMsg = error?.message || "";
-        if (errorMsg.includes("409") || errorMsg.includes("duplicate") || errorMsg.includes("already exists")) {
-          setErrorMessage("El email o nombre de usuario ya está registrado. Por favor, usa otro.");
-        } else {
-          setErrorMessage("Error al registrarse. Por favor, intenta nuevamente.");
-        }
+      if (errorMsg.includes("409") || errorMsg.includes("duplicate") || errorMsg.includes("already exists")) {
+        setErrorMessage("El email o nombre de usuario ya está registrado. Por favor, usa otro.");
+      } else {
+        setErrorMessage("Error al registrarse. Por favor, intenta nuevamente.");
+      }
     }
   };
 
   const toggleForm = () => {
     setIsSignUp((prev) => !prev);
+    setFormTouched(false);
     resetForm();
   };
 
@@ -184,10 +248,12 @@ export function AuthPage() {
           fields={LOGIN_FIELDS}
           formData={formData}
           onInputChange={handleInputChange}
+          onInputFocus={handleInputFocus}
           onSubmit={handleLogin}
           submitText={loginMutation.isPending ? "Iniciando..." : "Iniciar Sesión"}
           isLoading={loginMutation.isPending}
           showForgotPassword={true}
+          fieldErrors={fieldErrors}
         />
 
         <AuthForm
@@ -196,10 +262,12 @@ export function AuthPage() {
           fields={SIGNUP_FIELDS}
           formData={formData}
           onInputChange={handleInputChange}
+          onInputFocus={handleInputFocus}
           onFileChange={handleFileChange}
           onSubmit={handleSignup}
           submitText={signupMutation.isPending ? "Registrando..." : "Registrarse"}
           isLoading={signupMutation.isPending}
+          fieldErrors={fieldErrors}
         />
       </div>
 

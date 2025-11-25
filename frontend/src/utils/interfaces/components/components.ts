@@ -50,12 +50,14 @@ export interface AuthFormProps {
   fields: AuthFormField[];
   formData: Record<string, any>;
   onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onInputFocus?: () => void;
   onSubmit: (e: React.FormEvent) => void;
   submitText: string;
   isLoading?: boolean;
   className?: string;
   showForgotPassword?: boolean;
   onFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  fieldErrors?: Record<string, string>;
 }
 
 export interface AuthLogoProps {
@@ -85,6 +87,8 @@ export interface CustomTextFieldProps {
   onChange: (open: string) => void;
   multiline: boolean;
   required: boolean;
+  error?: boolean;
+  helperText?: string;
 }
 
 export interface SelectedItem<T> {

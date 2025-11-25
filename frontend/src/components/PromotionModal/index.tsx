@@ -11,11 +11,15 @@ import { promotionService } from "@/services/PromotionsService.ts";
 import { useAccessTokenGetter } from "@/services/TokenContext.tsx";
 import { dialogContentStyles, dialogStyles } from "@/styles/styles.ts";
 import { ExpType, ItemType, PromoType } from "@/utils/constants/mappings.ts";
+import { FormField } from "@/utils/helpers/formValidation.ts";
+import { useFormValidation } from "@/utils/hooks/useFormValidation.ts";
 import { PromotionModalProps } from "@/utils/interfaces/components/components.ts";
 import { PromotionReq } from "@/utils/interfaces/services.ts";
 
 export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onSuccess }: PromotionModalProps) => {
   const getToken = useAccessTokenGetter();
+  const { fieldErrors, fieldHelperTexts, validateRequiredFields, clearFieldError, resetValidation } =
+    useFormValidation();
 
   const [image, setImage] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -26,6 +30,7 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
   const [params, setParams] = useState<any>({});
   const [targets, setTargets] = useState<{ itemId: string; itemType: ItemType }[]>([]);
   const [expirationValue, setExpirationValue] = useState<any>("");
+  const [formTouched, setFormTouched] = useState(false);
 
   const resetForm = () => {
     setImage(null);
@@ -37,11 +42,48 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
     setParams({});
     setTargets([]);
     setExpirationValue("");
+    resetValidation();
   };
 
-  const fields = [
-    { label: "Nombre", value: name, onChange: setName, multiline: false, required: isCreate },
-    { label: "Descripción", value: description, onChange: setDescription, multiline: true, required: isCreate },
+  const handleNameChange = (value: string) => {
+    setName(value);
+    if (!formTouched && isCreate) {
+      setFormTouched(true);
+      validateRequiredFields(fields);
+    } else if (fieldErrors.nombre) {
+      clearFieldError("nombre");
+    }
+  };
+
+  const handleDescriptionChange = (value: string) => {
+    setDescription(value);
+    if (!formTouched && isCreate) {
+      setFormTouched(true);
+      validateRequiredFields(fields);
+    } else if (fieldErrors.descripción) {
+      clearFieldError("descripción");
+    }
+  };
+
+  const fields: FormField[] = [
+    {
+      label: "Nombre",
+      value: name,
+      onChange: handleNameChange,
+      multiline: false,
+      required: isCreate,
+      error: fieldErrors.nombre,
+      helperText: fieldHelperTexts.nombre,
+    },
+    {
+      label: "Descripción",
+      value: description,
+      onChange: handleDescriptionChange,
+      multiline: true,
+      required: isCreate,
+      error: fieldErrors.descripción,
+      helperText: fieldHelperTexts.descripción,
+    },
   ];
 
   const defineParams = () => {
@@ -80,6 +122,13 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
   };
 
   const handleOnClick = async () => {
+    // Validar campos requeridos
+    const isValid = validateRequiredFields(fields);
+
+    if (!isValid) {
+      return;
+    }
+
     const body = {
       name,
       description,
@@ -121,6 +170,15 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
       setExpirationValue({ start: "", end: "" });
     }
   }, [expType]);
+
+  // Activate validation immediately when opening in CREATE mode
+  useEffect(() => {
+    if (open && isCreate) {
+      setFormTouched(true);
+      // Trigger initial validation to show red borders
+      setTimeout(() => validateRequiredFields(fields), 0);
+    }
+  }, [open, isCreate]);
 
   return (
     <Dialog

@@ -251,6 +251,35 @@ body {
   color: var(--color-neutral);
 }
 
+/* Input wrapper for validation */
+.input-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Error styles for inputs */
+.auth-form-container input.error,
+.auth-form-container select.error {
+  border-color: #d32f2f;
+  background-color: #fff5f5;
+}
+
+.auth-form-container input.error:focus,
+.auth-form-container select.error:focus {
+  border-color: #d32f2f;
+  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1);
+}
+
+/* Error message */
+.error-message {
+  color: #d32f2f;
+  font-size: 12px;
+  margin-left: 14px;
+  font-family: var(--font-family);
+}
+
 /* Custom File Input */
 .file-input-wrapper {
   width: 100%;

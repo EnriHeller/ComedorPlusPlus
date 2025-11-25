@@ -13,6 +13,8 @@ import { tagsService } from "@/services/tagsService.ts";
 import { dialogContentStyles, dialogStyles } from "@/styles/styles.ts";
 import { ComponentType, ModalType } from "@/utils/constants/mappings.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
+import { FormField } from "@/utils/helpers/formValidation.ts";
+import { useFormValidation } from "@/utils/hooks/useFormValidation.ts";
 import { ProductModalProps } from "@/utils/interfaces/components/ModalProps.ts";
 import { SelectedIngredient, SelectedProduct } from "@/utils/interfaces/components/components.ts";
 import { TagResponse } from "@/utils/interfaces/services.ts";
@@ -25,7 +27,7 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   type,
   onSuccess,
   showSnackbar,
-  initialProductType
+  initialProductType,
 }) => {
   const [name, setName] = useState("");
   const [categories, setCategories] = useState<TagResponse[] | undefined>(undefined);
@@ -38,33 +40,87 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   const [selectedTag, setSelectedTag] = useState<TagResponse | undefined>();
   const [image, setImage] = useState<string | null>(null); // Cambiado a string (base64)
   const [preview, setPreview] = useState<string | null>(null);
+  const [formTouched, setFormTouched] = useState(false);
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
-
+  const { fieldErrors, fieldHelperTexts, validateRequiredFields, clearFieldError, resetValidation } =
+    useFormValidation();
 
   useEffect(() => {
-      if (open && mode === ModalType.EDIT && initialProductType) {
-          setProductType(initialProductType);
-      }
+    if (open && mode === ModalType.EDIT && initialProductType) {
+      setProductType(initialProductType);
+    }
   }, [open, mode, initialProductType]);
 
   useEffect(() => {
-      if (productType === "PREPARED") {
-          setStock("");
-      }
+    if (productType === "PREPARED") {
+      setStock("");
+    }
   }, [productType]);
-
 
   const text = type === ComponentType.PRODUCT ? "producto" : "combo";
   const isCreate = mode === ModalType.CREATE;
 
-  const fields = [
-    { label: "Nombre", value: name, onChange: setName, multiline: false, required: isCreate },
-    { label: "Precio", value: price, onChange: setPrice, multiline: false, required: isCreate },
-    { label: "Descripción", value: description, onChange: setDescription, multiline: true, required: isCreate },
-      ...(type === ComponentType.PRODUCT && productType === "READY"
-          ? [{ label: "Stock", value: stock, onChange: setStock, multiline: false, required: isCreate }]
-          : []),
+  // Activate validation immediately when opening in CREATE mode
+  useEffect(() => {
+    if (open && isCreate) {
+      setFormTouched(true);
+      // Trigger initial validation to show red borders
+      setTimeout(() => validateRequiredFields(fields), 0);
+    }
+  }, [open, isCreate]);
+
+  const handleFieldChange = (setter: (value: string) => void, fieldName: string) => (value: string) => {
+    setter(value);
+    if (!formTouched && isCreate) {
+      setFormTouched(true);
+      validateRequiredFields(fields);
+    } else if (fieldErrors[fieldName.toLowerCase()]) {
+      clearFieldError(fieldName.toLowerCase());
+    }
+  };
+
+  const fields: FormField[] = [
+    {
+      label: "Nombre",
+      value: name,
+      onChange: handleFieldChange(setName, "nombre"),
+      multiline: false,
+      required: isCreate,
+      error: fieldErrors.nombre,
+      helperText: fieldHelperTexts.nombre,
+    },
+    {
+      label: "Precio",
+      value: price,
+      onChange: handleFieldChange(setPrice, "precio"),
+      multiline: false,
+      required: isCreate,
+      error: fieldErrors.precio,
+      helperText: fieldHelperTexts.precio,
+    },
+    {
+      label: "Descripción",
+      value: description,
+      onChange: handleFieldChange(setDescription, "descripción"),
+      multiline: true,
+      required: isCreate,
+      error: fieldErrors.descripción,
+      helperText: fieldHelperTexts.descripción,
+    },
+    ...(type === ComponentType.PRODUCT && productType === "READY"
+      ? [
+          {
+            label: "Stock",
+            value: stock,
+            onChange: handleFieldChange(setStock, "stock"),
+            multiline: false,
+            required: isCreate,
+            error: fieldErrors.stock,
+            helperText: fieldHelperTexts.stock,
+          },
+        ]
+      : []),
   ];
 
   const fetchTags = async () =>
@@ -87,10 +143,20 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
     setProductType("READY");
     setSelectedIngredients([]);
     setSelectedProducts([]);
+    setFormTouched(false);
+    resetValidation();
     setOpenModal(!open);
   };
 
   const handleOnClick = async () => {
+    // Validate required fields only when creating
+    if (isCreate) {
+      const isValid = validateRequiredFields(fields);
+      if (!isValid) {
+        return; // Don't close modal if validation fails
+      }
+    }
+
     try {
       const token = await getToken();
       const body: any = {};

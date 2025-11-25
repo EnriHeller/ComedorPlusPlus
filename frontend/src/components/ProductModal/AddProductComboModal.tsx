@@ -15,29 +15,66 @@ export const AddProductComboModal: FC<AddProductToComboModalProps> = ({
   showSnackbar,
 }) => {
   const [productIds, setProductIds] = useState<string[]>([""]);
+  const [fieldErrors, setFieldErrors] = useState<boolean[]>([false]);
+  const [fieldHelperTexts, setFieldHelperTexts] = useState<string[]>([""]);
   const getToken = useAccessTokenGetter();
 
   const handleClose = () => {
     setProductIds([""]);
+    setFieldErrors([false]);
+    setFieldHelperTexts([""]);
     setOpenModal(!open);
   };
 
   const handleAddField = () => {
     setProductIds([...productIds, ""]);
+    setFieldErrors([...fieldErrors, false]);
+    setFieldHelperTexts([...fieldHelperTexts, ""]);
   };
 
   const handleChangeField = (index: number, value: string) => {
     const updated = [...productIds];
     updated[index] = value;
     setProductIds(updated);
+
+    // Limpiar error si el usuario empezó a escribir
+    if (fieldErrors[index]) {
+      const newErrors = [...fieldErrors];
+      const newHelperTexts = [...fieldHelperTexts];
+      newErrors[index] = false;
+      newHelperTexts[index] = "";
+      setFieldErrors(newErrors);
+      setFieldHelperTexts(newHelperTexts);
+    }
   };
 
   const handleRemoveField = (index: number) => {
     setProductIds(productIds.filter((_, i) => i !== index));
+    setFieldErrors(fieldErrors.filter((_, i) => i !== index));
+    setFieldHelperTexts(fieldHelperTexts.filter((_, i) => i !== index));
+  };
+
+  const validateFields = (): boolean => {
+    const hasValidId = productIds.some((pid) => pid && pid.trim() !== "");
+    if (!hasValidId) {
+      // Marcar el primer campo como requerido
+      const newErrors = [...fieldErrors];
+      const newHelperTexts = [...fieldHelperTexts];
+      newErrors[0] = true;
+      newHelperTexts[0] = "Al menos un ID de producto es obligatorio";
+      setFieldErrors(newErrors);
+      setFieldHelperTexts(newHelperTexts);
+      return false;
+    }
+    return true;
   };
 
   const handleOnClick = async () => {
     if (!id) return;
+
+    if (!validateFields()) {
+      return;
+    }
 
     try {
       const token = await getToken();
@@ -98,6 +135,8 @@ export const AddProductComboModal: FC<AddProductToComboModalProps> = ({
                 onChange={(value) => handleChangeField(index, value)}
                 multiline={false}
                 required
+                error={fieldErrors[index]}
+                helperText={fieldHelperTexts[index]}
               />
               {productIds.length > 1 && (
                 <Button
