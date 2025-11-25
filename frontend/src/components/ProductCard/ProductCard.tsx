@@ -31,9 +31,10 @@ const ProductCard = ({
       } else {
         addComboToCart(1, string_id);
       }
-    } catch (error) {}
-
-    showSnackbar(`${name} agregado al carrito`, "success");
+      showSnackbar(`${name} agregado al carrito`, "success");
+    } catch (error) {
+      showSnackbar(`Error al agregar ${name} al carrito`, "error");
+    }
   };
 
   return (

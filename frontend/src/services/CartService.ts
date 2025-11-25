@@ -26,9 +26,7 @@ class CartService extends Service {
   // }
 
   async addProduct(token: string, productCart: CartProduct) {
-    try {
-      return this.request("POST", "/cart/cart-product", token, productCart);
-    } catch (error) {}
+    return this.request("POST", "/cart/cart-product", token, productCart);
   }
 
   async addCombo(token: string, comboCart: CartCombo) {

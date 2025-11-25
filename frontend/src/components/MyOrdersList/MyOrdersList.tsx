@@ -36,8 +36,12 @@ export const MyOrdersList = ({ orders, onCancelOrder, getToken, handleResponse }
     return Object.values(ORDER_STATUS).find((s) => s.key === statusKey)?.label ?? statusKey;
   };
 
-  // Filtrar pedidos que no estén en estado READY
+  // Filtro pedidos que no estén en estado READY
   const filteredOrders = orders.filter((order) => order.status !== "READY");
+
+  // Invierto el orden para que el último pedido aparezca primero
+  const reversedOrders = [...filteredOrders].reverse();
+
 
   if (filteredOrders.length === 0) {
     return null;
@@ -51,7 +55,7 @@ export const MyOrdersList = ({ orders, onCancelOrder, getToken, handleResponse }
         </Typography>
 
         <Stack spacing={2}>
-          {filteredOrders.map((order) => {
+          {reversedOrders.map((order) => {
             const statusStyles = getStatusStyles(order.status);
 
             return (
