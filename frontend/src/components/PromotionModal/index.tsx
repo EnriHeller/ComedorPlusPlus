@@ -17,7 +17,7 @@ import { PromotionReq } from "@/utils/interfaces/services.ts";
 export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onSuccess }: PromotionModalProps) => {
   const getToken = useAccessTokenGetter();
 
-  const [image, setImage] = useState<string | null>(null); // Cambiado a string (base64)
+  const [image, setImage] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
@@ -26,6 +26,18 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
   const [params, setParams] = useState<any>({});
   const [targets, setTargets] = useState<{ itemId: string; itemType: ItemType }[]>([]);
   const [expirationValue, setExpirationValue] = useState<any>("");
+
+  const resetForm = () => {
+    setImage(null);
+    setName("");
+    setDescription("");
+    setPreview(null);
+    setPromoType(PromoType.DISCOUNT);
+    setExpType(ExpType.DATE);
+    setParams({});
+    setTargets([]);
+    setExpirationValue("");
+  };
 
   const fields = [
     { label: "Nombre", value: name, onChange: setName, multiline: false, required: isCreate },
@@ -84,6 +96,7 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
       const token = await getToken();
       await promotionService.createPromotion(token, body as unknown as PromotionReq);
       showSnackbar("Promoción creada exitosamente", "success", "");
+      resetForm();
       setOpenModal(false);
       if (onSuccess) {
         onSuccess();
@@ -113,6 +126,7 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
     <Dialog
       open={open}
       onClose={() => {
+        resetForm();
         setOpenModal(!open);
       }}
       sx={dialogStyles}
