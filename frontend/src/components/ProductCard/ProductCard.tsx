@@ -25,16 +25,13 @@ const ProductCard = ({
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    console.log(itemType);
     try {
       if (itemType === "PRODUCT") {
         addProductToCart(1, string_id);
       } else {
         addComboToCart(1, string_id);
       }
-    } catch (error) {
-      console.log(error);
-    }
+    } catch (error) {}
 
     showSnackbar(`${name} agregado al carrito`, "success");
   };

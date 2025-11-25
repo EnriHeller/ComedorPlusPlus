@@ -8,16 +8,13 @@ class CartService extends Service {
   }
 
   async getOrCreateCart(token: string, userId: string): Promise<Response> {
-    console.log("entré a getOrCreateCart", { token, userId });
     const response = await this.request("GET", `/cart/${userId}`, token);
 
     if (response.status === 200) {
-      console.log("halle carrito");
       return response;
     }
 
     if (response.status === 404) {
-      console.log("no halle carrito");
       return this.request("POST", "/cart", token, { userId });
     }
 
@@ -31,9 +28,7 @@ class CartService extends Service {
   async addProduct(token: string, productCart: CartProduct) {
     try {
       return this.request("POST", "/cart/cart-product", token, productCart);
-    } catch (error) {
-      console.log("fallo: ", error);
-    }
+    } catch (error) {}
   }
 
   async addCombo(token: string, comboCart: CartCombo) {

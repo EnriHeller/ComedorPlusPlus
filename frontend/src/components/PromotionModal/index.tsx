@@ -80,8 +80,6 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
       photo: image || "", // image ya es base64 comprimido
     };
 
-    console.log("Sending promotion body:", body);
-
     try {
       const token = await getToken();
       await promotionService.createPromotion(token, body as unknown as PromotionReq);

@@ -64,12 +64,10 @@ export const addItem = async <T extends "productId" | "comboId">(
       cartId,
       [idKey]: id,
     };
-    console.log("cart id", cartId);
     const token = await getToken();
     await updateFn(token, body);
     if (onSuccess) onSuccess();
   } catch (error) {
-    console.log(error);
     showSnackbar(errorMsg, "error", "Por favor, verifique los datos e intente nuevamente más tarde.");
   }
 };

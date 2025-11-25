@@ -23,9 +23,7 @@ export function GenericSelector<T extends { name: string }>({
       const res = await service(token);
       const data = await handleResponse(res, (json) => json as T[]);
       setOptions(data);
-    } catch (e) {
-      console.log("error", e);
-    }
+    } catch (e) {}
   };
 
   useEffect(() => {
