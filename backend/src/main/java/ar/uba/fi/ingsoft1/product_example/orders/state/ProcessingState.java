@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.orders.state;
 
 import ar.uba.fi.ingsoft1.product_example.orders.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.OrderStatus;
+import ar.uba.fi.ingsoft1.product_example.common.exception.NotValidStateTransitionException;
 
 public class ProcessingState implements OrderState {
 
@@ -13,16 +14,21 @@ public class ProcessingState implements OrderState {
 
     @Override
     public void toProcessing(Order order) {
-        throw new IllegalStateException("Ya está en PROCESSING");
+        throw new NotValidStateTransitionException("Ya está en PROCESSING");
     }
 
     @Override
     public void toCompleted(Order order) {
-        throw new IllegalStateException("No se puede pasar de PROCESSING a COMPLETED");
+        throw new NotValidStateTransitionException("No se puede pasar de PROCESSING a COMPLETED");
     }
 
     @Override
     public void cancel(Order order) {
-        throw new IllegalStateException("No se puede cancelar un pedido en PROCESSING");
+        throw new NotValidStateTransitionException("No se puede cancelar un pedido en PROCESSING");
+    }
+
+    @Override
+    public OrderStatus getStatus() {
+        return OrderStatus.PROCESSING;
     }
 }

@@ -14,10 +14,14 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.persistence.PostLoad;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.EqualsAndHashCode;
+
+import ar.uba.fi.ingsoft1.product_example.orders.state.*;
 
 @Entity
 @Data
@@ -31,25 +35,15 @@ public class Order {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @Column(nullable = false)
     private String name;
-
-    @Column(nullable = false)
     private Double price;
 
-    @Column(name = "user_id", nullable = false)
+    @Column(name = "user_id")
     private Long userId;
-
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<OrderProduct> orderProducts = new HashSet<>();
-
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<OrderCombo> orderCombos = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
-    // Transient no esta en la base de datos
     @Transient
     private OrderState state;
 
@@ -60,4 +54,46 @@ public class Order {
         this.price = price;
         this.userId = userId;
     }
+
+    // Actualiza el estado después de cargar la entidad desde la base de datos
+    @PostLoad
+    public void onLoad() {
+        rebuildState();
+    }
+
+    public void rebuildState() {
+        switch (this.status) {
+            case PENDING -> this.state = new PendingState();
+            case PROCESSING -> this.state = new ProcessingState();
+            case READY -> this.state = new ReadyState();
+            case COMPLETED -> this.state = new CompletedState();
+            case CANCELED -> this.state = new CanceledState();
+        }
+    }
+
+    public void setState(OrderState newState) {
+        this.state = newState;
+        this.status = newState.getStatus();
+    }
+
+    // ------------------------------
+    // Métodos del Patron State
+    // ------------------------------
+
+    public void pagar() {
+        this.state.toProcessing(this);
+    }
+
+    public void cancelar() {
+        this.state.cancel(this);
+    }
+
+    public void marcarListo() {
+        this.state.toReady(this);
+    }
+
+    public void completar() {
+        this.state.toCompleted(this);
+    }
 }
+
