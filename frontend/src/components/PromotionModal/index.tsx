@@ -86,15 +86,26 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
     },
   ];
 
-  const defineParams = () => {
-    if (promoType === PromoType.NXM || promoType === PromoType.GIFT) {
-      return `${params.N},${params.M}`;
-    } else if (promoType === PromoType.DISCOUNT) {
-      return `${params.percentage}%`;
-    } else {
-      return `${params.A.itemId},${params.B.itemId}`;
-    }
-  };
+    const defineParams = () => {
+        if (promoType === PromoType.NXM) {
+            return `${params.N},${params.M}`;
+        }
+
+        if (promoType === PromoType.DISCOUNT) {
+            return `${params.percentage}%`;
+        }
+
+        if (promoType === PromoType.GIFT) {
+            return `${params.A.itemId},${params.B.itemId}`;
+        }
+
+        if (promoType === PromoType.ORDER_TOTAL_DISCOUNT) {
+            return `${params.minAmount},${params.percentage}`;
+        }
+
+        return "";
+    };
+
 
   const defineExpiration = () => {
     if (expType === ExpType.DATE) {
@@ -110,18 +121,23 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
     return "";
   };
 
-  const defineItems = () => {
-    if (promoType === PromoType.GIFT) {
-      return [{ itemId: Number(params.B.itemId), itemType: params.B.itemType }];
-    } else {
-      return targets.map((t) => ({
-        itemId: Number(t.itemId),
-        itemType: t.itemType,
-      }));
-    }
-  };
+    const defineItems = () => {
+        if (promoType === PromoType.GIFT) {
+            return [{ itemId: Number(params.B.itemId), itemType: params.B.itemType }];
+        }
 
-  const handleOnClick = async () => {
+        if (promoType === PromoType.ORDER_TOTAL_DISCOUNT) {
+            return []; // <-- este tipo NO tiene items
+        }
+
+        return targets.map((t) => ({
+            itemId: Number(t.itemId),
+            itemType: t.itemType,
+        }));
+    };
+
+
+    const handleOnClick = async () => {
     // Validar campos requeridos
     const isValid = validateRequiredFields(fields);
 
@@ -202,16 +218,18 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
           <ModalTitle title={`${isCreate ? "Crear nueva" : "Editar"} promoción`} />
           <UploadImage setImage={setImage} setPreview={setPreview} preview={preview} />
           <FieldsInput fields={fields} />
-          <GeneralSelector
-            value={promoType}
-            onChange={setPromoType}
-            options={[
-              { value: PromoType.DISCOUNT, label: "Descuento" },
-              { value: PromoType.GIFT, label: "Ítem de regalo" },
-              { value: PromoType.NXM, label: "Llevando X pagas Y" },
-            ]}
-            label={"Tipo de promoción"}
-          />
+            <GeneralSelector
+                value={promoType}
+                onChange={setPromoType}
+                options={[
+                    { value: PromoType.DISCOUNT, label: "Descuento" },
+                    { value: PromoType.GIFT, label: "Ítem de regalo" },
+                    { value: PromoType.NXM, label: "Llevando X pagas Y" },
+                    { value: PromoType.ORDER_TOTAL_DISCOUNT, label: "Descuento por monto total" }, // <--- NUEVO
+                ]}
+                label={"Tipo de promoción"}
+            />
+
 
           <PromoParams promoType={promoType} params={params} setParams={setParams} />
           <GeneralSelector

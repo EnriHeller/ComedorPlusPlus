@@ -20,7 +20,9 @@ export enum ComponentType {
 export enum PromoType {
     DISCOUNT = "DISCOUNT",
     GIFT = "GIFT",
-    NXM = "NXM"
+    NXM = "NXM",
+    ORDER_TOTAL_DISCOUNT = "ORDER_TOTAL_DISCOUNT"
+
 }
 
 export enum ExpType {
