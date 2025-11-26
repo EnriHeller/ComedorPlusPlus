@@ -49,9 +49,14 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
+    // Transient no esta en la base de datos
+    @Transient
+    private OrderState state;
+
     public Order(String name, Double price, Long userId) {
         this.name = name;
         this.status = OrderStatus.PENDING;
+        this.state = new PendingState();
         this.price = price;
         this.userId = userId;
     }
