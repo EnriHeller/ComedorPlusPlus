@@ -17,21 +17,17 @@ public class OrderTotalDiscount implements PromotionsStrategy {
 
     @Override
     public double apply(List<PricedItem> cartItems, PricedItem item) {
-        // Calcular total del carrito
         double total = cartItems.stream()
                 .mapToDouble(ci -> ci.getEntity().getPrice() * ci.getQuantity())
                 .sum();
 
         if (total < minAmount) {
-            // No aplica descuento
             return item.getEntity().getPrice() * item.getQuantity();
         }
 
-        // Aplicar el descuento global
         double discountedTotal = total * (1 - percentage / 100.0);
 
 
-        // PRORRATEAR el descuento entre todos los ítems
         int totalItems = cartItems.stream().mapToInt(PricedItem::getQuantity).sum();
 
         double discountPerUnit = discountedTotal / totalItems;

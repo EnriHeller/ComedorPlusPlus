@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.pricedItem;
 import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionType;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionsStrategy;
 import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 
@@ -36,21 +37,23 @@ public interface PricedItem {
 
 
         List<Promotion> applicable = activePromotions.stream()
-                .filter(promo -> !promo.isExpired() &&
-                        promo.getItems().stream().anyMatch(pi -> {
-                            switch (pi.getItemType()) {
-                                case PRODUCT:
-                                    return pi.getItemId().equals(getEntity().getId());
-                                case COMBO:
-                                    return getEntity() instanceof Combo && pi.getItemId().equals(getEntity().getId());
-                                case TAG:
-                                    return tagApplies(pi.getItemId());
-                                default:
-                                    return false;
-                            }
-                        })
-                )
+                .filter(promo -> {
+                    if (promo.isExpired()) return false;
+
+                    if (promo.getType() == PromotionType.ORDER_TOTAL_DISCOUNT)
+                        return true;
+
+                    return promo.getItems().stream().anyMatch(pi -> {
+                        switch (pi.getItemType()) {
+                            case PRODUCT: return pi.getItemId().equals(getEntity().getId());
+                            case COMBO: return getEntity() instanceof Combo && pi.getItemId().equals(getEntity().getId());
+                            case TAG: return tagApplies(pi.getItemId());
+                            default: return false;
+                        }
+                    });
+                })
                 .toList();
+
 
         for (Promotion promo : applicable) {
             PromotionsStrategy strategy = promo.getStrategy();
