@@ -11,6 +11,7 @@ type PromoParamsProps = {
   promoType: PromoType;
   params: any;
   setParams: (p: any) => void;
+  setIsValid?: (valid: boolean) => void;
 };
 
 const textFieldStyles = {
@@ -24,7 +25,7 @@ const textFieldStyles = {
 
 type Item = { itemId: string; name: string; itemType: ItemType };
 
-export const PromoParams = ({ promoType, params, setParams }: PromoParamsProps) => {
+export const PromoParams = ({ promoType, params, setParams, setIsValid }: PromoParamsProps) => {
   const [items, setItems] = useState<Item[]>([]);
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
@@ -51,6 +52,17 @@ export const PromoParams = ({ promoType, params, setParams }: PromoParamsProps) 
 
   switch (promoType) {
     case PromoType.NXM:
+      const numericN = Number(params.N);
+      const numericM = Number(params.M);
+
+      const errorN = (params.N !== "" && numericN <= 0) || (params.M !== "" && numericN <= numericM);
+
+      const errorM = (params.M !== "" && numericM <= 0) || (params.N !== "" && numericN <= numericM);
+
+      if (setIsValid) {
+        setIsValid(!(errorN || errorM));
+      }
+
       return (
         <Stack gap={2}>
           <TextField
@@ -62,8 +74,11 @@ export const PromoParams = ({ promoType, params, setParams }: PromoParamsProps) 
                 setParams({ ...params, N: val });
               }
             }}
+            error={errorN}
+            helperText={errorN ? (numericN <= 0 ? "N debe ser mayor a 0" : "N debe ser mayor que M") : ""}
             sx={textFieldStyles}
           />
+
           <TextField
             label="Cantidad que pagás (M)"
             value={params.M || ""}
@@ -73,12 +88,22 @@ export const PromoParams = ({ promoType, params, setParams }: PromoParamsProps) 
                 setParams({ ...params, M: val });
               }
             }}
+            error={errorM}
+            helperText={errorM ? (numericM <= 0 ? "M debe ser mayor a 0" : "M debe ser menor que N") : ""}
             sx={textFieldStyles}
           />
         </Stack>
       );
 
     case PromoType.DISCOUNT:
+      const numericP = Number(params.percentage);
+
+      const errorP = params.percentage !== "" && (isNaN(numericP) || numericP <= 0 || numericP > 100);
+
+      if (setIsValid) {
+        setIsValid(!errorP);
+      }
+
       return (
         <TextField
           label="Porcentaje de descuento (%)"
@@ -89,6 +114,16 @@ export const PromoParams = ({ promoType, params, setParams }: PromoParamsProps) 
               setParams({ ...params, percentage: val });
             }
           }}
+          error={errorP}
+          helperText={
+            errorP
+              ? numericP <= 0
+                ? "El descuento no puede ser negativo"
+                : numericP > 100
+                  ? "El descuento no puede ser mayor a 100%"
+                  : "Valor inválido"
+              : ""
+          }
           sx={textFieldStyles}
         />
       );
@@ -117,39 +152,59 @@ export const PromoParams = ({ promoType, params, setParams }: PromoParamsProps) 
         </Stack>
       );
 
-      case PromoType.ORDER_TOTAL_DISCOUNT:
-          return (
-              <Stack gap={2}>
-                  <TextField
-                      label="Monto mínimo ($)"
-                      value={params.minAmount || ""}
-                      onChange={(e) => {
-                          const val = e.target.value;
-                          if (/^\d*$/.test(val)) {
-                              setParams({ ...params, minAmount: val });
-                          }
-                      }}
-                      sx={textFieldStyles}
-                  />
+    case PromoType.ORDER_TOTAL_DISCOUNT:
+      const numericMin = Number(params.minAmount);
+      const numericPerc = Number(params.percentage);
 
-                  <TextField
-                      label="Porcentaje de descuento (%)"
-                      value={params.percentage || ""}
-                      onChange={(e) => {
-                          const val = e.target.value;
-                          if (/^\d*$/.test(val)) {
-                              setParams({ ...params, percentage: val });
-                          }
-                      }}
-                      sx={textFieldStyles}
-                  />
-              </Stack>
-          );
+      const errorMin = params.minAmount !== "" && (isNaN(numericMin) || numericMin <= 0);
 
+      const errorPerc = params.percentage !== "" && (isNaN(numericPerc) || numericPerc <= 0 || numericPerc > 100);
 
+      if (setIsValid) {
+        setIsValid(!(errorMin || errorPerc));
+      }
 
+      return (
+        <Stack gap={2}>
+          <TextField
+            label="Monto mínimo ($)"
+            value={params.minAmount || ""}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*$/.test(val)) {
+                setParams({ ...params, minAmount: val });
+              }
+            }}
+            error={errorMin}
+            helperText={errorMin ? (numericMin <= 0 ? "El monto mínimo debe ser mayor a 0" : "Valor inválido") : ""}
+            sx={textFieldStyles}
+          />
 
-      default:
+          <TextField
+            label="Porcentaje de descuento (%)"
+            value={params.percentage || ""}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*$/.test(val)) {
+                setParams({ ...params, percentage: val });
+              }
+            }}
+            error={errorPerc}
+            helperText={
+              errorPerc
+                ? numericPerc < 0
+                  ? "El descuento no puede ser negativo"
+                  : numericPerc > 100
+                    ? "El descuento no puede ser mayor a 100%"
+                    : "Valor inválido"
+                : ""
+            }
+            sx={textFieldStyles}
+          />
+        </Stack>
+      );
+
+    default:
       return null;
   }
 };
