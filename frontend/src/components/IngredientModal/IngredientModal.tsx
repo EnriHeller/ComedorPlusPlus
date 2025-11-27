@@ -66,24 +66,27 @@ export const IngredientModal: FC<IngredientModalProps> = ({
     },
   ];
 
-  // Activate validation immediately when opening in CREATE mode
   useEffect(() => {
     if (open && isCreate) {
       setFormTouched(true);
-      // Trigger initial validation to show red borders
       setTimeout(() => validateRequiredFields(fields), 0);
     }
   }, [open, isCreate]);
 
   const handleOnClick = async () => {
-    // Validate required fields only when creating
     if (isCreate) {
       const isValid = validateRequiredFields(fields);
       if (!isValid) {
-        return; // Don't close modal if validation fails
+        return;
       }
     }
-
+    const qty = Number(quantity);
+    if (isNaN(qty) || qty <= 0) {
+      fieldErrors.cantidad = true;
+      fieldHelperTexts.cantidad = "La cantidad debe ser mayor a 0";
+      showSnackbar("La cantidad debe ser mayor a 0", "error", "");
+      return;
+    }
     try {
       const token = await getToken();
       const body: any = {};

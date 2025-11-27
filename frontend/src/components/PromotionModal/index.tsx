@@ -31,6 +31,7 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
   const [targets, setTargets] = useState<{ itemId: string; itemType: ItemType }[]>([]);
   const [expirationValue, setExpirationValue] = useState<any>("");
   const [formTouched, setFormTouched] = useState(false);
+  const [formIsValid, setFormIsValid] = useState(true);
 
   const resetForm = () => {
     setImage(null);
@@ -86,26 +87,25 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
     },
   ];
 
-    const defineParams = () => {
-        if (promoType === PromoType.NXM) {
-            return `${params.N},${params.M}`;
-        }
+  const defineParams = () => {
+    if (promoType === PromoType.NXM) {
+      return `${params.N},${params.M}`;
+    }
 
-        if (promoType === PromoType.DISCOUNT) {
-            return `${params.percentage}%`;
-        }
+    if (promoType === PromoType.DISCOUNT) {
+      return `${params.percentage}%`;
+    }
 
-        if (promoType === PromoType.GIFT) {
-            return `${params.A.itemId},${params.B.itemId}`;
-        }
+    if (promoType === PromoType.GIFT) {
+      return `${params.A.itemId},${params.B.itemId}`;
+    }
 
-        if (promoType === PromoType.ORDER_TOTAL_DISCOUNT) {
-            return `${params.minAmount},${params.percentage}`;
-        }
+    if (promoType === PromoType.ORDER_TOTAL_DISCOUNT) {
+      return `${params.minAmount},${params.percentage}`;
+    }
 
-        return "";
-    };
-
+    return "";
+  };
 
   const defineExpiration = () => {
     if (expType === ExpType.DATE) {
@@ -121,27 +121,32 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
     return "";
   };
 
-    const defineItems = () => {
-        if (promoType === PromoType.GIFT) {
-            return [{ itemId: Number(params.B.itemId), itemType: params.B.itemType }];
-        }
+  const defineItems = () => {
+    if (promoType === PromoType.GIFT) {
+      return [{ itemId: Number(params.B.itemId), itemType: params.B.itemType }];
+    }
 
-        if (promoType === PromoType.ORDER_TOTAL_DISCOUNT) {
-            return []; // <-- este tipo NO tiene items
-        }
+    if (promoType === PromoType.ORDER_TOTAL_DISCOUNT) {
+      return []; // <-- este tipo NO tiene items
+    }
 
-        return targets.map((t) => ({
-            itemId: Number(t.itemId),
-            itemType: t.itemType,
-        }));
-    };
+    return targets.map((t) => ({
+      itemId: Number(t.itemId),
+      itemType: t.itemType,
+    }));
+  };
 
-
-    const handleOnClick = async () => {
+  const handleOnClick = async () => {
     // Validar campos requeridos
     const isValid = validateRequiredFields(fields);
 
     if (!isValid) {
+      showSnackbar("Promoción no válida", "error", "Por favor, verifique los datos e intente nuevamente.");
+      return;
+    }
+
+    if (!formIsValid) {
+      showSnackbar("Promoción no válida", "error", "Por favor, verifique los datos e intente nuevamente.");
       return;
     }
 
@@ -218,20 +223,19 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
           <ModalTitle title={`${isCreate ? "Crear nueva" : "Editar"} promoción`} />
           <UploadImage setImage={setImage} setPreview={setPreview} preview={preview} />
           <FieldsInput fields={fields} />
-            <GeneralSelector
-                value={promoType}
-                onChange={setPromoType}
-                options={[
-                    { value: PromoType.DISCOUNT, label: "Descuento" },
-                    { value: PromoType.GIFT, label: "Ítem de regalo" },
-                    { value: PromoType.NXM, label: "Llevando X pagas Y" },
-                    { value: PromoType.ORDER_TOTAL_DISCOUNT, label: "Descuento por monto total" }, // <--- NUEVO
-                ]}
-                label={"Tipo de promoción"}
-            />
+          <GeneralSelector
+            value={promoType}
+            onChange={setPromoType}
+            options={[
+              { value: PromoType.DISCOUNT, label: "Descuento" },
+              { value: PromoType.GIFT, label: "Ítem de regalo" },
+              { value: PromoType.NXM, label: "Llevando X pagas Y" },
+              { value: PromoType.ORDER_TOTAL_DISCOUNT, label: "Descuento por monto total" }, // <--- NUEVO
+            ]}
+            label={"Tipo de promoción"}
+          />
 
-
-          <PromoParams promoType={promoType} params={params} setParams={setParams} />
+          <PromoParams promoType={promoType} params={params} setParams={setParams} setIsValid={setFormIsValid} />
           <GeneralSelector
             value={expType}
             onChange={setExpType}

@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Positive;
 import lombok.NonNull;
 
 @Validated
-public record ProductIngredientCreateDTO(@Positive @NonNull Integer quantity, long productId, long ingredientId) {
+public record ProductIngredientCreateDTO(@Positive @NonNull Integer quantity, @NonNull long productId, @NonNull long ingredientId) {
     public ProductIngredient asProductIngredient(LongFunction<Product> getProduct,
             LongFunction<Ingredient> getIngredient) {
         return new ProductIngredient(new ProductIngredientPK(productId, ingredientId), getProduct.apply(productId),

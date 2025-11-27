@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions.model;
 
 import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
 
+import java.security.InvalidParameterException;
 import java.util.List;
 
 public class Discount implements PromotionsStrategy {
@@ -10,6 +11,9 @@ public class Discount implements PromotionsStrategy {
     public Discount(String params) {
         String numeric = params.replace("%", "").trim();
         this.value = Integer.parseInt(numeric);
+        if (value <= 0 || value > 100) {
+            throw new InvalidParameterException("Invalid discount value");
+        }
     }
 
     @Override

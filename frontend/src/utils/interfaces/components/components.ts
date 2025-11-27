@@ -1,3 +1,4 @@
+import { TypographyProps } from "@mui/material";
 import { Row } from "@tanstack/react-table";
 import React from "react";
 
@@ -163,6 +164,7 @@ export interface FilterDrawerProps {
 export interface DrawerTitleProps {
   onClose: () => void;
   title: string;
+  variant?: TypographyProps["variant"];
 }
 
 export interface PromotionModalProps {
