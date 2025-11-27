@@ -42,22 +42,41 @@ export const OrdersGestorPage = () => {
 
   const handleStatusChange = async (id: string, status: string) => {
     try {
-      const body: any = {};
-
-      if (status) body.status = status;
       const token = await getToken();
-      const response = await ordersService.editOrder(token, Number(id), body);
-      await handleResponse(response, (json) => json);
 
-      setData((prev) => prev.map((item) => (item.id === id ? { ...item, status: status } : item)));
+      let response;
+      switch (status) {
+        case "PROCESSING":
+          response = await ordersService.payOrder(token, id);
+          break;
+        case "READY":
+          response = await ordersService.markReady(token, id);
+          break;
+        case "COMPLETED":
+          response = await ordersService.completeOrder(token, id);
+          break;
+        case "CANCELED":
+          response = await ordersService.cancelOrder(token, id);
+          break;
+        default:
+          showSnackbar("Estado inválido", "error");
+          return;
+      }
+
+      const updated = await handleResponse(response, (json) => json as OrdersResponse);
+
+      setData((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status: updated.status } : item)),
+      );
     } catch (err) {
       showSnackbar(
         "No se pudo cambiar el estado del pedido",
         "error",
-        "Por favor, verifique los datos e intente nuevamente más tarde.",
+        "Por favor, verifique los datos e intente nuevamente.",
       );
     }
   };
+
 
   const handleDelete = (orderId: number) =>
     handleDeleteWithSnackbar(

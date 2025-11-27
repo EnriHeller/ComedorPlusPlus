@@ -64,4 +64,28 @@ class OrderRestController {
         return orderService.getReadyOrders(userId);
     }
 
+    // -----------------------
+    // Endpoints de States
+    // -----------------------
+
+    @PatchMapping("/{id}/pay")
+    public OrderDTO payOrder(@PathVariable Long id) throws ItemNotFoundException {
+        return orderService.payOrder(id);
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public OrderDTO cancelOrder(@PathVariable Long id) throws ItemNotFoundException {
+        return orderService.cancelOrder(id);
+    }
+
+    @PatchMapping("/{id}/mark-ready")
+    public OrderDTO markOrderReady(@PathVariable Long id) throws ItemNotFoundException {
+        return orderService.markOrderReady(id);
+    }
+
+    @PatchMapping("/{id}/complete")
+    public OrderDTO completeOrder(@PathVariable Long id) throws ItemNotFoundException {
+        return orderService.completeOrder(id);
+    }
+
 }

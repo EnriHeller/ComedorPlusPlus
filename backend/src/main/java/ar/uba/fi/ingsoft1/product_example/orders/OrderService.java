@@ -76,4 +76,48 @@ class OrderService {
                 .toList();
     }
 
+    // -----------------------
+    // Service de States
+    // -----------------------
+
+    public OrderDTO payOrder(Long id) throws ItemNotFoundException {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
+
+        // PENDING -> PROCESSING
+        order.pay();
+
+        return new OrderDTO(orderRepository.save(order));
+    }
+
+    public OrderDTO cancelOrder(Long id) throws ItemNotFoundException {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
+
+        // PENDING -> CANCELED
+        order.cancel();
+
+        return new OrderDTO(orderRepository.save(order));
+    }
+
+    public OrderDTO markOrderReady(Long id) throws ItemNotFoundException {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
+
+        // PROCESSING -> READY
+        order.markReady();
+
+        return new OrderDTO(orderRepository.save(order));
+    }
+
+    public OrderDTO completeOrder(Long id) throws ItemNotFoundException {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
+
+        // READY -> COMPLETED
+        order.markComplete();
+
+        return new OrderDTO(orderRepository.save(order));
+    }
+
 }

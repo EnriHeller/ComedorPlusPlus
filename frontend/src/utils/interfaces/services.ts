@@ -38,7 +38,7 @@ export interface OrdersResponse {
   id: string;
   name: string;
   price: number | null;
-  status: string;
+  status: "PENDING" | "PROCESSING" | "READY" | "COMPLETED" | "CANCELED";
   userId: number;
 }
 

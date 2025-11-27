@@ -1,12 +1,68 @@
 import { ColumnDef } from "@tanstack/react-table";
+import { Stack } from "@mui/material";
 
-import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
-import { SelectableCell } from "@/components/OptionsCell/OptionsCell.tsx";
+import { ActionsCell } from "@/components/ActionsCell/ActionsCell";
 import { OrderItemsButton } from "@/components/OrderItemsButton";
-import { getStatusStyles } from "@/styles/styles.ts";
-import { ORDER_STATUS } from "@/utils/constants/mappings.ts";
-import { shortName } from "@/utils/helpers/shortName.ts";
-import { OrdersResponse } from "@/utils/interfaces/services.ts";
+import { shortName } from "@/utils/helpers/shortName";
+import { OrdersResponse } from "@/utils/interfaces/services";
+import { GestorChip } from "@/components/GestorChip/GestorChip";
+import { getStatusChipStyle } from "@/utils/helpers/orderStatusStyle";
+import { GestorButton } from "@/components/ProductsGestorModule/GestorButton";
+
+const statusLabels: Record<string, string> = {
+  PENDING: "Pendiente de pago",
+  PROCESSING: "En preparación",
+  READY: "Listo para retirar",
+  COMPLETED: "Completado",
+  CANCELED: "Cancelado",
+};
+
+const StatusActions = ({
+  id,
+  status,
+  handleStatusChange,
+}: {
+  id: string;
+  status: string;
+  handleStatusChange: (id: string, status: string) => void;
+}) => {
+  switch (status) {
+    case "PENDING":
+      return (
+        <Stack direction="row" spacing={1}>
+          <GestorButton
+            text="Pagar"
+            onClick={() => handleStatusChange(id, "PROCESSING")}
+          />
+          <GestorButton
+            text="Cancelar"
+            color="error"
+            onClick={() => handleStatusChange(id, "CANCELED")}
+          />
+        </Stack>
+      );
+
+    case "PROCESSING":
+      return (
+        <GestorButton
+          text="Marcar listo"
+          onClick={() => handleStatusChange(id, "READY")}
+        />
+      );
+
+    case "READY":
+      return (
+        <GestorButton
+          text="Completar"
+          color="success"
+          onClick={() => handleStatusChange(id, "COMPLETED")}
+        />
+      );
+
+    default:
+      return null; // COMPLETED / CANCELED
+  }
+};
 
 export const getOrdersColumns = (
   handleStatusChange: (id: string, status: string) => void,
@@ -14,38 +70,58 @@ export const getOrdersColumns = (
   getToken: () => Promise<string>,
   handleResponse: (response: Response, parser: (json: any) => any) => Promise<any>,
 ): ColumnDef<OrdersResponse>[] => [
-  { accessorKey: "name", header: "User ID", cell: ({ row }) => <>{shortName(row.original.name, 11)}</> },
+  {
+    accessorKey: "name",
+    header: "User ID",
+    cell: ({ row }) => <>{shortName(row.original.name, 11)}</>,
+  },
+
   { accessorKey: "price", header: "Precio" },
+
+  /** ESTADO (solo chip) */
   {
     accessorKey: "status",
     header: "Estado",
     cell: ({ row }) => {
-      const currentStatusKey = row.original.status;
-      const currentLabel =
-        Object.values(ORDER_STATUS).find((s) => s.key === currentStatusKey)?.label ?? currentStatusKey;
+      const status = row.original.status;
+      const chipStyle = getStatusChipStyle(status);
 
-      return (
-        <SelectableCell
-          row={row}
-          options={Object.values(ORDER_STATUS)}
-          getStyles={getStatusStyles}
-          onSelect={handleStatusChange}
-          currentLabel={currentLabel}
-          valueKey="status"
-        />
-      );
+      return <GestorChip {...chipStyle} text={statusLabels[status]} />;
     },
   },
+
+  /** CAMBIAR ESTADO */
+  {
+    accessorKey: "changeState",
+    header: "Cambiar estado",
+    cell: ({ row }) => (
+      <StatusActions
+        id={row.original.id}
+        status={row.original.status}
+        handleStatusChange={handleStatusChange}
+      />
+    ),
+  },
+
+  /** PRODUCTOS */
   {
     accessorKey: "products",
     header: "Productos",
     cell: ({ row }) => (
-      <OrderItemsButton orderId={row.original.id} getToken={getToken} handleResponse={handleResponse} />
+      <OrderItemsButton
+        orderId={row.original.id}
+        getToken={getToken}
+        handleResponse={handleResponse}
+      />
     ),
   },
+
+  /** ELIMINAR */
   {
     accessorKey: "actions",
     header: "Acciones",
-    cell: ({ row }) => <ActionsCell row={row} handleDelete={handleDelete} />,
+    cell: ({ row }) => (
+      <ActionsCell row={row} handleDelete={handleDelete} />
+    ),
   },
 ];

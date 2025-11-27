@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import java.util.Optional;
 
@@ -23,6 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig;
+
+import ar.uba.fi.ingsoft1.product_example.common.exception.NotValidStateTransitionException;
 
 @WebMvcTest(controllers = OrderRestController.class)
 @Import({ SecurityConfig.class, JwtService.class })
@@ -75,22 +78,6 @@ class OrderRestControllerTest {
     }
 
     @Test
-    @WithMockUser
-    void updateOrderChangesStatusSuccessfully() throws Exception {
-        var updated = new OrderDTO(1L, "Pedido", 100.0, OrderStatus.PROCESSING, 5L);
-
-        when(orderService.updateOrder(eq(1L), any(OrderUpdateDTO.class)))
-                .thenReturn(Optional.of(updated));
-
-        mockMvc.perform(patch("/orders/1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":\"PROCESSING\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("PROCESSING"))
-                .andExpect(jsonPath("$.userId").value(5));
-    }
-
-    @Test
     @WithMockUser(roles = { "ADMIN" })
     void updateOrderStatusSuccessfully() throws Exception {
         long id = 1L;
@@ -118,4 +105,134 @@ class OrderRestControllerTest {
                         .content("{\"status\":\"PROCESSING\"}"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void payOrder_validTransition_returnsOk() throws Exception {
+
+        OrderDTO created = new OrderDTO(1L, "Test", 10.0, OrderStatus.PENDING, 1L);
+        when(orderService.createOrder(any())).thenReturn(created);
+
+        OrderDTO processing = new OrderDTO(1L, "Test", 10.0, OrderStatus.PROCESSING, 1L);
+        when(orderService.payOrder(1L)).thenReturn(processing);
+
+        mockMvc.perform(post("/orders")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(patch("/orders/1/pay").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PROCESSING"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void markReady_validTransition_returnsOk() throws Exception {
+
+        OrderDTO created = new OrderDTO(1L, "Test", 10.0, OrderStatus.PENDING, 1L);
+        when(orderService.createOrder(any())).thenReturn(created);
+
+        OrderDTO processing = new OrderDTO(1L, "Test", 10.0, OrderStatus.PROCESSING, 1L);
+        when(orderService.payOrder(1L)).thenReturn(processing);
+
+        OrderDTO ready = new OrderDTO(1L, "Test", 10.0, OrderStatus.READY, 1L);
+        when(orderService.markOrderReady(1L)).thenReturn(ready);
+
+        mockMvc.perform(post("/orders")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(patch("/orders/1/pay").with(csrf()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/orders/1/mark-ready").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("READY"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void complete_validTransition_returnsOk() throws Exception {
+
+        OrderDTO created = new OrderDTO(1L, "Test", 10.0, OrderStatus.PENDING, 1L);
+        when(orderService.createOrder(any())).thenReturn(created);
+
+        OrderDTO processing = new OrderDTO(1L, "Test", 10.0, OrderStatus.PROCESSING, 1L);
+        when(orderService.payOrder(1L)).thenReturn(processing);
+
+        OrderDTO ready = new OrderDTO(1L, "Test", 10.0, OrderStatus.READY, 1L);
+        when(orderService.markOrderReady(1L)).thenReturn(ready);
+
+        OrderDTO completed = new OrderDTO(1L, "Test", 10.0, OrderStatus.COMPLETED, 1L);
+        when(orderService.completeOrder(1L)).thenReturn(completed);
+
+        mockMvc.perform(post("/orders")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(patch("/orders/1/pay").with(csrf()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/orders/1/mark-ready").with(csrf()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/orders/1/complete").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void payOrder_invalidTransition_returnsBadRequest() throws Exception {
+
+        long id = 1L;
+
+        OrderDTO created = new OrderDTO(id, "Test", 10.0, OrderStatus.PENDING, 1L);
+        when(orderService.createOrder(any())).thenReturn(created);
+
+        OrderDTO processing = new OrderDTO(id, "Test", 10.0, OrderStatus.PROCESSING, 1L);
+        when(orderService.payOrder(id))
+                .thenReturn(processing)
+                .thenThrow(new NotValidStateTransitionException("Invalid transition"));
+
+        mockMvc.perform(post("/orders")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(patch("/orders/" + id + "/pay").with(csrf()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/orders/" + id + "/pay").with(csrf()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void cancelOrder_validTransition_returnsOk() throws Exception {
+
+        OrderDTO created = new OrderDTO(1L, "Test", 10.0, OrderStatus.PENDING, 1L);
+        when(orderService.createOrder(any())).thenReturn(created);
+
+        OrderDTO canceled = new OrderDTO(1L, "Test", 10.0, OrderStatus.CANCELED, 1L);
+        when(orderService.cancelOrder(1L)).thenReturn(canceled);
+
+        mockMvc.perform(post("/orders")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(patch("/orders/1/cancel").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELED"));
+    }
+
 }

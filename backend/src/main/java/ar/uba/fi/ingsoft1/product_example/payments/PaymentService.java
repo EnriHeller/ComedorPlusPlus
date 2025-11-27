@@ -39,13 +39,13 @@ public class PaymentService {
         // Si el pago fue aprobado y no es efectivo, actualizo estado de orden
         // Si es efectivo, la orden se actualiza cuando se confirma el pago manualmente
         if (payment.getStatus() == PaymentStatus.APPROVED && dto.type() != PaymentType.CASH) {
-            order.setStatus(OrderStatus.PROCESSING);
+            order.pay();
             orderRepository.save(order);
         }
 
         // Si el pago fue rechazado y no es efectivo
         if (payment.getStatus() == PaymentStatus.REJECTED && dto.type() != PaymentType.CASH) {
-            order.setStatus(OrderStatus.CANCELED);
+            order.cancel();
             orderRepository.save(order);
         }
 
@@ -64,7 +64,7 @@ public class PaymentService {
 
         if (approved) {
             Order order = payment.getOrder();
-            order.setStatus(OrderStatus.PROCESSING);
+            order.pay();
             orderRepository.save(order);
         }
 
