@@ -149,11 +149,27 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   };
 
   const handleOnClick = async () => {
-    // Validate required fields only when creating
     if (isCreate) {
       const isValid = validateRequiredFields(fields);
       if (!isValid) {
-        return; // Don't close modal if validation fails
+        return;
+      }
+    }
+    const numericPrice = Number(price);
+    if (isNaN(numericPrice) || numericPrice <= 0) {
+      fieldErrors.precio = true;
+      fieldHelperTexts.precio = "El precio debe ser mayor a 0";
+      showSnackbar("El precio debe ser mayor a 0", "error", "");
+      return;
+    }
+
+    if (type === ComponentType.PRODUCT && productType === "READY") {
+      const numericStock = Number(stock);
+      if (isNaN(numericStock) || numericStock <= 0) {
+        fieldErrors.stock = true;
+        fieldHelperTexts.stock = "El stock debe ser mayor a 0";
+        showSnackbar("El stock debe ser mayor a 0", "error", "");
+        return;
       }
     }
 

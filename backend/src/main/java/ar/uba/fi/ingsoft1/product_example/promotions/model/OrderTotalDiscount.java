@@ -9,10 +9,13 @@ public class OrderTotalDiscount implements PromotionsStrategy {
     private final double percentage;
 
     public OrderTotalDiscount(String params) {
-        // formato "4000,20"
         var parts = params.split(",");
         this.minAmount = Double.parseDouble(parts[0]);
         this.percentage = Double.parseDouble(parts[1]);
+
+        if (this.minAmount <= 0 ||  this.percentage <= 0 || this.percentage > 100) {
+            throw new IllegalArgumentException("Invalid parameters");
+        }
     }
 
     @Override
@@ -26,7 +29,6 @@ public class OrderTotalDiscount implements PromotionsStrategy {
         }
 
         double discountedTotal = total * (1 - percentage / 100.0);
-
 
         int totalItems = cartItems.stream().mapToInt(PricedItem::getQuantity).sum();
 

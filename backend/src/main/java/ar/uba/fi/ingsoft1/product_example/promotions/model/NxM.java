@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions.model;
 
 import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
 
+import java.security.InvalidParameterException;
 import java.util.List;
 
 public class NxM implements PromotionsStrategy {
@@ -12,6 +13,9 @@ public class NxM implements PromotionsStrategy {
         var values = params.split(",");
         this.n = Integer.parseInt(values[0]);
         this.m = Integer.parseInt(values[1]);
+        if (n < m || m <= 0 || n <= 0 || n == m) {
+            throw new InvalidParameterException("Invalid n or m");
+        }
     }
 
     @Override
