@@ -80,19 +80,19 @@ public class Order {
     // Métodos del Patron State
     // ------------------------------
 
-    public void pagar() {
+    public void pay() {
         this.state.toProcessing(this);
     }
 
-    public void cancelar() {
+    public void cancel() {
         this.state.cancel(this);
     }
 
-    public void marcarListo() {
+    public void markReady() {
         this.state.toReady(this);
     }
 
-    public void completar() {
+    public void markComplete() {
         this.state.toCompleted(this);
     }
 }

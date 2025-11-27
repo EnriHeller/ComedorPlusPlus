@@ -85,7 +85,7 @@ class OrderService {
                 .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
 
         // PENDING -> PROCESSING
-        order.pagar();
+        order.pay();
 
         return new OrderDTO(orderRepository.save(order));
     }
@@ -95,7 +95,7 @@ class OrderService {
                 .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
 
         // PENDING -> CANCELED
-        order.cancelar();
+        order.cancel();
 
         return new OrderDTO(orderRepository.save(order));
     }
@@ -105,7 +105,7 @@ class OrderService {
                 .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
 
         // PROCESSING -> READY
-        order.marcarListo();
+        order.markReady();
 
         return new OrderDTO(orderRepository.save(order));
     }
@@ -115,7 +115,7 @@ class OrderService {
                 .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
 
         // READY -> COMPLETED
-        order.completar();
+        order.markComplete();
 
         return new OrderDTO(orderRepository.save(order));
     }
