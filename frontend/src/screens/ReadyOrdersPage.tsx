@@ -13,7 +13,7 @@ import { PAGE_ROLES } from "@/utils/constants/UserRoles";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData";
 import { useUserId, useUserRole } from "@/utils/helpers/getRole";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper";
-import { OrdersResponse } from "@/utils/interfaces/services";
+import type { OrdersResponse } from "@/utils/interfaces/services/order";
 
 export const ReadyOrdersPage = () => {
   const [readyOrders, setReadyOrders] = useState<OrdersResponse[]>([]);

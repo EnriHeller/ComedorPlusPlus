@@ -1,7 +1,7 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
 
-class UserService extends Service {
+class UserManagementService extends Service {
   constructor() {
     super(BASE_API_URL || "", {});
   }
@@ -23,4 +23,4 @@ class UserService extends Service {
   }
 }
 
-export const userService = new UserService();
+export const userManagementService = new UserManagementService();

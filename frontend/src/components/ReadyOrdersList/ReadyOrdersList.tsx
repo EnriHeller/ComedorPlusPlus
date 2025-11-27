@@ -2,7 +2,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 
 import { OrderItemsButton } from "@/components/OrderItemsButton";
-import { OrdersResponse } from "@/utils/interfaces/services";
+import type { OrdersResponse } from "@/utils/interfaces/services/order";
 
 interface ReadyOrdersListProps {
   orders: OrdersResponse[];

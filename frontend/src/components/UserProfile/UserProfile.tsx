@@ -17,11 +17,11 @@ import { useEffect, useState } from "react";
 
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
-import { userService } from "@/services/usersService";
+import { userManagementService } from "@/services/userManagementService";
 import { useUserId } from "@/utils/helpers/getRole.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { compressImageToBase64 } from "@/utils/imageCompression";
-import { UserData } from "@/utils/interfaces/services.ts";
+import type { UserData } from "@/utils/interfaces/services/user";
 
 export const UserProfile = () => {
   const [isEditing, setIsEditing] = useState(false);
@@ -56,7 +56,7 @@ export const UserProfile = () => {
     }
     try {
       const token = await getToken();
-      const res = await userService.getUserById(token, String(id));
+      const res = await userManagementService.getUserById(token, String(id));
       const data = await handleResponse(res, (json) => json as UserData);
       setUserData(data);
     } catch (err) {
@@ -70,7 +70,7 @@ export const UserProfile = () => {
     }
     try {
       const token = await getToken();
-      const res = await userService.updateUser(token, String(id), editedData);
+      const res = await userManagementService.updateUser(token, String(id), editedData);
       await handleResponse(res, (json) => json as UserData);
     } catch (err) {
       showSnackbar("No se pudieron editar tus datos", "error", "Por favor, intente nuevamente más tarde.");

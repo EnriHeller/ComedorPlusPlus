@@ -1,6 +1,6 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
-import { ProductsReq } from "@/utils/interfaces/services.ts";
+import type { ProductsReq } from "@/utils/interfaces/services/product";
 
 class CombosService extends Service {
   constructor() {
@@ -44,9 +44,9 @@ class CombosService extends Service {
     return this.request("POST", `/combos-products/batch`, token, body);
   }
 
-    async addTag(token: string, id: string, idTag: string) {
-        return this.request("PATCH", `/combos/${id}/tags/${idTag}`, token);
-    }
+  async addTag(token: string, id: string, idTag: string) {
+    return this.request("PATCH", `/combos/${id}/tags/${idTag}`, token);
+  }
 }
 
 export const combosService = new CombosService();

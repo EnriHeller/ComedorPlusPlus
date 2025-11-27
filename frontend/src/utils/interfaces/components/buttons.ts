@@ -2,7 +2,7 @@ import { CSSProperties } from "react";
 
 import { SnackType } from "@/utils/interfaces/components/components.ts";
 import { IconName } from "@/utils/interfaces/components/icons.ts";
-import { CartRes } from "@/utils/interfaces/services.ts";
+import type { CartRes } from "@/utils/interfaces/services/cart";
 
 export interface AsideButtonProps {
   iconName: string;

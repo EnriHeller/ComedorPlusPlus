@@ -17,7 +17,7 @@ import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { Ingredient } from "@/utils/interfaces/components/cards.ts";
-import { IngredientsResponse } from "@/utils/interfaces/services";
+import type { IngredientsResponse } from "@/utils/interfaces/services/ingredient";
 
 export const IngredientsPage = () => {
   const [selectedIngredient, setSelectedIngredient] = useState<Ingredient>();

@@ -4,7 +4,7 @@ import React from "react";
 import { LoginRequest } from "@/models/Login.ts";
 import { ModalType } from "@/utils/constants/mappings.ts";
 import { IconName } from "@/utils/interfaces/components/icons.ts";
-import { IngredientsResponse, ProductsResponse, PromotionRes, TagResponse } from "@/utils/interfaces/services.ts";
+import type { IngredientsResponse, ProductsResponse, PromotionRes, TagResponse } from "@/utils/interfaces/services";
 
 export interface SearchBarProps {
   placeholder?: string;

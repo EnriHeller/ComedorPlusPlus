@@ -13,7 +13,7 @@ import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
 import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { OrdersResponse } from "@/utils/interfaces/services";
+import type { OrdersResponse } from "@/utils/interfaces/services/order";
 
 export const OrdersGestorPage = () => {
   const [data, setData] = useState<OrdersResponse[]>([]);
@@ -65,9 +65,7 @@ export const OrdersGestorPage = () => {
 
       const updated = await handleResponse(response, (json) => json as OrdersResponse);
 
-      setData((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, status: updated.status } : item)),
-      );
+      setData((prev) => prev.map((item) => (item.id === id ? { ...item, status: updated.status } : item)));
     } catch (err) {
       showSnackbar(
         "No se pudo cambiar el estado del pedido",
@@ -76,7 +74,6 @@ export const OrdersGestorPage = () => {
       );
     }
   };
-
 
   const handleDelete = (orderId: number) =>
     handleDeleteWithSnackbar(

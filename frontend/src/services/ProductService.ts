@@ -1,6 +1,6 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
-import { ProductsReq } from "@/utils/interfaces/services.ts";
+import type { ProductsReq } from "@/utils/interfaces/services/product";
 
 class ProductService extends Service {
   constructor() {
@@ -24,7 +24,7 @@ class ProductService extends Service {
   }
 
   async addTag(token: string, id: string, idTag: string) {
-      return this.request("PATCH", `/products/${id}/tags/${idTag}`, token);
+    return this.request("PATCH", `/products/${id}/tags/${idTag}`, token);
   }
 }
 

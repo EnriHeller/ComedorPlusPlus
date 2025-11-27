@@ -2,8 +2,15 @@ import { useMutation } from "@tanstack/react-query";
 import { jwtDecode } from "jwt-decode";
 
 import { BASE_API_URL } from "@/config/app-query-client";
-import { AuthResponseSchema, AuthResponseWithRole, LoginRequest, SignupRequest } from "@/models/Login";
+import { AuthResponseSchema } from "@/models/Login";
 import { useToken } from "@/services/TokenContext";
+import type {
+  AuthResponseWithRole,
+  LoginRequest,
+  RefreshTokenRequest,
+  SignupRequest,
+  SignupResponse,
+} from "@/utils/interfaces/services/auth";
 
 export function useLogin() {
   const [, setToken] = useToken();
@@ -27,7 +34,7 @@ export function useRefresh() {
 
       try {
         const refreshToken = tokenState.tokens.refreshToken;
-        const tokenPromise = auth("PUT", "/sessions", { refreshToken });
+        const tokenPromise = auth("PUT", "/sessions", { refreshToken } satisfies RefreshTokenRequest);
         setToken({ state: "REFRESHING", tokenPromise });
         setToken({ state: "LOGGED_IN", tokens: await tokenPromise });
       } catch (err) {
@@ -41,7 +48,7 @@ export function useRefresh() {
 export function useSignup() {
   // NO seteamos el token automáticamente
   return useMutation({
-    mutationFn: async (req: SignupRequest) => {
+    mutationFn: async (req: SignupRequest): Promise<SignupResponse> => {
       const response = await fetch(BASE_API_URL + "/users", {
         method: "POST",
         headers: {
@@ -79,11 +86,11 @@ async function auth(method: "PUT" | "POST", endpoint: string, data: object): Pro
 
   const tokens = AuthResponseSchema.parse(await response.json());
 
-  const decoded = jwtDecode<{ role: string, id: number }>(tokens.accessToken);
+  const decoded = jwtDecode<{ role: string; id: number }>(tokens.accessToken);
 
   return {
     ...tokens,
     role: decoded.role,
-    id: decoded.id
+    id: decoded.id,
   };
 }

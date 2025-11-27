@@ -15,7 +15,7 @@ import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
 import { useUserRole } from "@/utils/helpers/getRole.ts";
 import { handleDeleteWithSnackbar } from "@/utils/helpers/handlers.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { PromotionRes } from "@/utils/interfaces/services.ts";
+import type { PromotionRes } from "@/utils/interfaces/services/promotion";
 
 export const PromotionsPage = () => {
   const [data, setData] = useState<PromotionRes[]>([]);

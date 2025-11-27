@@ -6,7 +6,7 @@ import { CancelOrderModal } from "@/components/MyOrdersList/CancelOrderModal";
 import { OrderItemsButton } from "@/components/OrderItemsButton";
 import { getStatusStyles } from "@/styles/styles";
 import { ORDER_STATUS } from "@/utils/constants/mappings";
-import { OrdersResponse } from "@/utils/interfaces/services";
+import type { OrdersResponse } from "@/utils/interfaces/services/order";
 
 interface MyOrdersListProps {
   orders: OrdersResponse[];
@@ -41,7 +41,6 @@ export const MyOrdersList = ({ orders, onCancelOrder, getToken, handleResponse }
 
   // Invierto el orden para que el último pedido aparezca primero
   const reversedOrders = [...filteredOrders].reverse();
-
 
   if (filteredOrders.length === 0) {
     return null;

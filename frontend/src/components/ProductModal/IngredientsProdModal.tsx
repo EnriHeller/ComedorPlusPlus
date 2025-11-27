@@ -1,6 +1,6 @@
 import { GenericListModal } from "@/components/ProductModal/GenericList.tsx";
 import { ingredientsService } from "@/services/IngredientService";
-import { ProductIngredientResponse } from "@/utils/interfaces/services";
+import type { ProductIngredientResponse } from "@/utils/interfaces/services/product";
 
 export const IngredientsProdModal = (props: any) => (
   <GenericListModal<ProductIngredientResponse>

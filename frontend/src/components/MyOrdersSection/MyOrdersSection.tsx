@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 
 import { MyOrdersList } from "@/components/MyOrdersList";
-import { OrdersResponse } from "@/utils/interfaces/services";
+import type { OrdersResponse } from "@/utils/interfaces/services/order";
 
 interface MyOrdersSectionProps {
   orders: OrdersResponse[];

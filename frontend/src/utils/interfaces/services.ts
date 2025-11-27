@@ -1,5 +1,61 @@
 import { ExpType, ItemType, PromoType } from "@/utils/constants/mappings.ts";
 
+// ============================================
+// AUTH INTERFACES
+// ============================================
+
+export interface AuthFormData {
+  email: string;
+  password: string;
+
+  repeatPassword?: string;
+  nombre?: string;
+  apellido?: string;
+  edad?: string;
+  genero?: string;
+  domicilio?: string;
+  foto?: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface SignupRequest {
+  username: string;
+  surname: string;
+  email: string;
+  password: string;
+  age?: number | null;
+  gender?: string | null;
+  address?: string | null;
+  photo?: string | null;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface AuthResponseWithRole extends AuthResponse {
+  role: string;
+  id: number;
+}
+
+export interface RefreshTokenRequest {
+  refreshToken: string;
+}
+
+export interface SignupResponse {
+  success: boolean;
+  message: string;
+}
+
+// ============================================
+// PRODUCT INTERFACES
+// ============================================
+
 export interface ProductsResponse {
   id: number;
   name: string;
@@ -23,6 +79,10 @@ export interface ProductsReq {
   brandId?: number;
 }
 
+// ============================================
+// INGREDIENT INTERFACES
+// ============================================
+
 export interface IngredientsResponse {
   id: string;
   name: string;
@@ -33,6 +93,10 @@ export interface IngredientsReq {
   name: string;
   quantity: number | null;
 }
+
+// ============================================
+// ORDER INTERFACES
+// ============================================
 
 export interface OrdersResponse {
   id: string;
@@ -49,8 +113,8 @@ export interface OrderCreateRequest {
 }
 
 export interface OrdersCreate {
-    name: string;
-    price: number | null;
+  name: string;
+  price: number | null;
 }
 
 export interface OrdersReq {
@@ -65,6 +129,10 @@ export interface OrdersReq {
   }[];
 }
 
+// ============================================
+// USER INTERFACES
+// ============================================
+
 export interface UserData {
   username?: string;
   surname?: string;
@@ -74,6 +142,17 @@ export interface UserData {
   gender?: string;
   address?: string;
 }
+
+export interface UsersResponse {
+  id: string;
+  username: string;
+  surname: string;
+  role: string;
+}
+
+// ============================================
+// COMBO INTERFACES
+// ============================================
 
 export interface ComboProductsResponse {
   comboId: number;
@@ -89,25 +168,9 @@ export interface ProductIngredientResponse {
   ingredientName: string;
 }
 
-export interface AuthFormData {
-  email: string;
-  password: string;
-
-  repeatPassword?: string;
-  nombre?: string;
-  apellido?: string;
-  edad?: string;
-  genero?: string;
-  domicilio?: string;
-  foto?: string;
-}
-
-export interface UsersResponse {
-  id: string;
-  username: string;
-  surname: string;
-  role: string;
-}
+// ============================================
+// CART INTERFACES
+// ============================================
 
 export interface CartProductItem {
   id: number;
@@ -148,10 +211,18 @@ export interface CartComboItemCreateReq {
   quantity: number;
 }
 
+// ============================================
+// TAG INTERFACES
+// ============================================
+
 export interface TagResponse {
   id: string;
   name: string;
 }
+
+// ============================================
+// PROMOTION INTERFACES
+// ============================================
 
 export interface PromotionReq {
   name: string;
@@ -209,17 +280,17 @@ export interface CartRes {
 }
 
 export interface OrderProductCreate {
-    quantity: number,
-    productId: string,
+  quantity: number;
+  productId: string;
 }
 
 export interface OrderComboCreate {
-    quantity: number,
-    comboId: string,
+  quantity: number;
+  comboId: string;
 }
 
 export interface OrderItem {
-    itemId: string,
-    quantity: number,
-    name: string
+  itemId: string;
+  quantity: number;
+  name: string;
 }

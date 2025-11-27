@@ -1,8 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { Dispatch, useCallback, useContext, useState } from "react";
 
-import { AuthResponseWithRole, AuthRoleSchema } from "@/models/Login";
-import { useRefresh } from "@/services/UserServices";
+import { AuthRoleSchema } from "@/models/Login";
+import { useRefresh } from "@/services/authService";
+import type { AuthResponseWithRole } from "@/utils/interfaces/services/auth";
 
 const TOKEN_STORAGE_KEY = "tokens";
 

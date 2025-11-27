@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { useLocation } from "wouter";
 
 import { AuthForm, AuthToggleSection, ErrorMessage } from "@/components/Auth";
-import { useLogin, useSignup } from "@/services/UserServices";
+import { useLogin, useSignup } from "@/services/authService";
 import "@/styles/AuthPage.css";
 import { compressImageToBase64 } from "@/utils/imageCompression";
-import { AuthFormData } from "@/utils/interfaces/services.ts";
+import type { AuthFormData } from "@/utils/interfaces/services/auth";
 
 const LOGIN_FIELDS = [
   { name: "email", type: "email", placeholder: "Correo electrónico", required: true },
@@ -75,7 +75,7 @@ export function AuthPage() {
   const handleInputFocus = () => {
     if (!formTouched) {
       setFormTouched(true);
-      // Validate fields based on current form
+      // Validar fields segun el formulario que haya tocado
       const fieldsToValidate = isSignUp ? SIGNUP_FIELDS : LOGIN_FIELDS;
       validateAllFields(fieldsToValidate);
     }
@@ -83,7 +83,7 @@ export function AuthPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-    // Clear field error when user starts typing
+    // limpio campo de error cuando arranca escribir el usuario
     if (fieldErrors[e.target.name]) {
       setFieldErrors((prev) => ({ ...prev, [e.target.name]: "" }));
     }

@@ -1,6 +1,6 @@
 import { Alert, Button, Divider, Paper, Stack, Typography } from "@mui/material";
 
-import { CartRes } from "@/utils/interfaces/services";
+import type { CartRes } from "@/utils/interfaces/services/cart";
 
 interface OrderSummaryProps {
   cart: CartRes | undefined;

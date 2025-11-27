@@ -6,13 +6,13 @@ import { GestorModule } from "@/components/ProductsGestorModule/ProductsGestorMo
 import { ProtectedRoute } from "@/components/ProtectedStack/ProtectedStack.tsx";
 import CustomSnackbar from "@/components/SnackbarConfigs/SnackbarConfigs.tsx";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
-import { userService } from "@/services/usersService.ts";
+import { userManagementService } from "@/services/userManagementService.ts";
 import { getEmployeesColumns } from "@/utils/columns/employeesColumns.tsx";
 import { PAGE_ROLES } from "@/utils/constants/UserRoles.ts";
 import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
 import { useUserId, useUserRole } from "@/utils/helpers/getRole.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { UsersResponse } from "@/utils/interfaces/services.ts";
+import type { UsersResponse } from "@/utils/interfaces/services/user";
 
 export const EmployeesPage = () => {
   const handleResponse = useHandleResponse();
@@ -25,7 +25,7 @@ export const EmployeesPage = () => {
     fetchDataWithSnackbar<UsersResponse>(
       getToken,
       handleResponse,
-      (token) => userService.getUsers(token),
+      (token) => userManagementService.getUsers(token),
       (users) => setData(users.filter((user) => String(user.id) !== String(userId))),
       showSnackbar,
       "No se pudieron obtener los usuarios",
@@ -34,7 +34,7 @@ export const EmployeesPage = () => {
   const handleRoleChange = async (id: string, role: string) => {
     try {
       const token = await getToken();
-      await userService.updateUserRole(token, id, role);
+      await userManagementService.updateUserRole(token, id, role);
       await fetchData();
     } catch {
       showSnackbar(

@@ -1,6 +1,11 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
-import { OrderComboCreate, OrderCreateRequest, OrderProductCreate, OrdersReq } from "@/utils/interfaces/services";
+import type {
+  OrderComboCreate,
+  OrderCreateRequest,
+  OrderProductCreate,
+  OrdersReq,
+} from "@/utils/interfaces/services/order";
 
 class OrderService extends Service {
   constructor() {

@@ -1,6 +1,6 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
-import { IngredientsReq, IngredientsResponse } from "@/utils/interfaces/services";
+import type { IngredientsReq, IngredientsResponse } from "@/utils/interfaces/services/ingredient";
 
 class IngredientService extends Service {
   constructor() {

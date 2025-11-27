@@ -3,7 +3,7 @@ import { useState } from "react";
 import { GenericTableModal } from "@/components/GenericModalListing";
 import { GestorButton } from "@/components/ProductsGestorModule/GestorButton";
 import { ordersService } from "@/services/OrderService";
-import { OrderItem } from "@/utils/interfaces/services";
+import type { OrderItem } from "@/utils/interfaces/services/order";
 
 interface OrderItemsButtonProps {
   orderId: string;

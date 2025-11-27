@@ -1,6 +1,6 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
-import {PromotionReq} from "@/utils/interfaces/services";
+import type { PromotionReq } from "@/utils/interfaces/services/promotion";
 
 class PromotionService extends Service {
   constructor() {
@@ -12,7 +12,7 @@ class PromotionService extends Service {
   }
 
   async createPromotion(token: string, promo: PromotionReq) {
-      return this.request("POST", "/promotions", token, promo);
+    return this.request("POST", "/promotions", token, promo);
   }
 
   async deletePromotion(token: string, id: string) {

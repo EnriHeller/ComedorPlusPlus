@@ -1,6 +1,6 @@
 import { BASE_API_URL } from "@/config/app-query-client.ts";
 import Service from "@/services/baseService.ts";
-import { CartCombo, CartProduct } from "@/utils/interfaces/services.ts";
+import type { CartCombo, CartProduct } from "@/utils/interfaces/services/cart";
 
 class CartService extends Service {
   constructor() {
