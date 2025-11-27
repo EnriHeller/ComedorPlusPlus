@@ -48,6 +48,7 @@ class PaymentServiceTest {
         Order order = new Order();
         order.setId(10L);
         order.setStatus(OrderStatus.PENDING);
+        order.rebuildState();
 
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
@@ -86,6 +87,8 @@ class PaymentServiceTest {
 
         Order order = new Order();
         order.setId(10L);
+        order.setStatus(OrderStatus.PENDING);
+        order.rebuildState();
 
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
@@ -114,6 +117,7 @@ class PaymentServiceTest {
         Order order = new Order();
         order.setId(10L);
         order.setStatus(OrderStatus.PENDING);
+        order.rebuildState();
 
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(context.getBean("cashPaymentStrategy")).thenReturn(cardPaymentStrategy);
@@ -151,6 +155,7 @@ class PaymentServiceTest {
 
         Order order = new Order();
         order.setStatus(OrderStatus.PENDING);
+        order.rebuildState();
 
         Payment payment = new Payment(order, 50.0);
         payment.setId(1L);
