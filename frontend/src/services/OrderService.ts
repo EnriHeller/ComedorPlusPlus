@@ -62,8 +62,20 @@ class OrderService extends Service {
     return this.request("GET", `/orders?name=${userId}`, token);
   }
 
+  async payOrder(token: string, orderId: string) {
+    return this.request("PATCH", `/orders/${orderId}/pay`, token);
+  }
+
   async cancelOrder(token: string, orderId: string) {
-    return this.request("PATCH", `/orders/${orderId}`, token, { status: "CANCELED" });
+    return this.request("PATCH", `/orders/${orderId}/cancel`, token);
+  }
+
+  async markReady(token: string, orderId: string) {
+    return this.request("PATCH", `/orders/${orderId}/mark-ready`, token);
+  }
+
+  async completeOrder(token: string, orderId: string) {
+    return this.request("PATCH", `/orders/${orderId}/complete`, token);
   }
 }
 
