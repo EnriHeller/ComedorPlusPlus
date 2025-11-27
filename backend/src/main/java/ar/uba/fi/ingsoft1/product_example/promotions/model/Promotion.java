@@ -83,6 +83,8 @@ public class Promotion {
                 return new NxM(params);
             case GIFT:
                 return new FreeItem(params);
+            case ORDER_TOTAL_DISCOUNT:
+                return new OrderTotalDiscount(params);
             default:
                 throw new IllegalStateException("Unknown promotion type: " + type);
         }

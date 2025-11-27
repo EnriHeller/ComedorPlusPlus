@@ -117,7 +117,39 @@ export const PromoParams = ({ promoType, params, setParams }: PromoParamsProps) 
         </Stack>
       );
 
-    default:
+      case PromoType.ORDER_TOTAL_DISCOUNT:
+          return (
+              <Stack gap={2}>
+                  <TextField
+                      label="Monto mínimo ($)"
+                      value={params.minAmount || ""}
+                      onChange={(e) => {
+                          const val = e.target.value;
+                          if (/^\d*$/.test(val)) {
+                              setParams({ ...params, minAmount: val });
+                          }
+                      }}
+                      sx={textFieldStyles}
+                  />
+
+                  <TextField
+                      label="Porcentaje de descuento (%)"
+                      value={params.percentage || ""}
+                      onChange={(e) => {
+                          const val = e.target.value;
+                          if (/^\d*$/.test(val)) {
+                              setParams({ ...params, percentage: val });
+                          }
+                      }}
+                      sx={textFieldStyles}
+                  />
+              </Stack>
+          );
+
+
+
+
+      default:
       return null;
   }
 };
