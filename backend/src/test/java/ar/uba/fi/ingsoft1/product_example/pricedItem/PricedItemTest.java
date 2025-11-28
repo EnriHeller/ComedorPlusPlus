@@ -49,6 +49,8 @@ class PricedItemTest {
         @Override public Long getId() { return id; }
         @Override public Item getEntity() { return entity; }
         @Override public Integer getQuantity() { return qty; }
+        @Override public int countIngredients(Long id) {return 0; }
+        @Override public int countProducts(Long id) {return 0; }
     }
 
     @Test

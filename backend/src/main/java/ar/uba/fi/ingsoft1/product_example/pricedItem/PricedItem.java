@@ -14,6 +14,8 @@ public interface PricedItem {
     Long getId();
     PricedEntity getEntity();
     Integer getQuantity();
+    int countProducts(Long productId);
+    int countIngredients(Long ingredientId);
 
     default Double getSubtotal() {
         PricedEntity entity = getEntity();

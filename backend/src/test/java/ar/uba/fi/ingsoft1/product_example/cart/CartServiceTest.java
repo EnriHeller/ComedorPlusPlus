@@ -17,6 +17,7 @@ import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItemUpdateD
 import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import ar.uba.fi.ingsoft1.product_example.products.ProductCreateDTO;
@@ -54,6 +55,7 @@ public class CartServiceTest {
     private CartProductItemRepository cartProductItemRepository;
     private CartComboItemRepository cartComboItemRepository;
     private PromotionService promotionService;
+    private IngredientRepository ingredientRepository;
 
     @BeforeEach
     void setup() {
@@ -64,9 +66,8 @@ public class CartServiceTest {
         cartProductItemRepository = mock(CartProductItemRepository.class);
         cartComboItemRepository = mock(CartComboItemRepository.class);
         promotionService = mock(PromotionService.class);
-
-        cartService = new CartService(cartRepository, userRepository, productRepository, comboRepository, cartProductItemRepository, cartComboItemRepository, promotionService);
-
+        ingredientRepository = mock(IngredientRepository.class);
+        cartService = new CartService(cartRepository, userRepository, productRepository, comboRepository, cartProductItemRepository, cartComboItemRepository, promotionService, ingredientRepository);
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         validator = factory.getValidator();
     }

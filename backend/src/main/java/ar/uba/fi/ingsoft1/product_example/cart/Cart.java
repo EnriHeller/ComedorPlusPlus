@@ -64,10 +64,16 @@ public class Cart {
         productItems.clear();
         comboItems.clear();
     }
-    public long countItemsOf(PricedEntity target) {
+
+    public int countProducts(Long productId) {
         return Stream.concat(productItems.stream(), comboItems.stream())
-                .filter(item -> item.getEntity().equals(target))
-                .mapToLong(PricedItem::getQuantity)
+                .mapToInt(item -> item.countProducts(productId))
+                .sum();
+    }
+
+    public int countIngredients(Long ingredientId) {
+        return Stream.concat(productItems.stream(), comboItems.stream())
+                .mapToInt(item -> item.countIngredients(ingredientId))
                 .sum();
     }
 
