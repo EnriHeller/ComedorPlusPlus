@@ -273,9 +273,23 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
               label={"Categoría"}
               withCreation={true}
               onCreateOption={async (newName) => {
-                const token = await getToken();
-                await tagsService.createTag(token, newName);
-                fetchTags();
+                try {
+                  const token = await getToken();
+                  const res = await tagsService.createTag(token, newName);
+                  if (res.ok) {
+                    const newTag = await res.json();
+                    await fetchTags();
+                    setSelectedTag(newTag);
+                    showSnackbar(`Categoría "${newName}" creada exitosamente`, "success", "");
+                  } else {
+                    const errorData = await res.json().catch(() => ({}));
+                    console.error("Error al crear tag:", errorData);
+                    showSnackbar("No se pudo crear la categoría", "error", "Intente nuevamente");
+                  }
+                } catch (error) {
+                  console.error("Error al crear tag:", error);
+                  showSnackbar("Error al crear la categoría", "error", "Intente nuevamente");
+                }
               }}
             />
           )}
