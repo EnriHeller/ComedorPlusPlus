@@ -4,15 +4,16 @@ Sistema integral para la gestión de un comedor universitario que permite la adm
 
 ## 📋 Índice
 
-- [Características del Sistema](#-características-del-sistema)
-- [Objetivos y Alcance](#-objetivos-y-alcance)
-- [Arquitectura](#-arquitectura)
-- [Diseño del Sistema](#-diseño-del-sistema)
-- [Principios de Diseño](#-principios-de-diseño)
-- [Atributos de Calidad](#-atributos-de-calidad)
-- [Estructura del Proyecto](#-estructura-del-proyecto)
-- [Instalación y Ejecución](#-instalación-y-ejecución)
-- [Tecnologías Utilizadas](#-tecnologías-utilizadas)
+- [Características del Sistema](#características-del-sistema)
+- [Objetivos y Alcance](#objetivos-y-alcance)
+- [Arquitectura](#arquitectura)
+- [Diseño del Sistema](#diseño-del-sistema)
+- [Principios de Diseño](#principios-de-diseño)
+- [Atributos de Calidad](#atributos-de-calidad)
+- [Estructura del Proyecto](#estructura-del-proyecto)
+- [Instalación y Ejecución](#instalación-y-ejecución)
+- [Tecnologías Utilizadas](#tecnologías-utilizadas)
+- [Oportunidades de Mejora](#oportunidades-de-mejora)
 
 ## Características del Sistema
 
@@ -83,47 +84,49 @@ Sistema integral para la gestión de un comedor universitario que permite la adm
 
 El sistema sigue una **arquitectura de tres capas (3-tier)** con separación clara de responsabilidades:
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         FRONTEND                             │
-│  (React + TypeScript + Material-UI)                         │
-│  - Presentación                                              │
-│  - Lógica de UI                                              │
-│  - Gestión de estado del cliente                            │
-└─────────────────┬───────────────────────────────────────────┘
-                  │ HTTP/REST + JWT
-                  │
-┌─────────────────▼───────────────────────────────────────────┐
-│                         BACKEND                              │
-│  (Spring Boot + Java 21)                                    │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │ Capa de Controladores (REST API)                     │  │
-│  │ - Endpoints RESTful                                  │  │
-│  │ - Validación de entrada                              │  │
-│  │ - Autenticación/Autorización                         │  │
-│  └─────────────────┬────────────────────────────────────┘  │
-│                    │                                         │
-│  ┌─────────────────▼────────────────────────────────────┐  │
-│  │ Capa de Servicios (Lógica de Negocio)               │  │
-│  │ - Reglas de negocio                                  │  │
-│  │ - Coordinación de operaciones                        │  │
-│  │ - Transformación de DTOs                             │  │
-│  └─────────────────┬────────────────────────────────────┘  │
-│                    │                                         │
-│  ┌─────────────────▼────────────────────────────────────┐  │
-│  │ Capa de Persistencia (Repositorios)                  │  │
-│  │ - Acceso a datos (Spring Data JPA)                   │  │
-│  │ - Mapeo objeto-relacional                            │  │
-│  └─────────────────┬────────────────────────────────────┘  │
-└────────────────────┼────────────────────────────────────────┘
-                     │ JDBC
-┌────────────────────▼────────────────────────────────────────┐
-│                    BASE DE DATOS                             │
-│  (PostgreSQL en producción / H2 en desarrollo)              │
-│  - Persistencia de datos                                    │
-│  - Integridad referencial                                   │
-└─────────────────────────────────────────────────────────────┘
-```
+![Arquitectura General del Sistema](docs/diagrama1.jpg)
+
+#### Explicación de las Capas Arquitectónicas
+
+El diagrama muestra una arquitectura de tres capas con separación clara de responsabilidades. A continuación, se explica cada capa y sus componentes principales, incluyendo el propósito de cada uno y ejemplos concretos del proyecto.
+
+##### Frontend (React + TypeScript + Material-UI)
+
+Esta capa maneja la presentación y la interacción del usuario, ejecutándose en el navegador del cliente.
+
+- **Presentación**: Renderiza la interfaz de usuario y gestiona la experiencia visual. Incluye componentes UI, estilos y navegación. Ejemplo: Componentes en `frontend/src/components/` como `AuthToggleSection.tsx` renderizan formularios usando Material-UI.
+- **Lógica de UI**: Maneja eventos del usuario (clics, formularios) y actualiza la interfaz. Ejemplo: En `AuthPage.tsx`, `handleSignup` valida formularios y llama a mutaciones de React Query.
+- **Gestión de estado del cliente**: Mantiene datos temporales del usuario sin persistencia en servidor. Ejemplo: `TokenContext.tsx` usa Context API para gestionar tokens JWT tras login.
+
+##### Backend (Spring Boot + Java 21)
+
+Esta capa procesa las solicitudes del frontend, ejecuta la lógica de negocio y coordina el acceso a datos. Está dividida en subcapas para mayor modularidad.
+
+###### Capa de Controladores (REST API)
+
+- **Endpoints RESTful**: Definen rutas HTTP que exponen la funcionalidad. Ejemplo: `UserRestController.java` define `POST /users` para registro.
+- **Validación de entrada**: Verifica datos del request. Ejemplo: Anotaciones `@Valid` en `UserCreateDTO.java` para validar emails.
+- **Autenticación/Autorización**: Verifica identidad y permisos. Ejemplo: Spring Security filtra requests con JWT para acceso a `/admin/users`.
+
+###### Capa de Servicios (Lógica de Negocio)
+
+- **Reglas de negocio**: Implementa lógica específica del dominio. Ejemplo: `UserService.java` valida "email único" al registrar usuarios.
+- **Coordinación de operaciones**: Orquesta llamadas entre servicios. Ejemplo: `OrderService.java` coordina creación de pedidos llamando a `CartService.java` y estrategias de pago.
+- **Transformación de DTOs**: Convierte entre entidades y objetos de transferencia. Ejemplo: `UserService.java` mapea `User` a `UserDTO.java`, excluyendo passwords.
+
+###### Capa de Persistencia (Repositorios)
+
+- **Acceso a datos (Spring Data JPA)**: Ejecuta consultas CRUD. Ejemplo: `UserRepository.java` proporciona métodos como `findByEmail()`.
+- **Mapeo objeto-relacional**: Traduce objetos Java a tablas de BD. Ejemplo: `User.java` usa anotaciones JPA como `@Entity` para mapear relaciones.
+
+##### Base de Datos (PostgreSQL en producción / H2 en desarrollo)
+
+Esta capa persiste datos de forma duradera y asegura integridad.
+
+- **Persistencia de datos**: Almacena entidades del dominio. Ejemplo: Tabla `users` en PostgreSQL almacena datos de `User.java`.
+- **Integridad referencial**: Mantiene consistencia mediante claves foráneas. Ejemplo: Foreign key en `orders` referencia `users.id`.
+
+Esta arquitectura promueve mantenibilidad, escalabilidad y testabilidad al separar responsabilidades claramente entre capas.
 
 ### Arquitectura del Frontend
 
@@ -381,7 +384,6 @@ Dependencia de abstracciones, no de implementaciones:
 
 - **Diseño responsive**: Material-UI con breakpoints
 - **Feedback inmediato**: Snackbars para operaciones exitosas/fallidas
-- **Carga progresiva**: Skeletons durante fetching
 - **Navegación intuitiva**: Breadcrumbs y menú lateral
 
 ### 5. **Testabilidad**
@@ -535,6 +537,36 @@ Consultar los README específicos de cada subproyecto para más detalles.
 - [Documentación del Backend](./backend/README.md)
 - [Arquitectura del Frontend](./docs/frontend-architecture.md)
 - [Cambios Realizados](./apunte/cambios.md)
+
+## Oportunidades de Mejora
+
+### Patrones de Diseño Aplicables
+
+#### Composite Pattern
+
+Permitiría estructuras de menú recursivas (combos dentro de combos), facilitando cálculos de precio y promociones en múltiples niveles.
+
+#### Factory Method Pattern
+
+Centralizar la creación de DTOs en factories especializadas reduciría duplicación en servicios y facilitaría diferentes contextos de transformación (admin vs cliente).
+
+#### Visitor Pattern
+
+Separaría operaciones de validación, cálculo de precios y exportación de las entidades, permitiendo agregar nuevas funcionalidades sin modificar el modelo de dominio.
+
+#### Observer Pattern
+
+Notificaciones automáticas de cambios de estado de pedidos vía email, websockets o logs, desacoplando la lógica de notificaciones del dominio.
+
+#### Builder Pattern
+
+Construcción fluida de queries complejas y requests HTTP, mejorando legibilidad y validación de parámetros.
+
+### Mejoras de Modularización
+
+- **Servicios especializados**: Separar `OrderService` en `OrderStateManager`, `OrderPricingService` y `OrderCoordinator` para mayor cohesión
+- **Hooks composables**: Abstraer lógica de fetching en hooks genéricos reutilizables en el frontend
+- **Organización de promociones**: Dividir paquete de promociones en submódulos (strategies, validators, calculators)
 
 ## Contexto Académico
 
