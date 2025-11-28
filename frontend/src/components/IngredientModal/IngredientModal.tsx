@@ -83,8 +83,8 @@ export const IngredientModal: FC<IngredientModalProps> = ({
     const qty = Number(quantity);
     if (isNaN(qty) || qty < 0) {
       fieldErrors.cantidad = true;
-      fieldHelperTexts.cantidad = "La cantidad debe ser mayor a 0";
-      showSnackbar("La cantidad debe ser mayor a 0", "error", "");
+      fieldHelperTexts.cantidad = "La cantidad debe ser mayor o igual a 0";
+      showSnackbar("La cantidad debe ser mayor o igual a 0", "error", "");
       return;
     }
     try {

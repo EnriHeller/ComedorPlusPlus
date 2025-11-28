@@ -156,7 +156,7 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
       }
     }
     const numericPrice = Number(price);
-    if (isNaN(numericPrice) || numericPrice <= 0) {
+    if (price && (isNaN(numericPrice) || numericPrice <= 0)) {
       fieldErrors.precio = true;
       fieldHelperTexts.precio = "El precio debe ser mayor a 0";
       showSnackbar("El precio debe ser mayor a 0", "error", "");
@@ -165,10 +165,10 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
 
     if (type === ComponentType.PRODUCT && productType === "READY") {
       const numericStock = Number(stock);
-      if (isNaN(numericStock) || numericStock <= 0) {
+      if (stock && (isNaN(numericStock) || numericStock < 0)) {
         fieldErrors.stock = true;
-        fieldHelperTexts.stock = "El stock debe ser mayor a 0";
-        showSnackbar("El stock debe ser mayor a 0", "error", "");
+        fieldHelperTexts.stock = "El stock debe ser mayor o igual a 0";
+        showSnackbar("El stock debe ser mayor o igual a 0", "error", "");
         return;
       }
     }
