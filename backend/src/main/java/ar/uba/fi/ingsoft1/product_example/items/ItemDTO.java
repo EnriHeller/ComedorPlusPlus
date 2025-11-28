@@ -15,7 +15,8 @@ public record ItemDTO(
         String photo,
         ItemType itemType,
         ProductType type,
-        List<PromotionSummaryDTO> promotions
+        List<PromotionSummaryDTO> promotions,
+        Integer stock
 ) {
     public ItemDTO(
             Long id,
@@ -26,7 +27,9 @@ public record ItemDTO(
             String photo,
             ItemType itemType,
             ProductType type,
-            List<PromotionSummaryDTO> promotions
+            List<PromotionSummaryDTO> promotions,
+            Integer stock
+
     ) {
         this.id = id;
         this.name = name;
@@ -37,14 +40,15 @@ public record ItemDTO(
         this.itemType = itemType;
         this.type = type;
         this.promotions = promotions;
+        this.stock = stock;
     }
 
     public static ItemDTO fromProduct(Product p) {
-        return new ItemDTO(p.getId(), p.getName(), p.getPrice(), p.getDescription(), p.getPhotoUrl(), p.getPhoto(), ItemType.PRODUCT, p.getType(), null);
+        return new ItemDTO(p.getId(), p.getName(), p.getPrice(), p.getDescription(), p.getPhotoUrl(), p.getPhoto(), ItemType.PRODUCT, p.getType(), null, p.getStock());
     }
 
     public static ItemDTO fromCombo(Combo c) {
-        return new ItemDTO(c.getId(), c.getName(), c.getPrice(), c.getDescription(), c.getPhotoUrl(), c.getPhoto(), ItemType.COMBO, null, null);
+        return new ItemDTO(c.getId(), c.getName(), c.getPrice(), c.getDescription(), c.getPhotoUrl(), c.getPhoto(), ItemType.COMBO, null, null, c.getStock());
     }
 
     public ItemDTO withPromotions(List<PromotionSummaryDTO> promotions) {
@@ -57,7 +61,9 @@ public record ItemDTO(
                 this.photo,
                 this.itemType,
                 this.type,
-                promotions
+                promotions,
+                this.stock
+
         );
     }
 

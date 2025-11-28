@@ -1,17 +1,15 @@
 package ar.uba.fi.ingsoft1.product_example.cartProductItem;
 
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.cart.Cart;
 import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
 import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
-import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 @Entity
 @Data
@@ -43,6 +41,21 @@ public class CartProductItem implements PricedItem {
 
     public PricedEntity getEntity() {
         return product;
+    }
+    @Override
+    public int countProducts(Long productId) {
+        return product.getId().equals(productId) ? quantity : 0;
+    }
+
+    @Override
+    public int countIngredients(Long ingredientId) {
+        int total = 0;
+        for (ProductIngredient productIngredient : product.getProductIngredients()) {
+            if (productIngredient.getIngredient().getId().equals(ingredientId)) {
+                total += productIngredient.getQuantity() * quantity;
+            }
+        }
+        return total;
     }
 }
 

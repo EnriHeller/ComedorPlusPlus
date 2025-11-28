@@ -1,12 +1,15 @@
 package ar.uba.fi.ingsoft1.product_example.cart;
 
 import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
+import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.*;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.*;
 import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.NotAvailableStockException;
+import ar.uba.fi.ingsoft1.product_example.ingredients.Ingredient;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
@@ -33,33 +36,23 @@ public class CartService {
     private final CartProductItemRepository cartProductItemRepository;
     private final CartComboItemRepository cartComboItemRepository;
     private final PromotionService promotionService;
+    private final IngredientRepository ingredientRepository;
 
-    private Map<Long, Integer> countProducts(Cart cart) {
-        Map<Long, Integer> cartItemsMap = new HashMap<>();
-        for (CartProductItem product : cart.getProductItems()) {
-            cartItemsMap.merge(product.getProduct().getId(), product.getQuantity(), Integer::sum);
-        }
-        for (CartComboItem c : cart.getComboItems()) {
-            Combo combo = c.getCombo();
-            for (ComboProduct cp : combo.getComboProducts()) {
-                int units = cp.getQuantity() * c.getQuantity();
-                cartItemsMap.merge(cp.getProduct().getId(), units, Integer::sum);
+
+    private void validateStock(Cart cart) {
+        for (Product product : productRepository.findAll()) {
+            int demandedQuantity = cart.countProducts(product.getId());
+            if (demandedQuantity > product.getStock()) {
+                throw new NotAvailableStockException(
+                        product.getName(), demandedQuantity, product.getStock()
+                );
             }
         }
-        return cartItemsMap;
-    }
-
-    private void validateStock(Cart cart) throws NotAvailableStockException {
-        Map<Long, Integer> productCount = countProducts(cart);
-
-        for (var entry : productCount.entrySet()) {
-            Product p = productRepository.getReferenceById(entry.getKey());
-            int requested = entry.getValue();
-            int available = p.getStock();
-
-            if (requested > available) {
+        for (Ingredient ingredient : ingredientRepository.findAll()) {
+            int demandedQuantity = cart.countIngredients(ingredient.getId());
+            if (demandedQuantity > ingredient.getQuantity()) {
                 throw new NotAvailableStockException(
-                        p.getName(), requested, available
+                        ingredient.getName(), demandedQuantity, ingredient.getQuantity()
                 );
             }
         }

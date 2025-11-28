@@ -49,6 +49,18 @@ public class Combo extends Item {
         List<PromotionSummaryDTO> allPromos = collectPromotions(directPromos, tagPromos);
         return ItemDTO.fromCombo(this).withPromotions(allPromos);
     }
+    @Transient
+    public int getStock() {
+        if (comboProducts == null || comboProducts.isEmpty()) {
+            return 0;
+        }
+        return comboProducts.stream()
+                .mapToInt(comboProduct -> {
+                    var product = comboProduct.getProduct();
+                    if (product.getStock() == null) return 0;
+                    return product.getStock() / comboProduct.getQuantity();
+                }).min().orElse(0);
+    }
 
 }
 

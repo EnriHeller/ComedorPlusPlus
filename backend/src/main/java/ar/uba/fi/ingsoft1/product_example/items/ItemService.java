@@ -39,7 +39,7 @@ public class ItemService {
 
         List<PromotionItems> tagPromos = promotionItemsRepository.findByItemType(ItemType.TAG);
 
-        return Stream.concat(productRepository.findAll().stream(), comboRepository.findAll().stream())
+        return Stream.concat(productRepository.findAllWithIngredients().stream(), comboRepository.findAllWithProducts().stream())
                 .filter(item -> item.matchesFilter(filter))
                 .map(item -> {
                     Map<Long, List<PromotionSummaryDTO>> directPromos =

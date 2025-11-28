@@ -47,8 +47,9 @@ class ItemServiceTest {
         when(p.getPrice()).thenReturn(price);
         when(p.getItemType()).thenReturn(ItemType.PRODUCT);
         when(p.matchesFilter(any())).thenReturn(true);
+
         when(p.toDTOWithPromotions(any(), any()))
-                .thenReturn(new ItemDTO(id, name, price, "", "", "", ItemType.PRODUCT, ProductType.READY, List.of()));
+                .thenReturn(new ItemDTO(id, name, price, "", "", "", ItemType.PRODUCT, ProductType.READY, List.of(), 0));
         return p;
     }
 
@@ -60,7 +61,7 @@ class ItemServiceTest {
         when(c.getItemType()).thenReturn(ItemType.COMBO);
         when(c.matchesFilter(any())).thenReturn(true);
         when(c.toDTOWithPromotions(any(), any()))
-                .thenReturn(new ItemDTO(id, name, price, "", "", "", ItemType.COMBO, ProductType.READY, List.of()));
+                .thenReturn(new ItemDTO(id, name, price, "", "", "", ItemType.COMBO, ProductType.READY, List.of(), 0));
         return c;
     }
 
@@ -82,8 +83,8 @@ class ItemServiceTest {
         Product p1 = mockProduct(1L, "Café", 100);
         Combo c1 = mockCombo(2L, "Combo Desayuno", 150);
 
-        when(productRepository.findAll()).thenReturn(List.of(p1));
-        when(comboRepository.findAll()).thenReturn(List.of(c1));
+        when(productRepository.findAllWithIngredients()).thenReturn(List.of(p1));
+        when(comboRepository.findAllWithProducts()).thenReturn(List.of(c1));
 
         PromotionItems prodPromo = promo(1L, ItemType.PRODUCT, "Promo Café", false);
         PromotionItems comboPromo = promo(2L, ItemType.COMBO, "Promo Combo", true);
@@ -114,8 +115,8 @@ class ItemServiceTest {
         Product p1 = mockProduct(1L, "A", 300);
         Product p2 = mockProduct(2L, "B", 100);
 
-        when(productRepository.findAll()).thenReturn(List.of(p1, p2));
-        when(comboRepository.findAll()).thenReturn(List.of());
+        when(productRepository.findAllWithIngredients()).thenReturn(List.of(p1, p2));
+        when(comboRepository.findAllWithProducts()).thenReturn(List.of());
 
         when(promotionItemsRepository.findByItemType(any())).thenReturn(List.of());
         when(promotionItemsRepository.findByItemType(ItemType.TAG)).thenReturn(List.of());
@@ -133,8 +134,8 @@ class ItemServiceTest {
         Product p1 = mockProduct(1L, "A", 300);
         Product p2 = mockProduct(2L, "B", 100);
 
-        when(productRepository.findAll()).thenReturn(List.of(p1, p2));
-        when(comboRepository.findAll()).thenReturn(List.of());
+        when(productRepository.findAllWithIngredients()).thenReturn(List.of(p1, p2));
+        when(comboRepository.findAllWithProducts()).thenReturn(List.of());
 
         when(promotionItemsRepository.findByItemType(any())).thenReturn(List.of());
         when(promotionItemsRepository.findByItemType(ItemType.TAG)).thenReturn(List.of());
@@ -152,8 +153,8 @@ class ItemServiceTest {
         Product p1 = mockProduct(1L, "A", 300);
         Product p2 = mockProduct(2L, "B", 100);
 
-        when(productRepository.findAll()).thenReturn(List.of(p1, p2));
-        when(comboRepository.findAll()).thenReturn(List.of());
+        when(productRepository.findAllWithIngredients()).thenReturn(List.of(p1, p2));
+        when(comboRepository.findAllWithProducts()).thenReturn(List.of());
 
         when(promotionItemsRepository.findByItemType(any())).thenReturn(List.of());
         when(promotionItemsRepository.findByItemType(ItemType.TAG)).thenReturn(List.of());
@@ -171,8 +172,8 @@ class ItemServiceTest {
         Product p1 = mockProduct(1L, "A", 300);
         Product p2 = mockProduct(2L, "B", 100);
 
-        when(productRepository.findAll()).thenReturn(List.of(p1, p2));
-        when(comboRepository.findAll()).thenReturn(List.of());
+        when(productRepository.findAllWithIngredients()).thenReturn(List.of(p1, p2));
+        when(comboRepository.findAllWithProducts()).thenReturn(List.of());
 
         when(promotionItemsRepository.findByItemType(any())).thenReturn(List.of());
         when(promotionItemsRepository.findByItemType(ItemType.TAG)).thenReturn(List.of());
@@ -193,8 +194,8 @@ class ItemServiceTest {
         when(p1.matchesFilter(any())).thenReturn(true);
         when(p2.matchesFilter(any())).thenReturn(false);
 
-        when(productRepository.findAll()).thenReturn(List.of(p1, p2));
-        when(comboRepository.findAll()).thenReturn(List.of());
+        when(productRepository.findAllWithIngredients()).thenReturn(List.of(p1, p2));
+        when(comboRepository.findAllWithProducts()).thenReturn(List.of());
 
         when(promotionItemsRepository.findByItemType(any())).thenReturn(List.of());
         when(promotionItemsRepository.findByItemType(ItemType.TAG)).thenReturn(List.of());
