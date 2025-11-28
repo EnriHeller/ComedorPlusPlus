@@ -1,12 +1,8 @@
 package ar.uba.fi.ingsoft1.product_example.user;
 
-import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
-import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
-import ar.uba.fi.ingsoft1.product_example.email.EmailService;
-import ar.uba.fi.ingsoft1.product_example.email.EmailVerificationToken;
-import ar.uba.fi.ingsoft1.product_example.email.EmailVerificationTokenRepository;
-import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
-import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -18,8 +14,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-import java.util.Optional;
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.product_example.email.EmailService;
+import ar.uba.fi.ingsoft1.product_example.email.EmailVerificationToken;
+import ar.uba.fi.ingsoft1.product_example.email.EmailVerificationTokenRepository;
+import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
+import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 
 @Service
 @Transactional
@@ -40,14 +41,14 @@ class UserService implements UserDetailsService {
                 PasswordEncoder passwordEncoder,
                 UserRepository userRepository,
                 RefreshTokenService refreshTokenService,
-                EmailService emailService,  // ⭐ AGREGAR
-                EmailVerificationTokenRepository verificationTokenRepository) { // ⭐ AGREGAR
+                EmailService emailService,  
+                EmailVerificationTokenRepository verificationTokenRepository) { 
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.refreshTokenService = refreshTokenService;
-        this.emailService = emailService; // ⭐ AGREGAR
-        this.verificationTokenRepository = verificationTokenRepository; // ⭐ AGREGAR
+        this.emailService = emailService; 
+        this.verificationTokenRepository = verificationTokenRepository; 
     }
 
 
@@ -94,7 +95,6 @@ class UserService implements UserDetailsService {
                 return false;
             }
 
-            // ⭐ AGREGAR ESTA VALIDACIÓN
             if (!user.isActive()) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                         "Debes verificar tu email antes de iniciar sesión. Revisá tu casilla de correo.");

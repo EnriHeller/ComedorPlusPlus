@@ -61,7 +61,6 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean active = false;
 
-
     // Constructor con campos obligatorios solamente
     public User(String username, String surname, String email, String password) {
         this.username = username;
@@ -86,21 +85,19 @@ public class User implements UserDetails, UserCredentials {
         this.photo = photo;
     }
 
-
+    // Getter explícito necesario para Spring Data JPA findByEmail()
+    public String getEmail() {
+        return this.email;
+    }
 
     @Override
     public String email() {
-        return this.email;
+        return getEmail();
     }
 
     @Override
     public String password() {
         return this.password;
-    }
-
-    // Getter explícito necesario para Spring Data JPA findByEmail()
-    public String getEmail() {
-        return this.email;
     }
 
     @Override
