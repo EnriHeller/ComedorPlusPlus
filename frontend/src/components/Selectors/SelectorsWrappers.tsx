@@ -1,11 +1,8 @@
 import { GenericSelector } from "@/components/Selectors/GenericSelector.tsx";
 import { ingredientsService } from "@/services/IngredientService.ts";
-import {
-    IngredientsSelectorProps,
-    ProductsSelectorProps,
-} from "@/utils/interfaces/components/components.ts";
-import {IngredientsResponse, ProductsResponse} from "@/utils/interfaces/services.ts";
-import {productsService} from "@/services/ProductService.ts";
+import { productsService } from "@/services/ProductService.ts";
+import { IngredientsSelectorProps, ProductsSelectorProps } from "@/utils/interfaces/components/components.ts";
+import type { IngredientsResponse, ProductsResponse } from "@/utils/interfaces/services";
 
 export const IngredientsSelector = ({ selectedIngredients, setSelectedIngredients }: IngredientsSelectorProps) => (
   <GenericSelector<IngredientsResponse>
@@ -18,11 +15,11 @@ export const IngredientsSelector = ({ selectedIngredients, setSelectedIngredient
 );
 
 export const ProductsSelector = ({ selectedProducts, setSelectedProducts }: ProductsSelectorProps) => (
-    <GenericSelector<ProductsResponse>
-        title="Productos"
-        placeholder="Seleccionar producto"
-        service={(token) => productsService.getProducts(token)}
-        selectedItems={selectedProducts}
-        setSelectedItems={setSelectedProducts}
-    />
+  <GenericSelector<ProductsResponse>
+    title="Productos"
+    placeholder="Seleccionar producto"
+    service={(token) => productsService.getProducts(token)}
+    selectedItems={selectedProducts}
+    setSelectedItems={setSelectedProducts}
+  />
 );

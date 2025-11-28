@@ -1,11 +1,6 @@
 import { z } from "zod";
 
-import type {
-  AuthResponse,
-  AuthResponseWithRole,
-  LoginRequest,
-  SignupRequest,
-} from "@/utils/interfaces/services/auth";
+import type { AuthResponse, AuthResponseWithRole, LoginRequest, SignupRequest } from "@/utils/interfaces/services/auth";
 
 // Schemas de validación Zod
 export const SignupRequestSchema = z.object({
@@ -35,6 +30,3 @@ export const AuthRoleSchema = z.object({
   role: z.string().min(1),
   id: z.number(),
 }) satisfies z.ZodType<AuthResponseWithRole>;
-
-// Re-exportar tipos (necesario para compatibilidad con algunos imports)
-export type { AuthResponse, AuthResponseWithRole, LoginRequest, SignupRequest };

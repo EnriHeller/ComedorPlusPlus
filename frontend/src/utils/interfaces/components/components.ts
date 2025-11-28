@@ -2,10 +2,10 @@ import { TypographyProps } from "@mui/material";
 import { Row } from "@tanstack/react-table";
 import React from "react";
 
-import { LoginRequest } from "@/models/Login.ts";
 import { ModalType } from "@/utils/constants/mappings.ts";
 import { IconName } from "@/utils/interfaces/components/icons.ts";
 import type { IngredientsResponse, ProductsResponse, PromotionRes, TagResponse } from "@/utils/interfaces/services";
+import { LoginRequest } from "@/utils/interfaces/services/auth";
 
 export interface SearchBarProps {
   placeholder?: string;

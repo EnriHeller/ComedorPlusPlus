@@ -2,7 +2,7 @@ import { ColumnDef } from "@tanstack/react-table";
 
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import { shortName } from "@/utils/helpers/shortName.ts";
-import { PromotionRes } from "@/utils/interfaces/services.ts";
+import type { PromotionRes } from "@/utils/interfaces/services";
 
 export const getPromotionsColumns = (handleDelete: (promotionId: number) => void): ColumnDef<PromotionRes>[] => [
   { accessorKey: "id", header: "ID" },

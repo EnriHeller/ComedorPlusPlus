@@ -176,7 +176,6 @@ export function AuthPage() {
     setErrorMessage("");
     setFieldErrors({});
 
-    // Validate required fields
     const errors: Record<string, string> = {};
     SIGNUP_FIELDS.forEach((field) => {
       if (

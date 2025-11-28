@@ -17,7 +17,7 @@ import { FormField } from "@/utils/helpers/formValidation.ts";
 import { useFormValidation } from "@/utils/hooks/useFormValidation.ts";
 import { ProductModalProps } from "@/utils/interfaces/components/ModalProps.ts";
 import { SelectedIngredient, SelectedProduct } from "@/utils/interfaces/components/components.ts";
-import { TagResponse } from "@/utils/interfaces/services.ts";
+import type { TagResponse } from "@/utils/interfaces/services";
 
 export const UpdateProductModal: FC<ProductModalProps> = ({
   open,

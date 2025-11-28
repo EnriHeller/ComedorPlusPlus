@@ -21,7 +21,7 @@ import { fetchDataWithSnackbar } from "@/utils/helpers/fetchData.ts";
 import { useUserId } from "@/utils/helpers/getRole.ts";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
 import { useDebounce } from "@/utils/helpers/useDeboucedSearch.ts";
-import { CartRes, ProductsResponse, PromotionRes, TagResponse } from "@/utils/interfaces/services.ts";
+import type { CartRes, ProductsResponse, PromotionRes, TagResponse } from "@/utils/interfaces/services";
 
 import ModalConfigs from "../CustomModal/ModalConfigs";
 import { ProductModal } from "../ProductModal/ProductModal";
@@ -225,8 +225,8 @@ const MenuModule = () => {
             </Box>
             <CartButton
               totalItems={
-                (cart?.products?.reduce((sum, p) => sum + p.quantity, 0) || 0) +
-                (cart?.combos?.reduce((sum, c) => sum + c.quantity, 0) || 0)
+                (cart?.products?.reduce((sum: number, p) => sum + p.quantity, 0) || 0) +
+                (cart?.combos?.reduce((sum: number, c) => sum + c.quantity, 0) || 0)
               }
               onClick={() => setCartOpen(!cartOpen)}
             />

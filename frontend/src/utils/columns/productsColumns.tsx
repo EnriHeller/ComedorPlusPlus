@@ -4,7 +4,7 @@ import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import { GestorButton } from "@/components/ProductsGestorModule/GestorButton.tsx";
 import { PRODUCT_TYPE, ProductType } from "@/utils/constants/mappings.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
-import { ProductsResponse } from "@/utils/interfaces/services.ts";
+import type { ProductsResponse } from "@/utils/interfaces/services";
 
 export const getProductsColumns = (
   handleOnClick: (params: any) => void,

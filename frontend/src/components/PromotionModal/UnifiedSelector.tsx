@@ -5,7 +5,7 @@ import { itemsService } from "@/services/ItemsService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { tagsService } from "@/services/tagsService.ts";
 import { ItemType } from "@/utils/constants/mappings.ts";
-import { ProductsResponse, TagResponse } from "@/utils/interfaces/services.ts";
+import type { ProductsResponse, TagResponse } from "@/utils/interfaces/services";
 
 type UnifiedSelectorProps = {
   label: string;

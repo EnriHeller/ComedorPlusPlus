@@ -1,29 +1,30 @@
 import { Box, Typography } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
-import {PromotionRes} from "@/utils/interfaces/services.ts";
-import defaultImage from '@/media/pictures/carrousel/defaultOffer.jpg';
+
+import defaultImage from "@/media/pictures/carrousel/defaultOffer.jpg";
+import type { PromotionRes } from "@/utils/interfaces/services";
 
 interface CarrouselType {
-    imageUrl: string,
-    title: string,
-    description: string,
+  imageUrl: string;
+  title: string;
+  description: string;
 }
 
 interface PromoCarouselProps {
-    promos: PromotionRes[];
+  promos: PromotionRes[];
 }
 
 const AUTO_INTERVAL = 4000;
 
-const PromoCarousel = ( {promos} :PromoCarouselProps) => {
+const PromoCarousel = ({ promos }: PromoCarouselProps) => {
   const [_index, setIndex] = useState(0);
-  const filtered: CarrouselType[] = promos.map((promo) => ({
-            imageUrl: promo.photo,
-            title: promo.name,
-            description: promo.description,
-        }))
-        .slice(0, 5);
-
+  const filtered: CarrouselType[] = promos
+    .map((promo) => ({
+      imageUrl: promo.photo,
+      title: promo.name,
+      description: promo.description,
+    }))
+    .slice(0, 5);
 
   const slides = useMemo(() => filtered, [filtered]);
 
@@ -33,7 +34,7 @@ const PromoCarousel = ( {promos} :PromoCarouselProps) => {
     return () => clearInterval(interval);
   }, [slides?.length]);
 
-  if (slides?.length === 0) return (<></>);
+  if (slides?.length === 0) return <></>;
 
   return (
     <Box
@@ -100,20 +101,19 @@ const PromoCarousel = ( {promos} :PromoCarouselProps) => {
             </Typography>
           </Box>
 
-            <Box
-              component="img"
-              src={slide.imageUrl || defaultImage}
-              alt={slide.title}
-              sx={{
-                maxHeight: { xs: "50%", md: "100%" },
-                maxWidth: { xs: "100%", md: "100%" },
-                objectFit: "contain",
-                borderRadius: "0.5rem",
-                alignSelf: "center",
-                justifyContent: "center",
-              }}
-            />
-
+          <Box
+            component="img"
+            src={slide.imageUrl || defaultImage}
+            alt={slide.title}
+            sx={{
+              maxHeight: { xs: "50%", md: "100%" },
+              maxWidth: { xs: "100%", md: "100%" },
+              objectFit: "contain",
+              borderRadius: "0.5rem",
+              alignSelf: "center",
+              justifyContent: "center",
+            }}
+          />
         </Box>
       ))}
     </Box>

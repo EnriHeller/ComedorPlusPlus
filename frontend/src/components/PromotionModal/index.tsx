@@ -14,7 +14,7 @@ import { ExpType, ItemType, PromoType } from "@/utils/constants/mappings.ts";
 import { FormField } from "@/utils/helpers/formValidation.ts";
 import { useFormValidation } from "@/utils/hooks/useFormValidation.ts";
 import { PromotionModalProps } from "@/utils/interfaces/components/components.ts";
-import { PromotionReq } from "@/utils/interfaces/services.ts";
+import type { PromotionReq } from "@/utils/interfaces/services";
 
 export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onSuccess }: PromotionModalProps) => {
   const getToken = useAccessTokenGetter();

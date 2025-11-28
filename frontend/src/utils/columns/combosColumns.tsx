@@ -3,7 +3,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { ActionsCell } from "@/components/ActionsCell/ActionsCell.tsx";
 import { GestorButton } from "@/components/ProductsGestorModule/GestorButton.tsx";
 import { shortName } from "@/utils/helpers/shortName.ts";
-import { ProductsResponse } from "@/utils/interfaces/services.ts";
+import type { ProductsResponse } from "@/utils/interfaces/services";
 
 export const getCombosColumns = (
   handleOnClick: (params: any) => void,

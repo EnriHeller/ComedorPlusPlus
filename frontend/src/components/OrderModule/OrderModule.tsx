@@ -15,7 +15,7 @@ import { paymentsService } from "@/services/PaymentsService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { useUserId } from "@/utils/helpers/getRole";
 import { useSnackbar } from "@/utils/helpers/snackbarHelper.ts";
-import { CartRes, OrderComboCreate, OrderProductCreate, OrdersResponse } from "@/utils/interfaces/services.ts";
+import type { CartRes, OrderComboCreate, OrderProductCreate, OrdersResponse } from "@/utils/interfaces/services";
 
 export const OrderModule = () => {
   const [, setPath] = useLocation();
@@ -149,19 +149,17 @@ export const OrderModule = () => {
 
       // Agregar productos y combos a la orden
       const products = cart?.products.map(
-        (p) =>
-          ({
-            productId: p.productId,
-            quantity: p.quantity,
-          }) as OrderProductCreate,
+        (p): OrderProductCreate => ({
+          productId: p.productId,
+          quantity: p.quantity,
+        }),
       );
 
       const combos = cart?.combos.map(
-        (c) =>
-          ({
-            comboId: c.comboId,
-            quantity: c.quantity,
-          }) as OrderComboCreate,
+        (c): OrderComboCreate => ({
+          comboId: c.comboId,
+          quantity: c.quantity,
+        }),
       );
 
       await ordersService.addProductsToOrder(token, order.id, products || []);

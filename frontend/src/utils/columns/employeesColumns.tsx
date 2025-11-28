@@ -2,9 +2,9 @@ import { ColumnDef } from "@tanstack/react-table";
 
 import { SelectableCell } from "@/components/OptionsCell/OptionsCell.tsx";
 import { getUserStyles } from "@/styles/styles.ts";
-import {CHANGE_ROLES, USER_ROLES} from "@/utils/constants/UserRoles.ts";
+import { CHANGE_ROLES, USER_ROLES } from "@/utils/constants/UserRoles.ts";
 import { shortName } from "@/utils/helpers/shortName.ts";
-import { UsersResponse } from "@/utils/interfaces/services.ts";
+import type { UsersResponse } from "@/utils/interfaces/services";
 
 export const getEmployeesColumns = (
   handleRoleChange: (id: string, role: string) => void,

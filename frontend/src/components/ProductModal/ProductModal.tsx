@@ -6,7 +6,7 @@ import { combosService } from "@/services/CombosService.ts";
 import { ingredientsService } from "@/services/IngredientService.ts";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext.tsx";
 import { ProductModalProps } from "@/utils/interfaces/components/cards.ts";
-import { ComboProductsResponse, ProductIngredientResponse } from "@/utils/interfaces/services.ts";
+import type { ComboProductsResponse, ProductIngredientResponse } from "@/utils/interfaces/services";
 
 import { CloseButton } from "../CustomModal/Utils";
 
