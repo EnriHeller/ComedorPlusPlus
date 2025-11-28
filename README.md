@@ -29,21 +29,22 @@ Sistema integral para la gestión de un comedor universitario que permite la adm
 
 - **Carrito de compras** con soporte para productos individuales y combos
 - **Múltiples métodos de pago**: Efectivo, tarjeta y billetera virtual (patrón Strategy). Tarjeta y billetera virtual mockeados.
-- **Estados de pedido**: Seguimiento del ciclo de vida (pendiente, en preparación, listo, entregado)
-- **Historial de pedidos**: Cada usuario es capas de visualizar su historial de pedidos y tanto el Administrador como el Chef es capas de visualizar todos los pedidos.
+- **Estados de pedido**: Seguimiento del ciclo de vida mediante patrón State (pendiente, en preparación, listo, completado, cancelado)
+- **Historial de pedidos**: Cada usuario puede visualizar su historial de pedidos y tanto el Administrador como el Chef pueden visualizar todos los pedidos.
 
 #### Gestión de Usuarios
 
-- **Autenticación JWT** con refresh tokens
+- **Autenticación JWT** con refresh tokens y manejo automático de expiración
+- **Verificación de email**: Sistema de tokens de verificación con expiración temporal
 - **Roles diferenciados**: Cliente, Chef, Administrador
-- **Recuperación de contraseña** vía email
-- **Registro y login**: Se aplicaron validaciones tanto desde el front como desde el back (edad, email valido, etc.).
+- **Recuperación de contraseña** vía email con tokens de reseteo
+- **Registro y login**: Validaciones tanto desde el frontend como desde el backend (edad, email válido, etc.)
 
 #### Promociones y Combos
 
-- **Combos personalizables**: Permite la agrupación de productos y establecer un precio para el combo en concreto.
-- **Sistema de promociones**: Descuentos por porcentaje, Promos de MxN e Items de regalo.
-- **Vigencia temporal**: Control de fechas y horarios de vigencia.
+- **Combos personalizables**: Permite la agrupación de productos y establecer un precio específico para el combo
+- **Sistema de promociones**: Descuentos por porcentaje, Promos de MxN e Items de regalo
+- **Vigencia temporal**: Control de fechas y horarios de vigencia
 
 ## Objetivos y Alcance
 
@@ -210,9 +211,9 @@ Promotion (Promoción)
 
 ### Patrones de Diseño Implementados
 
-#### 1. **Strategy Pattern** - Métodos de Pago
+#### Strategy Pattern — Métodos de Pago
 
-Permite seleccionar el algoritmo de procesamiento de pago en tiempo de ejecución.
+Permite seleccionar el algoritmo de procesamiento de pago en tiempo de ejecución. Implementado para soportar efectivo, tarjeta y billetera virtual como estrategias intercambiables.
 
 ```java
 public interface PaymentStrategy {
@@ -231,85 +232,46 @@ public class WalletPaymentStrategy implements PaymentStrategy { ... }
 
 **Beneficios**:
 
-- Extensible: Agregar nuevos métodos de pago sin modificar código existente
-- Testeable: Cada estrategia se prueba independientemente
+- Permite añadir nuevos métodos de pago sin modificar la lógica de orden
+- Cada estrategia puede probarse y desplegarse independientemente
 
-#### 2. **Repository Pattern** - Acceso a Datos
+#### State Pattern — Estados de Pedido
 
-Abstrae la lógica de acceso a datos mediante interfaces.
+Gestiona el ciclo de vida de un pedido mediante objetos de estado que encapsulan las transiciones válidas.
 
 ```java
-@Repository
-public interface ProductRepository extends JpaRepository<Product, Long> {
-    List<Product> findByNameContainingIgnoreCase(String name);
-    List<Product> findByTagsName(String tagName);
+public interface OrderState {
+    void toProcessing(Order order);
+    void toReady(Order order);
+    void toCompleted(Order order);
+    void cancel(Order order);
+    OrderStatus getStatus();
+}
+
+@Entity
+public class Order {
+    @Transient
+    private OrderState state;
+
+    public void pay() { this.state.toProcessing(this); }
+    public void cancel() { this.state.cancel(this); }
+    public void markReady() { this.state.toReady(this); }
+    public void markComplete() { this.state.toCompleted(this); }
 }
 ```
 
 **Beneficios**:
 
-- Desacoplamiento de la lógica de negocio y persistencia
-- Facilita testing con mocks
+- Encapsula las reglas de transición en clases específicas de estado
+- Previene transiciones inválidas y facilita extensión de nuevos estados
+- Código más claro y mantenible frente a condicionales distribuidos
 
-#### 3. **DTO Pattern** - Transferencia de Datos
+**Flujo de Estados**:
 
-Separa el modelo de dominio de la representación en la API.
-
-```java
-public record ProductDTO(Long id, String name, Double price, ...) { }
-
-public record ProductCreateDTO(String name, Double price, ...) {
-    public Product toEntity() { ... }
-}
 ```
-
-**Beneficios**:
-
-- Evita exponer detalles internos del modelo
-- Valida datos de entrada independientemente
-
-#### 4. **Service Layer Pattern** - Lógica de Negocio
-
-Centraliza la lógica de negocio en servicios dedicados.
-
-```java
-@Service
-public class OrderService {
-    public OrderDTO createOrder(OrderCreateDTO dto) {
-        // Validaciones
-        // Cálculos de precio
-        // Coordinación con otros servicios
-    }
-}
-```
-
-#### 5. **Factory Pattern** - Creación de Entidades
-
-Encapsula la lógica de construcción de objetos complejos.
-
-```java
-public record ProductCreateDTO(...) {
-    public Product toEntity() {
-        return Product.builder()
-            .name(this.name)
-            .price(this.price)
-            .build();
-    }
-}
-```
-
-#### 6. **Builder Pattern** (Lombok)
-
-Facilita la construcción de objetos con múltiples atributos.
-
-```java
-@Builder
-public class Product {
-    private Long id;
-    private String name;
-    private Double price;
-    ...
-}
+PENDING → PROCESSING → READY → COMPLETED
+   ↓
+CANCELED (desde cualquier estado excepto COMPLETED)
 ```
 
 ### Diseño de la API REST
