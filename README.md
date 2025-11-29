@@ -2,7 +2,16 @@
 
 Sistema integral para la gestión de un comedor universitario que permite la administración de productos, ingredientes, combos, pedidos y usuarios con diferentes roles. Desarrollado como trabajo práctico de Ingeniería de Software I.
 
-## 📋 Índice
+## Integrantes - Grupo 01
+
+- 111147 [@AlaniFranco](https://gitlab.com/AlaniFranco)
+- 110701 [@LukaGriso04](https://gitlab.com/LukaGriso04)
+- 111204 [@cfigueroac](https://gitlab.com/cfigueroac)
+- 110862 [@lgebruers](https://gitlab.com/lgebruers)
+- 111605 [@EnriHeller](https://gitlab.com/EnriHeller)
+- 111067 [@tyreller](https://gitlab.com/tyreller)
+
+## Índice
 
 - [Características del Sistema](#características-del-sistema)
 - [Objetivos y Alcance](#objetivos-y-alcance)
