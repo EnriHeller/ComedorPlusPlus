@@ -3,7 +3,6 @@ package ar.uba.fi.ingsoft1.product_example.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -55,8 +54,7 @@ public class ProductIngredientRestController {
 
     @PostMapping("/batch")
     @ResponseStatus(HttpStatus.CREATED)
-    public List<ProductIngredientDTO> createBatch(
-            @Valid @RequestBody ProductIngredientBatchCreateDTO data) {
+    public List<ProductIngredientDTO> createBatch(@Valid @RequestBody ProductIngredientBatchCreateDTO data) {
         return productIngredientService.createBatch(data);
     }
 }

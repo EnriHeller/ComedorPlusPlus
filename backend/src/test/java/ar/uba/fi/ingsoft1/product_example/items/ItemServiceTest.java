@@ -1,7 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.items;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -48,8 +47,8 @@ class ItemServiceTest {
         when(p.getItemType()).thenReturn(ItemType.PRODUCT);
         when(p.matchesFilter(any())).thenReturn(true);
 
-        when(p.toDTOWithPromotions(any(), any()))
-                .thenReturn(new ItemDTO(id, name, price, "", "", "", ItemType.PRODUCT, ProductType.READY, List.of(), 0));
+        when(p.toDTOWithPromotions(any(), any())).thenReturn(
+                new ItemDTO(id, name, price, "", "", "", ItemType.PRODUCT, ProductType.READY, List.of(), 0));
         return p;
     }
 
@@ -90,24 +89,18 @@ class ItemServiceTest {
         PromotionItems comboPromo = promo(2L, ItemType.COMBO, "Promo Combo", true);
         PromotionItems tagPromo = promo(99L, ItemType.TAG, "Promo TAG", false);
 
-        when(promotionItemsRepository.findByItemType(ItemType.PRODUCT))
-                .thenReturn(List.of(prodPromo));
+        when(promotionItemsRepository.findByItemType(ItemType.PRODUCT)).thenReturn(List.of(prodPromo));
 
-        when(promotionItemsRepository.findByItemType(ItemType.COMBO))
-                .thenReturn(List.of(comboPromo));
+        when(promotionItemsRepository.findByItemType(ItemType.COMBO)).thenReturn(List.of(comboPromo));
 
-        when(promotionItemsRepository.findByItemType(ItemType.TAG))
-                .thenReturn(List.of(tagPromo));
+        when(promotionItemsRepository.findByItemType(ItemType.TAG)).thenReturn(List.of(tagPromo));
 
         ItemSearchDTO filter = new ItemSearchDTO(null, null, null, null, null, null);
 
         List<ItemDTO> result = itemService.getItems(filter);
 
         assertEquals(2, result.size());
-        assertEquals(
-                Set.of(1L, 2L),
-                result.stream().map(ItemDTO::id).collect(Collectors.toSet())
-        );
+        assertEquals(Set.of(1L, 2L), result.stream().map(ItemDTO::id).collect(Collectors.toSet()));
     }
 
     @Test

@@ -64,16 +64,10 @@ public class ProductIngredientService {
         var product = productRepository.getReferenceById(data.productId());
 
         var productIngredients = data.ingredients().stream()
-                .map(i -> new ProductIngredient(
-                        new ProductIngredientPK(data.productId(), i.ingredientId()),
-                        product,
-                        ingredientRepository.getReferenceById(i.ingredientId()),
-                        i.quantity()))
+                .map(i -> new ProductIngredient(new ProductIngredientPK(data.productId(), i.ingredientId()), product,
+                        ingredientRepository.getReferenceById(i.ingredientId()), i.quantity()))
                 .toList();
 
-        return productIngredientRepository.saveAll(productIngredients)
-                .stream()
-                .map(ProductIngredientDTO::new)
-                .toList();
+        return productIngredientRepository.saveAll(productIngredients).stream().map(ProductIngredientDTO::new).toList();
     }
 }

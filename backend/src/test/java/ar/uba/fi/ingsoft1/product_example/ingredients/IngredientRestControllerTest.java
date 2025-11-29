@@ -37,12 +37,9 @@ class IngredientRestControllerTest {
 
         var dto = new IngredientDTO(1L, "Azúcar", 20);
 
-        when(ingredientService.getIngredientsByName(any(IngredientSearchDTO.class)))
-            .thenReturn(List.of(dto));
+        when(ingredientService.getIngredientsByName(any(IngredientSearchDTO.class))).thenReturn(List.of(dto));
 
-        mockMvc.perform(get("/ingredients"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
+        mockMvc.perform(get("/ingredients")).andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Azúcar"));
     }
 
@@ -54,11 +51,8 @@ class IngredientRestControllerTest {
 
         when(ingredientService.getIngredientById(5L)).thenReturn(Optional.of(dto));
 
-        mockMvc.perform(get("/ingredients/5"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(5))
-                .andExpect(jsonPath("$.name").value("Harina"))
-                .andExpect(jsonPath("$.quantity").value(10));
+        mockMvc.perform(get("/ingredients/5")).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(5))
+                .andExpect(jsonPath("$.name").value("Harina")).andExpect(jsonPath("$.quantity").value(10));
     }
 
     @Test
@@ -72,62 +66,44 @@ class IngredientRestControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = { "ADMIN" })
+    @WithMockUser(roles = {"ADMIN"})
     void createIngredientReturnsCreated() throws Exception {
 
         var dto = new IngredientDTO(3L, "Sal", 10);
 
-        when(ingredientService.createIngredient(
-                new IngredientCreateDTO("Sal", 10)
-        )).thenReturn(dto);
+        when(ingredientService.createIngredient(new IngredientCreateDTO("Sal", 10))).thenReturn(dto);
 
-        mockMvc.perform(post("/ingredients")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        mockMvc.perform(post("/ingredients").contentType(MediaType.APPLICATION_JSON).content("""
                     {"name":"Sal","quantity": 10}
-                """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(3))
+                """)).andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(3))
                 .andExpect(jsonPath("$.name").value("Sal"));
     }
 
-
     @Test
-    @WithMockUser(roles = { "CLIENT" })
+    @WithMockUser(roles = {"CLIENT"})
     void createIngredientbyCreateReturnsForbidden() throws Exception {
 
         var dto = new IngredientDTO(3L, "Sal", 10);
 
-        when(ingredientService.createIngredient(
-                new IngredientCreateDTO("Sal", 10)
-        )).thenReturn(dto);
+        when(ingredientService.createIngredient(new IngredientCreateDTO("Sal", 10))).thenReturn(dto);
 
-        mockMvc.perform(post("/ingredients")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        mockMvc.perform(post("/ingredients").contentType(MediaType.APPLICATION_JSON).content("""
                     {"name":"Sal","quantity": 10}
-                """))
-                .andExpect(status().isForbidden());
+                """)).andExpect(status().isForbidden());
     }
 
     @Test
-    @WithMockUser(roles = { "ADMIN" })
+    @WithMockUser(roles = {"ADMIN"})
     void updateIngredientReturnsOk() throws Exception {
 
         var dto = new IngredientDTO(10L, "Aceite", 10);
 
-        when(ingredientService.updateIngredient(
-                eq(10L),
-                eq(new IngredientUpdateDTO(Optional.of("Aceite"),Optional.of(10)))
-        )).thenReturn(Optional.of(dto));
+        when(ingredientService.updateIngredient(eq(10L),
+                eq(new IngredientUpdateDTO(Optional.of("Aceite"), Optional.of(10))))).thenReturn(Optional.of(dto));
 
-        mockMvc.perform(patch("/ingredients/10")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        mockMvc.perform(patch("/ingredients/10").contentType(MediaType.APPLICATION_JSON).content("""
                     {"name":"Aceite","quantity": 10}
-                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Aceite"))
+                """)).andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Aceite"))
                 .andExpect(jsonPath("$.quantity").value(10));
     }
 
@@ -154,7 +130,6 @@ class IngredientRestControllerTest {
 
         doNothing().when(ingredientService).deleteIngredient(7L);
 
-        mockMvc.perform(delete("/ingredients/7"))
-                .andExpect(status().isOk());
+        mockMvc.perform(delete("/ingredients/7")).andExpect(status().isOk());
     }
 }

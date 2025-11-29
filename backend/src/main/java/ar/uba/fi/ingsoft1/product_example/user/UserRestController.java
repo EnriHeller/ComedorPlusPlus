@@ -39,27 +39,22 @@ class UserRestController {
     @ResponseStatus(HttpStatus.CREATED)
     @ApiResponse(responseCode = "201", description = "User created - verification email sent", content = @Content)
     @ApiResponse(responseCode = "409", description = "User already exists", content = @Content)
-    ResponseEntity<?> signUp(@Valid @NonNull @RequestBody UserCreateDTO data)
-            throws MethodArgumentNotValidException {
+    ResponseEntity<?> signUp(@Valid @NonNull @RequestBody UserCreateDTO data) throws MethodArgumentNotValidException {
         userService.createUser(data);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new MessageResponse("Usuario registrado exitosamente. Revisa tu correo para verificar tu cuenta."));
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                new MessageResponse("Usuario registrado exitosamente. Revisa tu correo para verificar tu cuenta."));
     }
-    
+
     // Clase interna para respuesta de mensaje
-    record MessageResponse(String message) {}
+    record MessageResponse(String message) {
+    }
 
     @GetMapping
     @Operation(summary = "List all users including role")
     public ResponseEntity<List<UserAdminResponseDTO>> getAllUsersWithRole() {
         List<User> users = userService.findAll();
-        List<UserAdminResponseDTO> usersDTO = users.stream()
-                .map(user -> new UserAdminResponseDTO(
-                        user.getId(),
-                        user.getUsername(),
-                        user.getSurname(),
-                        user.getRole()
-                ))
+        List<UserAdminResponseDTO> usersDTO = users.stream().map(
+                user -> new UserAdminResponseDTO(user.getId(), user.getUsername(), user.getSurname(), user.getRole()))
                 .toList();
         return ResponseEntity.ok(usersDTO);
     }
@@ -68,53 +63,26 @@ class UserRestController {
     @Operation(summary = "Get user by ID")
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id) {
         return userService.findById(id)
-                .map(user -> new UserResponseDTO(
-                        user.getUsername(),
-                        user.getSurname(),
-                        user.getEmail(),
-                        user.getAge(),
-                        user.getAddress(),
-                        user.getGender(),
-                        user.getPhoto()
-                ))
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .map(user -> new UserResponseDTO(user.getUsername(), user.getSurname(), user.getEmail(), user.getAge(),
+                        user.getAddress(), user.getGender(), user.getPhoto()))
+                .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     @PatchMapping("/{id}")
     @Operation(summary = "Update user fields by ID (partial update)")
-    public ResponseEntity<UserResponseDTO> updateUser(
-            @PathVariable Long id,
-            @RequestBody UserUpdateDTO data
-    ) {
+    public ResponseEntity<UserResponseDTO> updateUser(@PathVariable Long id, @RequestBody UserUpdateDTO data) {
         return userService.updateUser(id, data)
-                .map(user -> new UserResponseDTO(
-                        user.getUsername(),
-                        user.getSurname(),
-                        user.getEmail(),
-                        user.getAge(),
-                        user.getAddress(),
-                        user.getGender(),
-                        user.getPhoto()
-                ))
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .map(user -> new UserResponseDTO(user.getUsername(), user.getSurname(), user.getEmail(), user.getAge(),
+                        user.getAddress(), user.getGender(), user.getPhoto()))
+                .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     @PatchMapping("/{id}/role")
-    public ResponseEntity<UserAdminResponseDTO> updateUserRole(
-            @PathVariable Long id,
-            @RequestBody UserUpdateRoleDTO data
-    ) {
+    public ResponseEntity<UserAdminResponseDTO> updateUserRole(@PathVariable Long id,
+            @RequestBody UserUpdateRoleDTO data) {
         System.out.println("PATCH /users/" + id + " -> role=" + data.role());
-        return userService.updateUserRole(id, data.role())
-                .map(user -> new UserAdminResponseDTO(
-                        user.getId(),
-                        user.getUsername(),
-                        user.getSurname(),
-                        user.getRole()
-                ))
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return userService.updateUserRole(id, data.role()).map(
+                user -> new UserAdminResponseDTO(user.getId(), user.getUsername(), user.getSurname(), user.getRole()))
+                .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 }

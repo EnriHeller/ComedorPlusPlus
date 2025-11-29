@@ -7,12 +7,7 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.validation.constraints.Positive;
 
 @Validated
-public record OrderComboBulkItemDTO(
-        @NonNull
-        @Positive
-        Integer quantity,
+public record OrderComboBulkItemDTO(@NonNull @Positive Integer quantity,
 
-        @NonNull
-        Long comboId
-) { }
-
+        @NonNull Long comboId) {
+}

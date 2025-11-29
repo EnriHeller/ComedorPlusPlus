@@ -7,4 +7,5 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.validation.Valid;
 
 @Validated
-public record OrderCombosBulkCreateDTO(List<@Valid OrderComboBulkItemDTO> combos) { }
+public record OrderCombosBulkCreateDTO(List<@Valid OrderComboBulkItemDTO> combos) {
+}

@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.cart;
 
-
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.*;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.*;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
@@ -31,7 +30,8 @@ public class CartRestController {
 
     @PostMapping("/cart-product")
     @ResponseStatus(HttpStatus.CREATED)
-    public CartProductItemDTO createCartProductItem(@Valid @RequestBody CartProductItemCreateDTO data) throws NotAvailableStockException {
+    public CartProductItemDTO createCartProductItem(@Valid @RequestBody CartProductItemCreateDTO data)
+            throws NotAvailableStockException {
         return cartService.createCartProductItem(data);
     }
 
@@ -47,22 +47,26 @@ public class CartRestController {
     }
 
     @GetMapping("/cart-product")
-    public List<CartProductItemDTO> searchCartProductItems(@RequestParam Optional<Long> cartId, @RequestParam Optional<Long> productId) {
+    public List<CartProductItemDTO> searchCartProductItems(@RequestParam Optional<Long> cartId,
+            @RequestParam Optional<Long> productId) {
         return cartService.searchCartProductItems(new CartProductItemSearchDTO(cartId, productId));
     }
 
     @GetMapping("/cart-combo")
-    public List<CartComboItemDTO> searchCartComboItems(@RequestParam Optional<Long> cartId, @RequestParam Optional<Long> comboId) {
+    public List<CartComboItemDTO> searchCartComboItems(@RequestParam Optional<Long> cartId,
+            @RequestParam Optional<Long> comboId) {
         return cartService.searchCartComboItems(new CartComboItemSearchDTO(cartId, comboId));
     }
 
     @PatchMapping("/cart-product")
-    public CartProductItemDTO updateCartProductItem(@Valid @RequestBody CartProductItemUpdateDTO data) throws ItemNotFoundException {
+    public CartProductItemDTO updateCartProductItem(@Valid @RequestBody CartProductItemUpdateDTO data)
+            throws ItemNotFoundException {
         return cartService.updateCartProductItem(data);
     }
 
     @PatchMapping("/cart-combo")
-    public CartComboItemDTO updateCartComboItem(@Valid @RequestBody CartComboItemUpdateDTO data) throws ItemNotFoundException {
+    public CartComboItemDTO updateCartComboItem(@Valid @RequestBody CartComboItemUpdateDTO data)
+            throws ItemNotFoundException {
         return cartService.updateCartComboItem(data);
     }
     @DeleteMapping("/cart-product")

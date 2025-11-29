@@ -58,4 +58,3 @@ public class CartProductItem implements PricedItem {
         return total;
     }
 }
-

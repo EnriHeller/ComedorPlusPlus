@@ -46,15 +46,7 @@ class ProductIngredientIntegrationTest {
     @BeforeEach
     void setup() {
 
-        product = productRepository.save(
-                new Product(
-                        "Pizza",
-                        10,
-                        "",
-                        "Napolitana",
-                        20.0,
-                        ProductType.PREPARED,
-                        ""));
+        product = productRepository.save(new Product("Pizza", 10, "", "Napolitana", 20.0, ProductType.PREPARED, ""));
         ingredient = ingredientRepository.save(new Ingredient(null, "Tomate", 20, new HashSet<>()));
     }
 

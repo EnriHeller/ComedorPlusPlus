@@ -1,18 +1,11 @@
 package ar.uba.fi.ingsoft1.product_example.orders;
 
-import java.util.HashSet;
-import java.util.Set;
-
-import ar.uba.fi.ingsoft1.product_example.OrderCombo.OrderCombo;
-import ar.uba.fi.ingsoft1.product_example.OrderProduct.OrderProduct;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.persistence.PostLoad;
@@ -96,4 +89,3 @@ public class Order {
         this.state.toCompleted(this);
     }
 }
-

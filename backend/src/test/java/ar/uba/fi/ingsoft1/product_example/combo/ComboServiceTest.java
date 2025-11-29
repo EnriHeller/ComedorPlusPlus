@@ -71,8 +71,8 @@ class ComboServiceTest {
         when(comboRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(comboRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        var update = new ComboUpdateDTO(Optional.of("Combo Noche"), Optional.empty(),
-                Optional.of(300.0), Optional.empty(), Optional.empty());
+        var update = new ComboUpdateDTO(Optional.of("Combo Noche"), Optional.empty(), Optional.of(300.0),
+                Optional.empty(), Optional.empty());
         var result = comboService.updateCombo(1L, update);
 
         assertTrue(result.isPresent());
@@ -124,7 +124,6 @@ class ComboServiceTest {
 
         assertThrows(ItemNotFoundException.class, () -> comboService.updateCombo(100L, update));
     }
-
 
     @Test
     void toDTOIncludesBasicComboFields() {
@@ -253,8 +252,7 @@ class ComboServiceTest {
 
         var result = comboService.getCombosByFilter(filter);
 
-        assertEquals(List.of(2L, 1L),
-                result.stream().map(ComboDTO::id).toList());
+        assertEquals(List.of(2L, 1L), result.stream().map(ComboDTO::id).toList());
     }
 
     @Test
@@ -270,7 +268,6 @@ class ComboServiceTest {
 
         var result = comboService.getCombosByFilter(filter);
 
-        assertEquals(List.of("Bravo", "Alpha"),
-                result.stream().map(ComboDTO::name).toList());
+        assertEquals(List.of("Bravo", "Alpha"), result.stream().map(ComboDTO::name).toList());
     }
 }

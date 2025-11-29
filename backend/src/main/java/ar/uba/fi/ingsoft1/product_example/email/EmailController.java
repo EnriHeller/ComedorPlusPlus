@@ -30,7 +30,6 @@ public class EmailController {
     private final PasswordEncoder passwordEncoder;
     private final EmailVerificationTokenRepository verificationTokenRepository;
 
-
     @Value("${app.frontend.base-url}")
     private String frontendBaseUrl;
 
@@ -44,7 +43,7 @@ public class EmailController {
 
         if (!userOpt.isEmpty()) {
             PasswordResetToken token = new PasswordResetToken(email);
-        tokenRepository.save(token);
+            tokenRepository.save(token);
 
             String resetLink = frontendBaseUrl + "/reset-password?token=" + token.getToken();
             String subject = "Restablecer contraseña";
@@ -124,9 +123,8 @@ public class EmailController {
         // Enviar email
         String verificationLink = frontendBaseUrl + "/verify?token=" + newToken.getToken();
         String subject = "Verificá tu cuenta";
-        String message = "Para activar tu cuenta, hacé clic en el siguiente enlace:\n" +
-                verificationLink + "\n\n" +
-                "Este enlace expira en 24 horas.";
+        String message = "Para activar tu cuenta, hacé clic en el siguiente enlace:\n" + verificationLink + "\n\n"
+                + "Este enlace expira en 24 horas.";
 
         emailService.sendEmail(email, subject, message);
 

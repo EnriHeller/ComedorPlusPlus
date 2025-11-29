@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.products.ProductDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

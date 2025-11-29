@@ -6,9 +6,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest
 class ProductExampleApplicationTests {
-    
+
     @MockitoBean
     private JavaMailSender javaMailSender;
-
 
 }

@@ -44,8 +44,10 @@ class TagServiceTest {
 
     @Test
     void getAllTags_returnsMappedDTOs() {
-        Tag t1 = new Tag(); t1.setId(1L);
-        Tag t2 = new Tag(); t2.setId(2L);
+        Tag t1 = new Tag();
+        t1.setId(1L);
+        Tag t2 = new Tag();
+        t2.setId(2L);
 
         when(tagRepository.findAll()).thenReturn(List.of(t1, t2));
 
@@ -55,38 +57,37 @@ class TagServiceTest {
         assertThat(result.stream().map(TagDTO::id)).containsExactly(1L, 2L);
     }
 
-@Test
-void deleteTag_removesTagFromProductsAndCombos_andDeletesTag() throws Exception {
-    Tag tag = new Tag();
-    tag.setId(10L);
+    @Test
+    void deleteTag_removesTagFromProductsAndCombos_andDeletesTag() throws Exception {
+        Tag tag = new Tag();
+        tag.setId(10L);
 
-    Set<Tag> productTags1 = new java.util.HashSet<>(Set.of(tag));
-    Set<Tag> productTags2 = new java.util.HashSet<>(Set.of(tag));
-    Set<Tag> comboTags1   = new java.util.HashSet<>(Set.of(tag));
+        Set<Tag> productTags1 = new java.util.HashSet<>(Set.of(tag));
+        Set<Tag> productTags2 = new java.util.HashSet<>(Set.of(tag));
+        Set<Tag> comboTags1 = new java.util.HashSet<>(Set.of(tag));
 
-    var product1 = mock(Product.class);
-    var product2 = mock(Product.class);
+        var product1 = mock(Product.class);
+        var product2 = mock(Product.class);
 
-    when(product1.getTags()).thenReturn(productTags1);
-    when(product2.getTags()).thenReturn(productTags2);
+        when(product1.getTags()).thenReturn(productTags1);
+        when(product2.getTags()).thenReturn(productTags2);
 
-    var combo1 = mock(Combo.class);
-    when(combo1.getTags()).thenReturn(comboTags1);
+        var combo1 = mock(Combo.class);
+        when(combo1.getTags()).thenReturn(comboTags1);
 
-    tag.setProducts(Set.of(product1, product2));
-    tag.setCombos(Set.of(combo1));
+        tag.setProducts(Set.of(product1, product2));
+        tag.setCombos(Set.of(combo1));
 
-    when(tagRepository.findById(10L)).thenReturn(Optional.of(tag));
+        when(tagRepository.findById(10L)).thenReturn(Optional.of(tag));
 
-    tagService.deleteTag(10L);
+        tagService.deleteTag(10L);
 
-    assertThat(productTags1).doesNotContain(tag);
-    assertThat(productTags2).doesNotContain(tag);
-    assertThat(comboTags1).doesNotContain(tag);
+        assertThat(productTags1).doesNotContain(tag);
+        assertThat(productTags2).doesNotContain(tag);
+        assertThat(comboTags1).doesNotContain(tag);
 
-    verify(tagRepository).delete(tag);
-}
-
+        verify(tagRepository).delete(tag);
+    }
 
     @Test
     void deleteTag_whenTagNotFound_throwsException() {

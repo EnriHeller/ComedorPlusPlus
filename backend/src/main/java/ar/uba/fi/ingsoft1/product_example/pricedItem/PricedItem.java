@@ -37,25 +37,26 @@ public interface PricedItem {
         double base = getSubtotal();
         double finalPrice = base;
 
+        List<Promotion> applicable = activePromotions.stream().filter(promo -> {
+            if (promo.isExpired())
+                return false;
 
-        List<Promotion> applicable = activePromotions.stream()
-                .filter(promo -> {
-                    if (promo.isExpired()) return false;
+            if (promo.getType() == PromotionType.ORDER_TOTAL_DISCOUNT)
+                return true;
 
-                    if (promo.getType() == PromotionType.ORDER_TOTAL_DISCOUNT)
-                        return true;
-
-                    return promo.getItems().stream().anyMatch(pi -> {
-                        switch (pi.getItemType()) {
-                            case PRODUCT: return pi.getItemId().equals(getEntity().getId());
-                            case COMBO: return getEntity() instanceof Combo && pi.getItemId().equals(getEntity().getId());
-                            case TAG: return tagApplies(pi.getItemId());
-                            default: return false;
-                        }
-                    });
-                })
-                .toList();
-
+            return promo.getItems().stream().anyMatch(pi -> {
+                switch (pi.getItemType()) {
+                    case PRODUCT :
+                        return pi.getItemId().equals(getEntity().getId());
+                    case COMBO :
+                        return getEntity() instanceof Combo && pi.getItemId().equals(getEntity().getId());
+                    case TAG :
+                        return tagApplies(pi.getItemId());
+                    default :
+                        return false;
+                }
+            });
+        }).toList();
 
         for (Promotion promo : applicable) {
             PromotionsStrategy strategy = promo.getStrategy();
@@ -65,4 +66,3 @@ public interface PricedItem {
         return finalPrice;
     }
 }
-

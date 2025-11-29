@@ -14,10 +14,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.web.server.ResponseStatusException;
 
-import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -48,32 +45,23 @@ class EmailIntegrationTest {
     void forgotPassword_existingUser_sendsEmailAndStoresToken() throws Exception {
         User user = new User("testuser", "Test", "sistemacomedor2000@gmail.com", "oldpass");
         userRepository.save(user);
-        mockMvc.perform(post("/email/forgot-password")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\": \"sistemacomedor2000@gmail.com\"}"))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/email/forgot-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\": \"sistemacomedor2000@gmail.com\"}")).andExpect(status().isOk());
 
-        Mockito.verify(emailService).sendEmail(
-                Mockito.eq("sistemacomedor2000@gmail.com"),
-                Mockito.contains("contraseña"),
-                Mockito.anyString()
-        );
+        Mockito.verify(emailService).sendEmail(Mockito.eq("sistemacomedor2000@gmail.com"),
+                Mockito.contains("contraseña"), Mockito.anyString());
     }
-
 
     @Test
     void validateToken_invalidToken_returnsBadRequest() throws Exception {
-        mockMvc.perform(post("/email/validate-token")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\": \"invalid-token\"}"))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/email/validate-token").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\": \"invalid-token\"}")).andExpect(status().isBadRequest());
     }
 
     @Test
     void resetPassword_invalidToken_returnsBadRequest() throws Exception {
-        mockMvc.perform(post("/email/reset-password")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\": \"invalid-token\", \"newPassword\": \"1234\"}"))
+        mockMvc.perform(post("/email/reset-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\": \"invalid-token\", \"newPassword\": \"1234\"}"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -82,23 +70,19 @@ class EmailIntegrationTest {
         PasswordResetToken token = new PasswordResetToken("missing@example.com");
         tokenRepository.save(token);
 
-        mockMvc.perform(post("/email/reset-password")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\": \"" + token.getToken() + "\", \"newPassword\": \"1234\"}"))
+        mockMvc.perform(post("/email/reset-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\": \"" + token.getToken() + "\", \"newPassword\": \"1234\"}"))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     void forgotPassword_nonExistingUser_doesNotSendEmail() throws Exception {
-        mockMvc.perform(post("/email/forgot-password")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\": \"noexiste@gmail.com\"}"))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/email/forgot-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\": \"noexiste@gmail.com\"}")).andExpect(status().isOk());
 
-        Mockito.verify(emailService, Mockito.never())
-                .sendEmail(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
+        Mockito.verify(emailService, Mockito.never()).sendEmail(Mockito.anyString(), Mockito.anyString(),
+                Mockito.anyString());
     }
-
 
     @TestConfiguration
     static class MockConfig {

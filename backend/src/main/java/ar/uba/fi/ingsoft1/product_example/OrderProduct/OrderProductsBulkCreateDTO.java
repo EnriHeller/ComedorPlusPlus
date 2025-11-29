@@ -7,4 +7,5 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.validation.Valid;
 
 @Validated
-public record OrderProductsBulkCreateDTO(List<@Valid OrderProductBulkItemDTO> products) { }
+public record OrderProductsBulkCreateDTO(List<@Valid OrderProductBulkItemDTO> products) {
+}

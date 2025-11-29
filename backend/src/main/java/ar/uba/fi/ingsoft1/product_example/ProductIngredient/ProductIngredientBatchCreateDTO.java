@@ -10,11 +10,8 @@ import jakarta.validation.constraints.Positive;
 import lombok.NonNull;
 
 @Validated
-public record ProductIngredientBatchCreateDTO(
-                @NonNull Long productId,
-                @NotEmpty @Valid List<SingleProductIngredientDTO> ingredients) {
-        public record SingleProductIngredientDTO(
-                        @NonNull Long ingredientId,
-                        @Positive @NonNull Integer quantity) {
-        }
+public record ProductIngredientBatchCreateDTO(@NonNull Long productId,
+        @NotEmpty @Valid List<SingleProductIngredientDTO> ingredients) {
+    public record SingleProductIngredientDTO(@NonNull Long ingredientId, @Positive @NonNull Integer quantity) {
+    }
 }

@@ -64,16 +64,11 @@ class OrderService {
 
         // Si userId es null, devolver todos los pedidos listos
         if (userId == null) {
-            return orders.stream()
-                    .map(ReadyOrderDTO::new)
-                    .toList();
+            return orders.stream().map(ReadyOrderDTO::new).toList();
         }
 
         // Si userId está presente, filtrar por usuario
-        return orders.stream()
-                .filter(order -> order.getUserId().equals(userId))
-                .map(ReadyOrderDTO::new)
-                .toList();
+        return orders.stream().filter(order -> order.getUserId().equals(userId)).map(ReadyOrderDTO::new).toList();
     }
 
     // -----------------------
@@ -81,8 +76,7 @@ class OrderService {
     // -----------------------
 
     public OrderDTO payOrder(Long id) throws ItemNotFoundException {
-        Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("Order not found", id));
 
         // PENDING -> PROCESSING
         order.pay();
@@ -91,8 +85,7 @@ class OrderService {
     }
 
     public OrderDTO cancelOrder(Long id) throws ItemNotFoundException {
-        Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("Order not found", id));
 
         // PENDING -> CANCELED
         order.cancel();
@@ -101,8 +94,7 @@ class OrderService {
     }
 
     public OrderDTO markOrderReady(Long id) throws ItemNotFoundException {
-        Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("Order not found", id));
 
         // PROCESSING -> READY
         order.markReady();
@@ -111,8 +103,7 @@ class OrderService {
     }
 
     public OrderDTO completeOrder(Long id) throws ItemNotFoundException {
-        Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("Order not found", id));
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ItemNotFoundException("Order not found", id));
 
         // READY -> COMPLETED
         order.markComplete();

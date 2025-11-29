@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ItemRestController.class)
-@Import({ SecurityConfig.class, JwtService.class })
+@Import({SecurityConfig.class, JwtService.class})
 class ItemRestControllerTest {
 
     @Autowired

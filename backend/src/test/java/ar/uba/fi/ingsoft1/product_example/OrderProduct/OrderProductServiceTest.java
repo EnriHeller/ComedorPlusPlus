@@ -21,7 +21,7 @@ class OrderProductServiceTest {
 
     private OrderProductRepository orderProductRepository;
     private ProductRepository productRepository;
-    private OrderRepository orderRepository; 
+    private OrderRepository orderRepository;
 
     private OrderProductService service;
 
@@ -48,11 +48,7 @@ class OrderProductServiceTest {
         op.setOrder(order);
         op.setProduct(product);
 
-        OrderProductCreateDTO dto = new OrderProductCreateDTO(
-                5,
-                10L,
-                20L
-        );
+        OrderProductCreateDTO dto = new OrderProductCreateDTO(5, 10L, 20L);
 
         when(orderRepository.getReferenceById(10L)).thenReturn(order);
         when(productRepository.getReferenceById(20L)).thenReturn(product);
@@ -83,10 +79,8 @@ class OrderProductServiceTest {
         when(productRepository.getReferenceById(anyLong())).thenReturn(product);
         when(orderProductRepository.save(any())).thenReturn(op);
 
-        List<OrderProductBulkItemDTO> items = List.of(
-                new OrderProductBulkItemDTO(2, 100L),
-                new OrderProductBulkItemDTO(4, 200L)
-        );
+        List<OrderProductBulkItemDTO> items = List.of(new OrderProductBulkItemDTO(2, 100L),
+                new OrderProductBulkItemDTO(4, 200L));
 
         var result = service.createBulk(999L, items);
 
@@ -109,8 +103,7 @@ class OrderProductServiceTest {
         op.setProduct(product);
         op.setQuantity(3);
 
-        when(orderProductRepository.findByOrder_Id(5L))
-                .thenReturn(List.of(op));
+        when(orderProductRepository.findByOrder_Id(5L)).thenReturn(List.of(op));
 
         var result = service.getByOrderId(5L);
 
@@ -132,8 +125,7 @@ class OrderProductServiceTest {
         op.setOrder(order);
         op.setProduct(product);
 
-        when(orderProductRepository.findByOrder_Name("test"))
-                .thenReturn(List.of(op));
+        when(orderProductRepository.findByOrder_Name("test")).thenReturn(List.of(op));
 
         var result = service.getByOrderName("test");
 
@@ -155,8 +147,7 @@ class OrderProductServiceTest {
         op.setOrder(order);
         op.setProduct(product);
 
-        when(orderProductRepository.findById(any()))
-                .thenReturn(Optional.of(op));
+        when(orderProductRepository.findById(any())).thenReturn(Optional.of(op));
 
         var result = service.getByIds(1L, 2L);
 

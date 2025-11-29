@@ -11,6 +11,7 @@ import ar.uba.fi.ingsoft1.product_example.tag.Tag;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.util.*;
@@ -19,6 +20,7 @@ import java.util.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(callSuper = false)
 public class Combo extends Item {
 
     @OneToMany(mappedBy = "combo", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -33,11 +35,7 @@ public class Combo extends Item {
     }
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "combo_tag",
-            joinColumns = @JoinColumn(name = "combo_id"),
-            inverseJoinColumns = @JoinColumn(name = "tag_id")
-    )
+    @JoinTable(name = "combo_tag", joinColumns = @JoinColumn(name = "combo_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags = new HashSet<>();
 
     public Combo(String name, String description, Double price, String photo, String photoUrl) {
@@ -45,7 +43,8 @@ public class Combo extends Item {
     }
 
     @Override
-    public ItemDTO toDTOWithPromotions(Map<Long, List<PromotionSummaryDTO>> directPromos, List<PromotionItems> tagPromos) {
+    public ItemDTO toDTOWithPromotions(Map<Long, List<PromotionSummaryDTO>> directPromos,
+            List<PromotionItems> tagPromos) {
         List<PromotionSummaryDTO> allPromos = collectPromotions(directPromos, tagPromos);
         return ItemDTO.fromCombo(this).withPromotions(allPromos);
     }
@@ -54,13 +53,12 @@ public class Combo extends Item {
         if (comboProducts == null || comboProducts.isEmpty()) {
             return 0;
         }
-        return comboProducts.stream()
-                .mapToInt(comboProduct -> {
-                    var product = comboProduct.getProduct();
-                    if (product.getStock() == null) return 0;
-                    return product.getStock() / comboProduct.getQuantity();
-                }).min().orElse(0);
+        return comboProducts.stream().mapToInt(comboProduct -> {
+            var product = comboProduct.getProduct();
+            if (product.getStock() == null)
+                return 0;
+            return product.getStock() / comboProduct.getQuantity();
+        }).min().orElse(0);
     }
 
 }
-

@@ -66,15 +66,12 @@ public abstract class Item implements PricedEntity {
     }
 
     public List<PromotionSummaryDTO> collectTagPromotions(List<PromotionItems> tagPromos) {
-        return tagPromos.stream()
-                .filter(p -> this.getTags().stream().anyMatch(t -> t.getId().equals(p.getItemId())))
-                .map(p -> new PromotionSummaryDTO(p.getPromotion().getName(), p.getPromotion().isExpired()))
-                .distinct()
+        return tagPromos.stream().filter(p -> this.getTags().stream().anyMatch(t -> t.getId().equals(p.getItemId())))
+                .map(p -> new PromotionSummaryDTO(p.getPromotion().getName(), p.getPromotion().isExpired())).distinct()
                 .toList();
     }
 
-    public List<PromotionSummaryDTO> collectPromotions(
-            Map<Long, List<PromotionSummaryDTO>> directPromos,
+    public List<PromotionSummaryDTO> collectPromotions(Map<Long, List<PromotionSummaryDTO>> directPromos,
             List<PromotionItems> tagPromos) {
         List<PromotionSummaryDTO> promos = new ArrayList<>();
         promos.addAll(directPromos.getOrDefault(getId(), List.of()));
@@ -82,8 +79,7 @@ public abstract class Item implements PricedEntity {
         return promos.stream().distinct().toList();
     }
 
-    public abstract ItemDTO toDTOWithPromotions(
-            Map<Long, List<PromotionSummaryDTO>> directPromos,
+    public abstract ItemDTO toDTOWithPromotions(Map<Long, List<PromotionSummaryDTO>> directPromos,
             List<PromotionItems> tagPromos);
 
     public boolean matchesFilter(ItemSearchDTO filter) {
@@ -94,8 +90,8 @@ public abstract class Item implements PricedEntity {
         boolean matchesMinPrice = filter.minPrice() == null || this.getPrice() >= filter.minPrice();
         boolean matchesMaxPrice = filter.maxPrice() == null || this.getPrice() <= filter.maxPrice();
         boolean matchesType = filter.type() == null || filter.type() == getItemType();
-        boolean matchesCategories = filter.categories() == null || filter.categories().isEmpty() ||
-                this.getTags().stream().anyMatch(t -> filter.categories().contains(t.getId()));
+        boolean matchesCategories = filter.categories() == null || filter.categories().isEmpty()
+                || this.getTags().stream().anyMatch(t -> filter.categories().contains(t.getId()));
 
         return matchesName && matchesMinPrice && matchesMaxPrice && matchesType && matchesCategories;
     }

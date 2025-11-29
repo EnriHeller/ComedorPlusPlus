@@ -25,14 +25,20 @@ class PricedItemTest {
             this.tags = tags;
         }
 
-        @Override public Set<Tag> getTags() { return tags; }
-        @Override public ItemType getItemType() { return type; }
+        @Override
+        public Set<Tag> getTags() {
+            return tags;
+        }
+        @Override
+        public ItemType getItemType() {
+            return type;
+        }
 
         @Override
-        public ItemDTO toDTOWithPromotions(
-                java.util.Map<Long, List<PromotionSummaryDTO>> directPromos,
-                List<PromotionItems> tagPromos
-        ) { return null; }
+        public ItemDTO toDTOWithPromotions(java.util.Map<Long, List<PromotionSummaryDTO>> directPromos,
+                List<PromotionItems> tagPromos) {
+            return null;
+        }
     }
 
     static class TestPricedItem implements PricedItem {
@@ -46,11 +52,26 @@ class PricedItemTest {
             this.qty = q;
         }
 
-        @Override public Long getId() { return id; }
-        @Override public Item getEntity() { return entity; }
-        @Override public Integer getQuantity() { return qty; }
-        @Override public int countIngredients(Long id) {return 0; }
-        @Override public int countProducts(Long id) {return 0; }
+        @Override
+        public Long getId() {
+            return id;
+        }
+        @Override
+        public Item getEntity() {
+            return entity;
+        }
+        @Override
+        public Integer getQuantity() {
+            return qty;
+        }
+        @Override
+        public int countIngredients(Long id) {
+            return 0;
+        }
+        @Override
+        public int countProducts(Long id) {
+            return 0;
+        }
     }
 
     @Test

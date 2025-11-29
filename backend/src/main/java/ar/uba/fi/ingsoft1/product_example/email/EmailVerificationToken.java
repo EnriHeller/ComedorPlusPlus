@@ -15,10 +15,10 @@ import java.util.UUID;
 public class EmailVerificationToken {
     @Id
     private String token;
-    
+
     @Column(nullable = false)
     private String email;
-    
+
     @Column(nullable = false)
     private LocalDateTime expiration;
 

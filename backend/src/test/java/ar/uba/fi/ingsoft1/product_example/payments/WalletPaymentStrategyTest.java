@@ -26,7 +26,6 @@ class WalletPaymentStrategyTest {
 
         Payment payment = new Payment(null, 80.0);
 
-
         strategy.processPayment(payment);
 
         assertEquals(PaymentStatus.REJECTED, payment.getStatus());

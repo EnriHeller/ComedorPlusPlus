@@ -28,7 +28,7 @@ import ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.product_example.common.exception.NotValidStateTransitionException;
 
 @WebMvcTest(controllers = OrderRestController.class)
-@Import({ SecurityConfig.class, JwtService.class })
+@Import({SecurityConfig.class, JwtService.class})
 class OrderRestControllerTest {
 
     @Autowired
@@ -44,11 +44,8 @@ class OrderRestControllerTest {
 
         when(orderService.getOrderById(1L)).thenReturn(Optional.of(dto));
 
-        mockMvc.perform(get("/orders/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.name").value("Pedido"))
-                .andExpect(jsonPath("$.status").value("PENDING"))
+        mockMvc.perform(get("/orders/1")).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Pedido")).andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.userId").value(10));
     }
 
@@ -62,35 +59,29 @@ class OrderRestControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = { "ADMIN" })
+    @WithMockUser(roles = {"ADMIN"})
     void createOrderReturnsCreated() throws Exception {
         var result = new OrderDTO(1L, "Pedido Nuevo", 200.0, OrderStatus.PENDING, 10L);
 
         when(orderService.createOrder(any(OrderCreateDTO.class))).thenReturn(result);
 
-        mockMvc.perform(post("/orders")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Pedido Nuevo\",\"price\":200,\"userId\":10}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Pedido Nuevo"))
-                .andExpect(jsonPath("$.status").value("PENDING"))
+        mockMvc.perform(post("/orders").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Pedido Nuevo\",\"price\":200,\"userId\":10}")).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Pedido Nuevo")).andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.userId").value(10));
     }
 
     @Test
-    @WithMockUser(roles = { "ADMIN" })
+    @WithMockUser(roles = {"ADMIN"})
     void updateOrderStatusSuccessfully() throws Exception {
         long id = 1L;
         var updated = new OrderDTO(id, "Pedido 1", 100.0, OrderStatus.PROCESSING, 99L);
 
-        when(orderService.updateOrder(eq(id), any(OrderUpdateDTO.class)))
-                .thenReturn(Optional.of(updated));
+        when(orderService.updateOrder(eq(id), any(OrderUpdateDTO.class))).thenReturn(Optional.of(updated));
 
-        mockMvc.perform(patch("/orders/" + id)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":\"PROCESSING\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("PROCESSING"))
+        mockMvc.perform(
+                patch("/orders/" + id).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PROCESSING\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PROCESSING"))
                 .andExpect(jsonPath("$.userId").value(99));
     }
 
@@ -116,14 +107,10 @@ class OrderRestControllerTest {
         OrderDTO processing = new OrderDTO(1L, "Test", 10.0, OrderStatus.PROCESSING, 1L);
         when(orderService.payOrder(1L)).thenReturn(processing);
 
-        mockMvc.perform(post("/orders")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
-                .andExpect(status().isCreated());
+        mockMvc.perform(post("/orders").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}")).andExpect(status().isCreated());
 
-        mockMvc.perform(patch("/orders/1/pay").with(csrf()))
-                .andExpect(status().isOk())
+        mockMvc.perform(patch("/orders/1/pay").with(csrf())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PROCESSING"));
     }
 
@@ -140,17 +127,12 @@ class OrderRestControllerTest {
         OrderDTO ready = new OrderDTO(1L, "Test", 10.0, OrderStatus.READY, 1L);
         when(orderService.markOrderReady(1L)).thenReturn(ready);
 
-        mockMvc.perform(post("/orders")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
-                .andExpect(status().isCreated());
+        mockMvc.perform(post("/orders").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}")).andExpect(status().isCreated());
 
-        mockMvc.perform(patch("/orders/1/pay").with(csrf()))
-                .andExpect(status().isOk());
+        mockMvc.perform(patch("/orders/1/pay").with(csrf())).andExpect(status().isOk());
 
-        mockMvc.perform(patch("/orders/1/mark-ready").with(csrf()))
-                .andExpect(status().isOk())
+        mockMvc.perform(patch("/orders/1/mark-ready").with(csrf())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("READY"));
     }
 
@@ -170,20 +152,14 @@ class OrderRestControllerTest {
         OrderDTO completed = new OrderDTO(1L, "Test", 10.0, OrderStatus.COMPLETED, 1L);
         when(orderService.completeOrder(1L)).thenReturn(completed);
 
-        mockMvc.perform(post("/orders")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
-                .andExpect(status().isCreated());
+        mockMvc.perform(post("/orders").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}")).andExpect(status().isCreated());
 
-        mockMvc.perform(patch("/orders/1/pay").with(csrf()))
-                .andExpect(status().isOk());
+        mockMvc.perform(patch("/orders/1/pay").with(csrf())).andExpect(status().isOk());
 
-        mockMvc.perform(patch("/orders/1/mark-ready").with(csrf()))
-                .andExpect(status().isOk());
+        mockMvc.perform(patch("/orders/1/mark-ready").with(csrf())).andExpect(status().isOk());
 
-        mockMvc.perform(patch("/orders/1/complete").with(csrf()))
-                .andExpect(status().isOk())
+        mockMvc.perform(patch("/orders/1/complete").with(csrf())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
     }
 
@@ -197,21 +173,15 @@ class OrderRestControllerTest {
         when(orderService.createOrder(any())).thenReturn(created);
 
         OrderDTO processing = new OrderDTO(id, "Test", 10.0, OrderStatus.PROCESSING, 1L);
-        when(orderService.payOrder(id))
-                .thenReturn(processing)
+        when(orderService.payOrder(id)).thenReturn(processing)
                 .thenThrow(new NotValidStateTransitionException("Invalid transition"));
 
-        mockMvc.perform(post("/orders")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
-                .andExpect(status().isCreated());
+        mockMvc.perform(post("/orders").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}")).andExpect(status().isCreated());
 
-        mockMvc.perform(patch("/orders/" + id + "/pay").with(csrf()))
-                .andExpect(status().isOk());
+        mockMvc.perform(patch("/orders/" + id + "/pay").with(csrf())).andExpect(status().isOk());
 
-        mockMvc.perform(patch("/orders/" + id + "/pay").with(csrf()))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(patch("/orders/" + id + "/pay").with(csrf())).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -224,14 +194,10 @@ class OrderRestControllerTest {
         OrderDTO canceled = new OrderDTO(1L, "Test", 10.0, OrderStatus.CANCELED, 1L);
         when(orderService.cancelOrder(1L)).thenReturn(canceled);
 
-        mockMvc.perform(post("/orders")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}"))
-                .andExpect(status().isCreated());
+        mockMvc.perform(post("/orders").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Test\",\"price\":10,\"userId\":1}")).andExpect(status().isCreated());
 
-        mockMvc.perform(patch("/orders/1/cancel").with(csrf()))
-                .andExpect(status().isOk())
+        mockMvc.perform(patch("/orders/1/cancel").with(csrf())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELED"));
     }
 

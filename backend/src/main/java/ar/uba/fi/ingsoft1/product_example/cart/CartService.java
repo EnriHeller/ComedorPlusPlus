@@ -1,10 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.cart;
 
-import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
-import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.*;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.*;
-import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.NotAvailableStockException;
@@ -21,9 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @Transactional
@@ -38,26 +33,20 @@ public class CartService {
     private final PromotionService promotionService;
     private final IngredientRepository ingredientRepository;
 
-
     private void validateStock(Cart cart) {
         for (Product product : productRepository.findAll()) {
             int demandedQuantity = cart.countProducts(product.getId());
             if (demandedQuantity > product.getStock()) {
-                throw new NotAvailableStockException(
-                        product.getName(), demandedQuantity, product.getStock()
-                );
+                throw new NotAvailableStockException(product.getName(), demandedQuantity, product.getStock());
             }
         }
         for (Ingredient ingredient : ingredientRepository.findAll()) {
             int demandedQuantity = cart.countIngredients(ingredient.getId());
             if (demandedQuantity > ingredient.getQuantity()) {
-                throw new NotAvailableStockException(
-                        ingredient.getName(), demandedQuantity, ingredient.getQuantity()
-                );
+                throw new NotAvailableStockException(ingredient.getName(), demandedQuantity, ingredient.getQuantity());
             }
         }
     }
-
 
     public CartDTO createCart(CartCreateDTO data) {
         Cart cart = data.asCart(userRepository::getReferenceById);
@@ -72,15 +61,10 @@ public class CartService {
         int quantityToAdd = data.quantity();
 
         Cart cart = cartRepository.getReferenceById(cartId);
-        CartProductItem item = cartProductItemRepository
-                .findByCartIdAndProductId(cartId, productId)
-                .orElse(null);
+        CartProductItem item = cartProductItemRepository.findByCartIdAndProductId(cartId, productId).orElse(null);
 
         if (item == null) {
-            item = data.asCartProductItem(
-                    cartRepository::getReferenceById,
-                    productRepository::getReferenceById
-            );
+            item = data.asCartProductItem(cartRepository::getReferenceById, productRepository::getReferenceById);
             cart.getProductItems().add(item);
         } else {
             item.setQuantity(item.getQuantity() + quantityToAdd);
@@ -95,15 +79,10 @@ public class CartService {
         Long comboId = data.comboId();
         int quantityToAdd = data.quantity();
         Cart cart = cartRepository.getReferenceById(cartId);
-        CartComboItem item = cartComboItemRepository
-                .findByCartIdAndComboId(cartId, comboId)
-                .orElse(null);
+        CartComboItem item = cartComboItemRepository.findByCartIdAndComboId(cartId, comboId).orElse(null);
 
         if (item == null) {
-            item = data.asCartComboItem(
-                    cartRepository::getReferenceById,
-                    comboRepository::getReferenceById
-            );
+            item = data.asCartComboItem(cartRepository::getReferenceById, comboRepository::getReferenceById);
             cart.getComboItems().add(item);
         } else {
             item.setQuantity(item.getQuantity() + quantityToAdd);
@@ -119,25 +98,17 @@ public class CartService {
         }
 
         if (!userRepository.existsById(userId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "El usuario con id " + userId + " no existe"
-            );
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario con id " + userId + " no existe");
         }
 
         var carts = cartRepository.findAllByUserId(userId);
 
         if (carts.isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "El usuario con id " + userId + " no existe"
-            );
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario con id " + userId + " no existe");
         }
 
         List<Promotion> activePromotions = promotionService.getActivePromotions();
-        return carts.stream()
-                .map(cart -> new CartDTO(cart, activePromotions))
-                .toList();
+        return carts.stream().map(cart -> new CartDTO(cart, activePromotions)).toList();
     }
 
     public List<CartProductItemDTO> searchCartProductItems(CartProductItemSearchDTO filters) {
@@ -145,19 +116,14 @@ public class CartService {
 
         var filtered = items.stream()
                 .filter(i -> filters.cartId().map(id -> i.getCart().getId().equals(id)).orElse(true))
-                .filter(i -> filters.productId().map(id -> i.getProduct().getId().equals(id)).orElse(true))
-                .toList();
+                .filter(i -> filters.productId().map(id -> i.getProduct().getId().equals(id)).orElse(true)).toList();
 
         if (filters.productId().isPresent() && filtered.isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "No se encontraron items para el productId " + filters.productId().get()
-            );
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No se encontraron items para el productId " + filters.productId().get());
         }
 
-        return filtered.stream()
-                .map(CartProductItemDTO::new)
-                .toList();
+        return filtered.stream().map(CartProductItemDTO::new).toList();
     }
 
     public List<CartComboItemDTO> searchCartComboItems(CartComboItemSearchDTO filters) {
@@ -165,23 +131,20 @@ public class CartService {
 
         var filtered = items.stream()
                 .filter(i -> filters.cartId().map(id -> i.getCart().getId().equals(id)).orElse(true))
-                .filter(i -> filters.comboId().map(id -> i.getCombo().getId().equals(id)).orElse(true))
-                .toList();
+                .filter(i -> filters.comboId().map(id -> i.getCombo().getId().equals(id)).orElse(true)).toList();
 
         if (filters.comboId().isPresent() && filtered.isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "No se encontraron items para el comboId " + filters.comboId().get()
-            );
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No se encontraron items para el comboId " + filters.comboId().get());
         }
 
-        return filtered.stream()
-                .map(CartComboItemDTO::new)
-                .toList();
+        return filtered.stream().map(CartComboItemDTO::new).toList();
     }
 
-    public CartProductItemDTO updateCartProductItem(CartProductItemUpdateDTO data) throws ItemNotFoundException, NotAvailableStockException{
-        var item = cartProductItemRepository.findById(data.productId()).orElseThrow(() -> new ItemNotFoundException("CartProductItem", data.productId()));
+    public CartProductItemDTO updateCartProductItem(CartProductItemUpdateDTO data)
+            throws ItemNotFoundException, NotAvailableStockException {
+        var item = cartProductItemRepository.findById(data.productId())
+                .orElseThrow(() -> new ItemNotFoundException("CartProductItem", data.productId()));
         data.applyTo(item);
         cartProductItemRepository.save(item);
         Cart cart = cartRepository.findById(item.getCart().getId())
@@ -192,7 +155,8 @@ public class CartService {
     }
 
     public CartComboItemDTO updateCartComboItem(CartComboItemUpdateDTO data) throws ItemNotFoundException {
-        var item = cartComboItemRepository.findById(data.comboId()).orElseThrow(() -> new ItemNotFoundException("CartComboItem", data.comboId()));
+        var item = cartComboItemRepository.findById(data.comboId())
+                .orElseThrow(() -> new ItemNotFoundException("CartComboItem", data.comboId()));
         data.applyTo(item);
         cartComboItemRepository.save(item);
         Cart cart = cartRepository.findById(item.getCart().getId())
@@ -223,8 +187,7 @@ public class CartService {
     }
 
     public void clearCart(Long cartId) throws ItemNotFoundException {
-        Cart cart = cartRepository.findById(cartId)
-                .orElseThrow(() -> new ItemNotFoundException("Cart", cartId));
+        Cart cart = cartRepository.findById(cartId).orElseThrow(() -> new ItemNotFoundException("Cart", cartId));
         cart.clear();
         cartRepository.save(cart);
     }

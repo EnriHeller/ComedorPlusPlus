@@ -5,11 +5,8 @@ import jakarta.validation.constraints.Positive;
 
 import java.util.Optional;
 
-public record CartComboItemUpdateDTO(
-        @NotNull Long comboId,
-        @NotNull Long cartId,
-        Optional<@Positive Integer> quantity
-) {
+public record CartComboItemUpdateDTO(@NotNull Long comboId, @NotNull Long cartId,
+        Optional<@Positive Integer> quantity) {
     public CartComboItem applyTo(CartComboItem item) {
         quantity.ifPresent(item::setQuantity);
         return item;

@@ -4,9 +4,7 @@ import org.springframework.validation.annotation.Validated;
 import lombok.NonNull;
 
 @Validated
-public record TagCreateDTO(
-        @NonNull String name
-) {
+public record TagCreateDTO(@NonNull String name) {
     public Tag asTag() {
         return new Tag(name);
     }

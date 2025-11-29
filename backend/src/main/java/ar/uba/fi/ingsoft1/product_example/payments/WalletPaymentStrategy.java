@@ -1,7 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.payments;
 
-import ar.uba.fi.ingsoft1.product_example.payments.Payment;
-import ar.uba.fi.ingsoft1.product_example.payments.PaymentStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;
 

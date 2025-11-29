@@ -53,10 +53,8 @@ class OrderProductRestController {
 
     @PostMapping("/bulk/{orderId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public List<OrderProductDTO> bulkCreate(
-            @PathVariable Long orderId,
-            @Valid @RequestBody OrderProductsBulkCreateDTO body
-    ) {
+    public List<OrderProductDTO> bulkCreate(@PathVariable Long orderId,
+            @Valid @RequestBody OrderProductsBulkCreateDTO body) {
         return orderProductService.createBulk(orderId, body.products());
     }
 

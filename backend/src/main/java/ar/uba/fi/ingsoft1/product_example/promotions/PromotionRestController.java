@@ -1,9 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.products.ProductCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.products.ProductDTO;
-import ar.uba.fi.ingsoft1.product_example.products.ProductUpdateDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -28,8 +28,7 @@ class ComboService {
                 .filter(c -> filter.minPrice() == null || c.getPrice() >= filter.minPrice())
                 .filter(c -> filter.maxPrice() == null || c.getPrice() <= filter.maxPrice())
                 .filter(c -> filter.name() == null || c.getName().toLowerCase().contains(filter.name().toLowerCase()))
-                .sorted((c1, c2) -> applySorting(c1, c2, filter.sort()))
-                .map(ComboDTO::new).toList();
+                .sorted((c1, c2) -> applySorting(c1, c2, filter.sort())).map(ComboDTO::new).toList();
     }
 
     public Optional<ComboDTO> getComboById(Long id) {
@@ -61,7 +60,8 @@ class ComboService {
     }
 
     private int applySorting(Combo c1, Combo c2, String sort) {
-        if (sort == null) return 0;
+        if (sort == null)
+            return 0;
 
         return switch (sort) {
             case "price_asc" -> Double.compare(c1.getPrice(), c2.getPrice());
@@ -71,24 +71,19 @@ class ComboService {
             default -> 0;
         };
     }
-    
+
     public Optional<ComboDTO> addTagCombo(Long comboId, Long tagId) {
-        return comboRepository.findById(comboId).flatMap(combo ->
-                tagRepository.findById(tagId).map(tag -> {
-                    combo.addTag(tag);
-                    return new ComboDTO(comboRepository.save(combo));
-                })
-        );
+        return comboRepository.findById(comboId).flatMap(combo -> tagRepository.findById(tagId).map(tag -> {
+            combo.addTag(tag);
+            return new ComboDTO(comboRepository.save(combo));
+        }));
     }
 
     public Optional<ComboDTO> removeTagCombo(Long comboId, Long tagId) {
-        return comboRepository.findById(comboId).flatMap(combo ->
-                tagRepository.findById(tagId).map(tag -> {
-                    combo.removeTag(tag);
-                    return new ComboDTO(comboRepository.save(combo));
-                })
-        );
+        return comboRepository.findById(comboId).flatMap(combo -> tagRepository.findById(tagId).map(tag -> {
+            combo.removeTag(tag);
+            return new ComboDTO(comboRepository.save(combo));
+        }));
     }
 
 }
-

@@ -41,9 +41,7 @@ public class PromotionService {
     }
 
     public List<Promotion> getActivePromotions() {
-        return promotionRepository.findAll().stream()
-                .filter(promo -> !promo.isExpired())
-                .toList();
+        return promotionRepository.findAll().stream().filter(promo -> !promo.isExpired()).toList();
     }
 
 }

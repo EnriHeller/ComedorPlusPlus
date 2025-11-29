@@ -52,10 +52,8 @@ class OrderComboRestController {
     }
 
     @PostMapping("/bulk/{orderId}")
-    public List<OrderComboDTO> bulkCreate(
-            @PathVariable Long orderId,
-            @Valid @RequestBody OrderCombosBulkCreateDTO body
-    ) {
+    public List<OrderComboDTO> bulkCreate(@PathVariable Long orderId,
+            @Valid @RequestBody OrderCombosBulkCreateDTO body) {
         return orderComboService.createBulk(orderId, body.combos());
     }
 
