@@ -38,7 +38,7 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
   const [selectedIngredients, setSelectedIngredients] = useState<SelectedIngredient[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([]);
   const [selectedTag, setSelectedTag] = useState<TagResponse | undefined>();
-  const [image, setImage] = useState<string | null>(null); // Cambiado a string (base64)
+  const [image, setImage] = useState<string | null>(null); 
   const [preview, setPreview] = useState<string | null>(null);
   const [formTouched, setFormTouched] = useState(false);
   const getToken = useAccessTokenGetter();
@@ -182,9 +182,8 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
       if (stock) body.stock = stock;
       if (productType) body.type = productType;
       if (image) {
-        // image ya es base64 comprimido
         body.photo = image;
-        body.photoUrl = ""; // Puede ser vacío o un nombre por defecto
+        body.photoUrl = ""; 
       }
 
       let res;

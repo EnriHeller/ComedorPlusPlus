@@ -27,11 +27,6 @@ export const getCombosColumns = (
     cell: ({ row }) => <>{row.original.description ? shortName(row.original.description, 11) : "-"}</>,
   },
   {
-    accessorKey: "photoUrl",
-    header: "Imagen",
-    cell: ({ row }) => <>{row.original.photoUrl ? shortName(row.original.photoUrl, 11) : "-"}</>,
-  },
-  {
     accessorKey: "products",
     header: "Productos",
     cell: ({ row }) => <GestorButton onClick={() => handleOnClick({ row })} text={"Ver productos"} />,
