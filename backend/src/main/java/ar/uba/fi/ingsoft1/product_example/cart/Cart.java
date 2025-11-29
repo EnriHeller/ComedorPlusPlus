@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.product_example.cart;
 
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.CartComboItem;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.CartProductItem;
-import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
 import ar.uba.fi.ingsoft1.product_example.pricedItem.PricedItem;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import ar.uba.fi.ingsoft1.product_example.user.User;
