@@ -1,5 +1,5 @@
 import { Stack, TextField } from "@mui/material";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { GeneralSelector } from "@/components/Selectors/GeneralSelector.tsx";
 import { itemsService } from "@/services/ItemsService.ts";
@@ -30,25 +30,26 @@ export const PromoParams = ({ promoType, params, setParams, setIsValid }: PromoP
   const getToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
-  const fetchData = useCallback(async () => {
-    try {
-      const token = await getToken();
-      const responseItems = await itemsService.getItems(token);
-      const itemsData = await handleResponse(responseItems, (json) => json as ProductsResponse[]);
-      const mappedItems = (itemsData || []).map((i) => ({
-        itemId: String(i.id),
-        name: i.name,
-        itemType: i.itemType === "PRODUCT" ? ItemType.PRODUCT : ItemType.COMBO,
-      }));
-      setItems(mappedItems);
-    } catch {
-      // intentionally empty
-    }
-  }, [getToken, handleResponse]);
-
   useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const token = await getToken();
+        const responseItems = await itemsService.getItems(token);
+        const itemsData = await handleResponse(responseItems, (json) => json as ProductsResponse[]);
+        const mappedItems = (itemsData || []).map((i) => ({
+          itemId: String(i.id),
+          name: i.name,
+          itemType: i.itemType === "PRODUCT" ? ItemType.PRODUCT : ItemType.COMBO,
+        }));
+        setItems(mappedItems);
+      } catch {
+        // intentionally empty
+      }
+    };
+
     fetchData();
-  }, [fetchData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   switch (promoType) {
     case PromoType.NXM: {
