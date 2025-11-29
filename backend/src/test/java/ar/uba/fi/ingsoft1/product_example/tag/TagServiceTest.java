@@ -1,20 +1,24 @@
 package ar.uba.fi.ingsoft1.product_example.tag;
 
-import ar.uba.fi.ingsoft1.product_example.combo.Combo;
-import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.products.Product;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import ar.uba.fi.ingsoft1.product_example.combo.Combo;
+import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicateItemException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.products.Product;
 
 class TagServiceTest {
 
@@ -28,18 +32,54 @@ class TagServiceTest {
     }
 
     @Test
-    void createTag_savesAndReturnsDTO() {
+    void createTag_savesAndReturnsDTO() throws DuplicateItemException {
         TagCreateDTO dto = mock(TagCreateDTO.class);
         Tag tag = new Tag();
         tag.setId(1L);
+        tag.setName("Vegetariano");
 
+        when(dto.name()).thenReturn("Vegetariano");
         when(dto.asTag()).thenReturn(tag);
+        when(tagRepository.existsByNameIgnoreCase("Vegetariano")).thenReturn(false);
         when(tagRepository.save(tag)).thenReturn(tag);
 
         TagDTO result = tagService.createTag(dto);
 
         assertThat(result.id()).isEqualTo(1L);
+        verify(tagRepository).existsByNameIgnoreCase("Vegetariano");
         verify(tagRepository).save(tag);
+    }
+
+    @Test
+    void createTag_whenNameAlreadyExists_throwsDuplicateItemException() {
+        TagCreateDTO dto = new TagCreateDTO("Vegetariano");
+
+        when(tagRepository.existsByNameIgnoreCase("Vegetariano")).thenReturn(true);
+
+        DuplicateItemException exception = assertThrows(
+                DuplicateItemException.class,
+                () -> tagService.createTag(dto));
+
+        assertThat(exception.getMessage()).contains("Tag");
+        assertThat(exception.getMessage()).contains("name");
+        assertThat(exception.getMessage()).contains("Vegetariano");
+        verify(tagRepository).existsByNameIgnoreCase("Vegetariano");
+        verify(tagRepository, never()).save(any());
+    }
+
+    @Test
+    void createTag_whenNameExistsWithDifferentCase_throwsDuplicateItemException() {
+        TagCreateDTO dto = new TagCreateDTO("VEGETARIANO");
+
+        when(tagRepository.existsByNameIgnoreCase("VEGETARIANO")).thenReturn(true);
+
+        DuplicateItemException exception = assertThrows(
+                DuplicateItemException.class,
+                () -> tagService.createTag(dto));
+
+        assertThat(exception.getMessage()).contains("VEGETARIANO");
+        verify(tagRepository).existsByNameIgnoreCase("VEGETARIANO");
+        verify(tagRepository, never()).save(any());
     }
 
     @Test

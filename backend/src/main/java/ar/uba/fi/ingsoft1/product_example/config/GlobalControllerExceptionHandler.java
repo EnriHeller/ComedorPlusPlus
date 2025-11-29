@@ -1,15 +1,17 @@
 package ar.uba.fi.ingsoft1.product_example.config;
 
-import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicateItemException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
@@ -24,6 +26,12 @@ public class GlobalControllerExceptionHandler {
     @ApiResponse(responseCode = "404", description = "Referenced entity not found", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class, example = "Failed to find foo with id 42")))
     public ResponseEntity<String> handleItemNotFound(ItemNotFoundException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(value = DuplicateItemException.class, produces = "text/plain")
+    @ApiResponse(responseCode = "409", description = "Duplicate item", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class, example = "A Tag with name 'Vegetariano' already exists")))
+    public ResponseEntity<String> handleDuplicateItem(DuplicateItemException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

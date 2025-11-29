@@ -274,6 +274,18 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
               withCreation={true}
               onCreateOption={async (newName) => {
                 try {
+                  // Validar que no exista una categoría con el mismo nombre (ignorando mayúsculas)
+                  const existingTag = categories?.find((c) => c.name.toLowerCase() === newName.toLowerCase());
+
+                  if (existingTag) {
+                    showSnackbar(
+                      `La categoría "${newName}" ya existe`,
+                      "error",
+                      "Por favor, elija un nombre diferente",
+                    );
+                    return;
+                  }
+
                   const token = await getToken();
                   const res = await tagsService.createTag(token, newName);
                   if (res.ok) {
@@ -283,8 +295,19 @@ export const UpdateProductModal: FC<ProductModalProps> = ({
                     showSnackbar(`Categoría "${newName}" creada exitosamente`, "success", "");
                   } else {
                     const errorData = await res.json().catch(() => ({}));
-                    console.error("Error al crear tag:", errorData);
-                    showSnackbar("No se pudo crear la categoría", "error", "Intente nuevamente");
+                    const errorText = await res.text().catch(() => "");
+                    console.error("Error al crear tag:", errorData, errorText);
+
+                    // Manejar error 409 (conflicto/duplicado) del backend
+                    if (res.status === 409) {
+                      showSnackbar(
+                        `La categoría "${newName}" ya existe`,
+                        "error",
+                        "Por favor, elija un nombre diferente",
+                      );
+                    } else {
+                      showSnackbar("No se pudo crear la categoría", "error", "Intente nuevamente");
+                    }
                   }
                 } catch (error) {
                   console.error("Error al crear tag:", error);
