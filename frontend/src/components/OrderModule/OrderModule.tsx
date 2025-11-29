@@ -174,15 +174,22 @@ export const OrderModule = () => {
         type: paymentType,
       };
 
-      // Simular procesamiento de pago
-      await sleep(2000);
-      await paymentsService.createPayment(token, paymentPayload);
+      const paymentResponse = await paymentsService.createPayment(token, paymentPayload);
 
+      // Simulo tiempo de espera del pago
+      await sleep(1500);
+      await handleResponse(paymentResponse, (json) => json);
+
+      setLoading(false);
       showSnackbar("¡Pedido realizado correctamente!", "success");
       await cartService.clearCart(token, String(cart?.id));
+
+      // Esperar para que el usuario vea el mensaje
+      await sleep(1000);
+
       setPath("/orders");
     } catch (error) {
-      showSnackbar("Error al procesar el pedido", "error");
+      showSnackbar("Hubo un error al procesar el pago. Intenta nuevamente.", "error");
     } finally {
       setLoading(false);
     }
