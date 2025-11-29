@@ -32,11 +32,6 @@ export const getProductsColumns = (
     cell: ({ row }) => PRODUCT_TYPE[row.original.type as ProductType],
   },
   {
-    accessorKey: "photoUrl",
-    header: "Imagen",
-    cell: ({ row }) => <>{row.original.photoUrl ? shortName(row.original.photoUrl, 11) : "-"}</>,
-  },
-  {
     accessorKey: "ingredients",
     header: "Ingredientes",
     cell: ({ row }) =>

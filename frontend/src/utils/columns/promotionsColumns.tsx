@@ -18,11 +18,6 @@ export const getPromotionsColumns = (handleDelete: (promotionId: number) => void
     header: "Descripción",
     cell: ({ row }) => <>{row.original.description ? shortName(row.original.description, 11) : "-"}</>,
   },
-  {
-    accessorKey: "photoUrl",
-    header: "Imagen",
-    cell: ({ row }) => <>{row.original.photoUrl ? shortName(row.original.photoUrl, 11) : "-"}</>,
-  },
   { accessorKey: "isExpired", header: "Está vencida?" },
   {
     accessorKey: "actions",
