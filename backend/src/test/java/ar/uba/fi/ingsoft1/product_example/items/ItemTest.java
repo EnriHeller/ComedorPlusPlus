@@ -1,7 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.items;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionSummaryDTO;
-import ar.uba.fi.ingsoft1.product_example.promotions.expirations.Expiration;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionItems;

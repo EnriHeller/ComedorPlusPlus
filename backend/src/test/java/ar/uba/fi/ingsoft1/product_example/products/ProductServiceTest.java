@@ -18,7 +18,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientRepository;
-import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.items.ItemDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;

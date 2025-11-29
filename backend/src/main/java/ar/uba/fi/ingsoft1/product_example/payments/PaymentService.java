@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.product_example.payments;
 
 import ar.uba.fi.ingsoft1.product_example.orders.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
-import ar.uba.fi.ingsoft1.product_example.orders.OrderStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -10,8 +9,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import ar.uba.fi.ingsoft1.product_example.payments.PaymentStrategy;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
 
 @Service

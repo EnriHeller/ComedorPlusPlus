@@ -1,9 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.ComboProduct;
 
-import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
-import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientBatchCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientDTO;
-import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredientPK;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;

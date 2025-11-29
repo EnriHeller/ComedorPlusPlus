@@ -18,22 +18,13 @@ import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
-import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
-import ar.uba.fi.ingsoft1.product_example.products.ProductCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.products.ProductDTO;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
-import ar.uba.fi.ingsoft1.product_example.products.ProductType;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
-import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -47,7 +38,6 @@ import static org.mockito.Mockito.*;
 public class CartServiceTest {
     private CartRepository cartRepository;
     private CartService cartService;
-    private Validator validator;
 
     private UserRepository userRepository;
     private ProductRepository productRepository;
@@ -68,8 +58,6 @@ public class CartServiceTest {
         promotionService = mock(PromotionService.class);
         ingredientRepository = mock(IngredientRepository.class);
         cartService = new CartService(cartRepository, userRepository, productRepository, comboRepository, cartProductItemRepository, cartComboItemRepository, promotionService, ingredientRepository);
-        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
-        validator = factory.getValidator();
     }
 
     @Test

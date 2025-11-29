@@ -1,10 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.cart;
 
-import ar.uba.fi.ingsoft1.product_example.ComboProduct.ComboProduct;
-import ar.uba.fi.ingsoft1.product_example.ProductIngredient.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.cartComboItem.*;
 import ar.uba.fi.ingsoft1.product_example.cartProductItem.*;
-import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.combo.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.NotAvailableStockException;
@@ -21,9 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @Transactional

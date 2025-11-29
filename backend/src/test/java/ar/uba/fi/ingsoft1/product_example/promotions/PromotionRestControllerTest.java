@@ -6,12 +6,7 @@ import ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionRestController;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.PromotionType;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.expirations.ExpirationType;
 
 import org.junit.jupiter.api.Test;
@@ -20,7 +15,6 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;

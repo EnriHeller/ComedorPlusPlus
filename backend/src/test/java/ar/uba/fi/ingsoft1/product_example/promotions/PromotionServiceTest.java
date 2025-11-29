@@ -1,11 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionDTO;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionRepository;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.expirations.ExpirationType;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.ItemType;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
