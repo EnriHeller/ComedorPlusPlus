@@ -140,9 +140,7 @@ class ComboProductRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createComboProductReturnsBadRequestOnInvalidJson() throws Exception {
-        mockMvc.perform(post("/combos-products")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"))
+        mockMvc.perform(post("/combos-products").contentType(MediaType.APPLICATION_JSON).content("{"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -152,18 +150,16 @@ class ComboProductRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void deleteComboProductReturnsNoContent() throws Exception {
-        mockMvc.perform(delete("/combos-products/1/2"))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/combos-products/1/2")).andExpect(status().isNoContent());
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void deleteComboProductReturnsNotFound() throws Exception {
-        doThrow(new ItemNotFoundException("ComboProduct", new ComboProductPK(1L, 99L)))
-                .when(comboProductService).deleteComboProduct(1L, 99L);
+        doThrow(new ItemNotFoundException("ComboProduct", new ComboProductPK(1L, 99L))).when(comboProductService)
+                .deleteComboProduct(1L, 99L);
 
-        mockMvc.perform(delete("/combos-products/1/99"))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/combos-products/1/99")).andExpect(status().isNotFound());
     }
 
     // -------------------------------------------------------------
@@ -197,9 +193,7 @@ class ComboProductRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createBatchReturnsBadRequestOnInvalidJson() throws Exception {
-        mockMvc.perform(post("/combos-products/batch")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"))
+        mockMvc.perform(post("/combos-products/batch").contentType(MediaType.APPLICATION_JSON).content("{"))
                 .andExpect(status().isBadRequest());
     }
 

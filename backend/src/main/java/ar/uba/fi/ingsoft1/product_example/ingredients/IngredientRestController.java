@@ -48,8 +48,8 @@ class IngredientRestController {
     }
 
     @PatchMapping("/{id}")
-    public Optional<IngredientDTO> updateIngredient(@PathVariable Long id,
-            @Valid @RequestBody IngredientUpdateDTO data) throws ItemNotFoundException {
+    public Optional<IngredientDTO> updateIngredient(@PathVariable Long id, @Valid @RequestBody IngredientUpdateDTO data)
+            throws ItemNotFoundException {
         return ingredientService.updateIngredient(id, data);
     }
 

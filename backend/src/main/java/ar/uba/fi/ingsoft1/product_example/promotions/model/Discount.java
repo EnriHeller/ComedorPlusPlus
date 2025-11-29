@@ -21,5 +21,3 @@ public class Discount implements PromotionsStrategy {
         return item.getEntity().getPrice() * item.getQuantity() * (1 - value / 100.0);
     }
 }
-
-

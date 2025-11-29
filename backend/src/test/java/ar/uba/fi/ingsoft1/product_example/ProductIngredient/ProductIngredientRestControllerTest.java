@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(controllers = ProductIngredientRestController.class)
-@Import({ SecurityConfig.class, JwtService.class })
+@Import({SecurityConfig.class, JwtService.class})
 class ProductIngredientRestControllerTest {
 
     @Autowired

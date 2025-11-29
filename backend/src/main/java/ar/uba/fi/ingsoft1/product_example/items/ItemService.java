@@ -22,54 +22,41 @@ public class ItemService {
 
     public List<ItemDTO> getItems(ItemSearchDTO filter) {
         Map<Long, List<PromotionSummaryDTO>> productDirectPromos = promotionItemsRepository
-                .findByItemType(ItemType.PRODUCT)
-                .stream()
-                .collect(Collectors.groupingBy(
-                        PromotionItems::getItemId,
-                        Collectors.mapping(pi -> new PromotionSummaryDTO(pi.getPromotion().getName(), pi.getPromotion().isExpired()), Collectors.toList())
-                ));
+                .findByItemType(ItemType.PRODUCT).stream()
+                .collect(Collectors.groupingBy(PromotionItems::getItemId, Collectors.mapping(
+                        pi -> new PromotionSummaryDTO(pi.getPromotion().getName(), pi.getPromotion().isExpired()),
+                        Collectors.toList())));
 
-        Map<Long, List<PromotionSummaryDTO>> comboDirectPromos = promotionItemsRepository
-                .findByItemType(ItemType.COMBO)
+        Map<Long, List<PromotionSummaryDTO>> comboDirectPromos = promotionItemsRepository.findByItemType(ItemType.COMBO)
                 .stream()
-                .collect(Collectors.groupingBy(
-                        PromotionItems::getItemId,
-                        Collectors.mapping(pi -> new PromotionSummaryDTO(pi.getPromotion().getName(), pi.getPromotion().isExpired()), Collectors.toList())
-                ));
+                .collect(Collectors.groupingBy(PromotionItems::getItemId, Collectors.mapping(
+                        pi -> new PromotionSummaryDTO(pi.getPromotion().getName(), pi.getPromotion().isExpired()),
+                        Collectors.toList())));
 
         List<PromotionItems> tagPromos = promotionItemsRepository.findByItemType(ItemType.TAG);
 
-        return Stream.concat(productRepository.findAllWithIngredients().stream(), comboRepository.findAllWithProducts().stream())
-                .filter(item -> item.matchesFilter(filter))
-                .map(item -> {
-                    Map<Long, List<PromotionSummaryDTO>> directPromos =
-                            item.getItemType() == ItemType.PRODUCT ? productDirectPromos : comboDirectPromos;
+        return Stream
+                .concat(productRepository.findAllWithIngredients().stream(),
+                        comboRepository.findAllWithProducts().stream())
+                .filter(item -> item.matchesFilter(filter)).map(item -> {
+                    Map<Long, List<PromotionSummaryDTO>> directPromos = item.getItemType() == ItemType.PRODUCT
+                            ? productDirectPromos
+                            : comboDirectPromos;
                     return item.toDTOWithPromotions(directPromos, tagPromos);
-                })
-                .sorted(getComparator(filter.sort()))
-                .toList();
+                }).sorted(getComparator(filter.sort())).toList();
     }
 
     private Comparator<ItemDTO> getComparator(String sort) {
-        if (sort == null) return Comparator.comparing(ItemDTO::id, Comparator.nullsLast(Long::compareTo));
+        if (sort == null)
+            return Comparator.comparing(ItemDTO::id, Comparator.nullsLast(Long::compareTo));
 
         return switch (sort) {
-            case "price_asc" -> Comparator.comparing(
-                    ItemDTO::price,
-                    Comparator.nullsLast(Double::compareTo)
-            );
-            case "price_desc" -> Comparator.comparing(
-                    ItemDTO::price,
-                    Comparator.nullsLast(Double::compareTo)
-            ).reversed();
-            case "name_asc" -> Comparator.comparing(
-                    ItemDTO::name,
-                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)
-            );
-            case "name_desc" -> Comparator.comparing(
-                    ItemDTO::name,
-                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)
-            ).reversed();
+            case "price_asc" -> Comparator.comparing(ItemDTO::price, Comparator.nullsLast(Double::compareTo));
+            case "price_desc" ->
+                Comparator.comparing(ItemDTO::price, Comparator.nullsLast(Double::compareTo)).reversed();
+            case "name_asc" -> Comparator.comparing(ItemDTO::name, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "name_desc" ->
+                Comparator.comparing(ItemDTO::name, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)).reversed();
             default -> Comparator.comparing(ItemDTO::id, Comparator.nullsLast(Long::compareTo));
         };
     }

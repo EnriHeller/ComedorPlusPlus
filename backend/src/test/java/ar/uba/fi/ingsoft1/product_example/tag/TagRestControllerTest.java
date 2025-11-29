@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TagRestController.class)
-@Import({ SecurityConfig.class, JwtService.class })
+@Import({SecurityConfig.class, JwtService.class})
 class TagRestControllerTest {
 
     @Autowired
@@ -45,29 +45,20 @@ class TagRestControllerTest {
 
         Mockito.when(tagService.createTag(any())).thenReturn(tagDTO);
 
-        mvc.perform(post("/tags")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(createDTO)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1L))
+        mvc.perform(post("/tags").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(createDTO)))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(1L))
                 .andExpect(jsonPath("$.name").value("food"));
     }
 
     @Test
     @WithMockUser
     void getAllTags_returnsList() throws Exception {
-        List<TagDTO> tags = List.of(
-                new TagDTO(1L, "food"),
-                new TagDTO(2L, "drink")
-        );
+        List<TagDTO> tags = List.of(new TagDTO(1L, "food"), new TagDTO(2L, "drink"));
 
         Mockito.when(tagService.getAllTags()).thenReturn(tags);
 
-        mvc.perform(get("/tags"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].name").value("food"))
-                .andExpect(jsonPath("$[1].name").value("drink"));
+        mvc.perform(get("/tags")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("food")).andExpect(jsonPath("$[1].name").value("drink"));
     }
 
     @Test
@@ -76,14 +67,11 @@ class TagRestControllerTest {
         TagUpdateDTO updateDTO = new TagUpdateDTO(Optional.of("updated-name"));
         TagDTO updated = new TagDTO(1L, "updated-name");
 
-        Mockito.when(tagService.updateTag(eq(1L), any()))
-                .thenReturn(Optional.of(updated));
+        Mockito.when(tagService.updateTag(eq(1L), any())).thenReturn(Optional.of(updated));
 
-        mvc.perform(patch("/tags/1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updateDTO)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("updated-name"));
+        mvc.perform(
+                patch("/tags/1").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(updateDTO)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("updated-name"));
     }
 
     @Test
@@ -91,30 +79,24 @@ class TagRestControllerTest {
     void updateTag_returnsEmptyOptional() throws Exception {
         TagUpdateDTO updateDTO = new TagUpdateDTO(Optional.of("new-name"));
 
-        Mockito.when(tagService.updateTag(eq(1L), any()))
-                .thenReturn(Optional.empty());
+        Mockito.when(tagService.updateTag(eq(1L), any())).thenReturn(Optional.empty());
 
-        mvc.perform(patch("/tags/1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(updateDTO)))
-                .andExpect(status().isOk())
-                .andExpect(content().string("null"));
+        mvc.perform(
+                patch("/tags/1").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(updateDTO)))
+                .andExpect(status().isOk()).andExpect(content().string("null"));
     }
 
     @Test
     @WithMockUser
     void deleteTag_noContent() throws Exception {
-        mvc.perform(delete("/tags/1"))
-                .andExpect(status().isNoContent());
+        mvc.perform(delete("/tags/1")).andExpect(status().isNoContent());
     }
 
     @Test
     @WithMockUser
     void deleteTag_notFound() throws Exception {
-        doThrow(new ItemNotFoundException("Tag", 1L))
-                .when(tagService).deleteTag(1L);
+        doThrow(new ItemNotFoundException("Tag", 1L)).when(tagService).deleteTag(1L);
 
-        mvc.perform(delete("/tags/1"))
-                .andExpect(status().isNotFound());
+        mvc.perform(delete("/tags/1")).andExpect(status().isNotFound());
     }
 }

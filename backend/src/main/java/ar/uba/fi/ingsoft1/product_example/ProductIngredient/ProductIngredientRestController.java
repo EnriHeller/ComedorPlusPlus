@@ -54,8 +54,7 @@ public class ProductIngredientRestController {
 
     @PostMapping("/batch")
     @ResponseStatus(HttpStatus.CREATED)
-    public List<ProductIngredientDTO> createBatch(
-            @Valid @RequestBody ProductIngredientBatchCreateDTO data) {
+    public List<ProductIngredientDTO> createBatch(@Valid @RequestBody ProductIngredientBatchCreateDTO data) {
         return productIngredientService.createBatch(data);
     }
 }

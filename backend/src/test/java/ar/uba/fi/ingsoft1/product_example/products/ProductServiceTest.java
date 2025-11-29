@@ -229,7 +229,6 @@ class ProductServiceTest {
         assertEquals(50.0, result.get(0).price());
     }
 
-
     @Test
     void getProductsByFilterSortsByNameDescending() {
         var p1 = new Product("Alfa", 10, "", "d1", 10.0, ProductType.PREPARED, "");

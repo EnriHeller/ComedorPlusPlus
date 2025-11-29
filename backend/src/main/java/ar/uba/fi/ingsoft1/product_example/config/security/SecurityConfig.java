@@ -22,8 +22,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = { "/users", "/sessions", "/email/forgot-password",
-            "/email/reset-password", "/email/validate-token", "/email/verify", "/email/send-verification" };
+    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions", "/email/forgot-password",
+            "/email/reset-password", "/email/validate-token", "/email/verify", "/email/send-verification"};
 
     private final JwtAuthFilter authFilter;
 
@@ -39,15 +39,11 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers("/swagger-ui/**").permitAll()
-                        .requestMatchers("/v3/api-docs/**").permitAll()
-                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/brands").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/email").hasRole("ADMIN")
+        return http.csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/error").permitAll()
+                        .requestMatchers("/swagger-ui/**").permitAll().requestMatchers("/v3/api-docs/**").permitAll()
+                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll().requestMatchers(HttpMethod.POST, "/brands")
+                        .hasRole("ADMIN").requestMatchers(HttpMethod.POST, "/email").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/products").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/orders").authenticated()
                         .requestMatchers(HttpMethod.POST, "/ingredients").hasRole("ADMIN")
@@ -62,26 +58,18 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/tags").authenticated()
                         .requestMatchers(HttpMethod.GET, "/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/users/{id}/role").hasRole("ADMIN")
-                        .requestMatchers("/payments/**").authenticated()
-                        .requestMatchers("/combos/**").authenticated()
-                        .requestMatchers("/orders/**").authenticated()
-                        .requestMatchers("/ingredients/**").authenticated()
-                        .requestMatchers("/combos-products/**").authenticated()
-                        .requestMatchers("/orders-products/**").authenticated()
-                        .requestMatchers("/orders-combos/**").authenticated()
-                        .requestMatchers("/products-ingredients/**").authenticated()
-                        .requestMatchers("/brands/**").authenticated()
-                        .requestMatchers("/products/**").authenticated()
-                        .requestMatchers("/cart/**").authenticated()
-                        .requestMatchers("/tags/**").authenticated()
-                        .requestMatchers("/users/**").authenticated()
-                        .requestMatchers("/promotions/**").authenticated()
-                        .requestMatchers("/items/**").authenticated()
-                        .anyRequest().denyAll())
+                        .requestMatchers("/payments/**").authenticated().requestMatchers("/combos/**").authenticated()
+                        .requestMatchers("/orders/**").authenticated().requestMatchers("/ingredients/**")
+                        .authenticated().requestMatchers("/combos-products/**").authenticated()
+                        .requestMatchers("/orders-products/**").authenticated().requestMatchers("/orders-combos/**")
+                        .authenticated().requestMatchers("/products-ingredients/**").authenticated()
+                        .requestMatchers("/brands/**").authenticated().requestMatchers("/products/**").authenticated()
+                        .requestMatchers("/cart/**").authenticated().requestMatchers("/tags/**").authenticated()
+                        .requestMatchers("/users/**").authenticated().requestMatchers("/promotions/**").authenticated()
+                        .requestMatchers("/items/**").authenticated().anyRequest().denyAll())
                 .sessionManagement(
                         sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class)
-                .build();
+                .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class).build();
     }
 
     @Bean

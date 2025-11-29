@@ -41,17 +41,8 @@ class PromotionServiceTest {
 
         when(itemStub.asPromotionItems(any())).thenReturn(promoItem);
 
-        PromotionCreateDTO dto = new PromotionCreateDTO(
-                "Promo Test",
-                "",
-                PromotionType.DISCOUNT,
-                "10",
-                ExpirationType.DAY,
-                "WEDNESDAY",
-                List.of(itemStub),
-                "",
-                ""
-        );
+        PromotionCreateDTO dto = new PromotionCreateDTO("Promo Test", "", PromotionType.DISCOUNT, "10",
+                ExpirationType.DAY, "WEDNESDAY", List.of(itemStub), "", "");
 
         when(promotionRepository.save(any())).thenAnswer(invocation -> {
             Promotion p = invocation.getArgument(0);
@@ -59,14 +50,12 @@ class PromotionServiceTest {
             return p;
         });
 
-
         PromotionDTO result = promotionService.create(dto);
 
         verify(promotionRepository).save(any(Promotion.class));
         assertEquals(1L, result.id());
         assertEquals("Promo Test", result.name());
     }
-
 
     @Test
     void create_savesPromotionHourAndReturnsDTO() {
@@ -78,24 +67,14 @@ class PromotionServiceTest {
 
         when(itemStub.asPromotionItems(any())).thenReturn(promoItem);
 
-        PromotionCreateDTO dto = new PromotionCreateDTO(
-                "Promo Test",
-                "",
-                PromotionType.DISCOUNT,
-                "10",
-                ExpirationType.HOUR,
-                "10:30,10:45",
-                List.of(itemStub),
-                "",
-                ""
-        );
+        PromotionCreateDTO dto = new PromotionCreateDTO("Promo Test", "", PromotionType.DISCOUNT, "10",
+                ExpirationType.HOUR, "10:30,10:45", List.of(itemStub), "", "");
 
         when(promotionRepository.save(any())).thenAnswer(invocation -> {
             Promotion p = invocation.getArgument(0);
             p.setId(1L);
             return p;
         });
-
 
         PromotionDTO result = promotionService.create(dto);
 
@@ -193,17 +172,8 @@ class PromotionServiceTest {
         promo.setName("Old");
         promo.setItems(new ArrayList<>(List.of(new PromotionItems(promo, 99L, ItemType.PRODUCT))));
 
-        var update = new PromotionUpdateDTO(
-            "NewName",
-            "NewDesc",
-            PromotionType.NXM,
-            "3,2",
-            ExpirationType.DATE,
-            "2025-01-01",
-            "photo.png",
-            "url",
-            List.of(new PromotionItemsDTO(1L, 10L, 5L, ItemType.COMBO))
-        );
+        var update = new PromotionUpdateDTO("NewName", "NewDesc", PromotionType.NXM, "3,2", ExpirationType.DATE,
+                "2025-01-01", "photo.png", "url", List.of(new PromotionItemsDTO(1L, 10L, 5L, ItemType.COMBO)));
 
         var result = update.applyTo(promo);
 
@@ -225,9 +195,7 @@ class PromotionServiceTest {
         var promo = new Promotion();
         promo.setName("Old");
 
-        var update = new PromotionUpdateDTO(
-            null, null, null, null, null, null, null, null, null
-        );
+        var update = new PromotionUpdateDTO(null, null, null, null, null, null, null, null, null);
 
         update.applyTo(promo);
 

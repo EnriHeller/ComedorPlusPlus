@@ -37,7 +37,7 @@ class PaymentServiceTest {
         paymentRepository = mock(PaymentRepository.class);
         orderRepository = mock(OrderRepository.class);
         context = mock(org.springframework.context.ApplicationContext.class);
-        cardPaymentStrategy = mock(PaymentStrategy.class); 
+        cardPaymentStrategy = mock(PaymentStrategy.class);
 
         paymentService = new PaymentService(paymentRepository, orderRepository, context);
     }
@@ -60,11 +60,7 @@ class PaymentServiceTest {
             return null;
         }).when(cardPaymentStrategy).processPayment(any());
 
-        PaymentCreateDTO dto = new PaymentCreateDTO(
-                10L,
-                100.0,
-                PaymentType.CARD
-        );
+        PaymentCreateDTO dto = new PaymentCreateDTO(10L, 100.0, PaymentType.CARD);
 
         when(paymentRepository.save(any())).thenAnswer(inv -> {
             Payment p = inv.getArgument(0);
@@ -100,11 +96,7 @@ class PaymentServiceTest {
             return null;
         }).when(cardPaymentStrategy).processPayment(any());
 
-        PaymentCreateDTO dto = new PaymentCreateDTO(
-                10L,
-                100.0,
-                PaymentType.WALLET
-        );
+        PaymentCreateDTO dto = new PaymentCreateDTO(10L, 100.0, PaymentType.WALLET);
 
         paymentService.createPayment(dto);
 
@@ -128,11 +120,7 @@ class PaymentServiceTest {
             return null;
         }).when(cardPaymentStrategy).processPayment(any());
 
-        PaymentCreateDTO dto = new PaymentCreateDTO(
-                10L,
-                100.0,
-                PaymentType.CASH
-        );
+        PaymentCreateDTO dto = new PaymentCreateDTO(10L, 100.0, PaymentType.CASH);
 
         paymentService.createPayment(dto);
 
@@ -203,27 +191,27 @@ class PaymentServiceTest {
     }
 
     @Test
-void getAllPayments_returnsMappedDTOList() {
-    Order order = new Order();
+    void getAllPayments_returnsMappedDTOList() {
+        Order order = new Order();
 
-    Payment p1 = new Payment(order, 10.0);
-    p1.setId(1L);
-    p1.setStatus(PaymentStatus.APPROVED);
+        Payment p1 = new Payment(order, 10.0);
+        p1.setId(1L);
+        p1.setStatus(PaymentStatus.APPROVED);
 
-    Payment p2 = new Payment(order, 20.0);
-    p2.setId(2L);
-    p2.setStatus(PaymentStatus.REJECTED);
+        Payment p2 = new Payment(order, 20.0);
+        p2.setId(2L);
+        p2.setStatus(PaymentStatus.REJECTED);
 
-    when(paymentRepository.findAll()).thenReturn(List.of(p1, p2));
+        when(paymentRepository.findAll()).thenReturn(List.of(p1, p2));
 
-    List<PaymentDTO> result = paymentService.getAllPayments();
+        List<PaymentDTO> result = paymentService.getAllPayments();
 
-    assertEquals(2, result.size());
-    assertEquals(1L, result.get(0).id());
-    assertEquals(2L, result.get(1).id());
-    assertEquals(PaymentStatus.APPROVED, result.get(0).status());
-    assertEquals(PaymentStatus.REJECTED, result.get(1).status());
-}
+        assertEquals(2, result.size());
+        assertEquals(1L, result.get(0).id());
+        assertEquals(2L, result.get(1).id());
+        assertEquals(PaymentStatus.APPROVED, result.get(0).status());
+        assertEquals(PaymentStatus.REJECTED, result.get(1).status());
+    }
 
     @Test
     void getAllPayments_emptyList_returnsEmptyList() {
@@ -233,6 +221,5 @@ void getAllPayments_returnsMappedDTOList() {
 
         assertTrue(result.isEmpty());
     }
-
 
 }

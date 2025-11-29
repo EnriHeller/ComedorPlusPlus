@@ -20,13 +20,11 @@ public class FreeItem implements PromotionsStrategy {
             return item.getQuantity() * item.getEntity().getPrice();
         }
 
-        PricedItem triggerItem = cartItems.stream()
-                .filter(ci -> ci.getEntity().getId().equals(triggerId))
-                .findFirst().orElse(null);
+        PricedItem triggerItem = cartItems.stream().filter(ci -> ci.getEntity().getId().equals(triggerId)).findFirst()
+                .orElse(null);
 
-        PricedItem giftItem = cartItems.stream()
-                .filter(ci -> ci.getEntity().getId().equals(freeItemId))
-                .findFirst().orElse(null);
+        PricedItem giftItem = cartItems.stream().filter(ci -> ci.getEntity().getId().equals(freeItemId)).findFirst()
+                .orElse(null);
 
         if (triggerItem == null || giftItem == null) {
             return item.getQuantity() * item.getEntity().getPrice();

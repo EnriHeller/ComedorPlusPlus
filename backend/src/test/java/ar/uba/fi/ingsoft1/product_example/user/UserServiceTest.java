@@ -33,7 +33,8 @@ public class UserServiceTest {
 
     private UserService userService;
 
-    record TestCredentials(String email, String password) implements UserCredentials {}
+    record TestCredentials(String email, String password) implements UserCredentials {
+    }
 
     @BeforeEach
     void setup() {
@@ -44,14 +45,8 @@ public class UserServiceTest {
         emailService = mock(EmailService.class);
         verificationTokenRepository = mock(EmailVerificationTokenRepository.class);
 
-        userService = new UserService(
-                jwtService,
-                passwordEncoder,
-                userRepository,
-                refreshTokenService,
-                emailService,
-                verificationTokenRepository
-        );
+        userService = new UserService(jwtService, passwordEncoder, userRepository, refreshTokenService, emailService,
+                verificationTokenRepository);
     }
 
     @Test
@@ -79,16 +74,14 @@ public class UserServiceTest {
 
         when(userRepository.findByEmail("a@a.com")).thenReturn(Optional.of(existing));
 
-        UserCreateDTO data = new UserCreateDTO("Pepe", "pepe", "a@a.com", 21,
-                Gender.MALE, "Address", "photo", "123");
+        UserCreateDTO data = new UserCreateDTO("Pepe", "pepe", "a@a.com", 21, Gender.MALE, "Address", "photo", "123");
 
         assertThrows(ResponseStatusException.class, () -> userService.createUser(data));
     }
 
     @Test
     void createUser_WhenNewUser_SavesUserAndSendsEmail_AndReturnsEmpty() {
-        UserCreateDTO data = new UserCreateDTO("Pepe", "pepe", "a@a.com", 21,
-                Gender.MALE, "Address", "photo", "123");
+        UserCreateDTO data = new UserCreateDTO("Pepe", "pepe", "a@a.com", 21, Gender.MALE, "Address", "photo", "123");
 
         when(userRepository.findByEmail("a@a.com")).thenReturn(Optional.empty());
         when(passwordEncoder.encode("123")).thenReturn("ENCODED");
@@ -119,8 +112,7 @@ public class UserServiceTest {
         when(userRepository.findByEmail("a@a.com")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("123", "HASH")).thenReturn(true);
 
-        assertThrows(ResponseStatusException.class,
-                () -> userService.loginUser(creds));
+        assertThrows(ResponseStatusException.class, () -> userService.loginUser(creds));
     }
 
     @Test
@@ -130,11 +122,7 @@ public class UserServiceTest {
         user.setPassword("HASH");
         user.setActive(true);
 
-        RefreshToken token = new RefreshToken(
-                "REFRESH",
-                user,
-                Instant.now().plusSeconds(3600)
-        );
+        RefreshToken token = new RefreshToken("REFRESH", user, Instant.now().plusSeconds(3600));
 
         UserCredentials creds = new TestCredentials("a@a.com", "123");
 
@@ -173,17 +161,12 @@ public class UserServiceTest {
         user.setId(5L);
         user.setUsername("pepe");
 
-        RefreshToken token = new RefreshToken(
-                "refresh",
-                user,
-                Instant.now().plusSeconds(3600)
-        );
+        RefreshToken token = new RefreshToken("refresh", user, Instant.now().plusSeconds(3600));
 
         when(refreshTokenService.findByValue("abc")).thenReturn(Optional.of(token));
         when(jwtService.createToken(any(JwtUserDetails.class))).thenReturn("TKN");
-        when(refreshTokenService.createFor(user)).thenReturn(
-                new RefreshToken("NEW", user, Instant.now().plusSeconds(3600))
-        );
+        when(refreshTokenService.createFor(user))
+                .thenReturn(new RefreshToken("NEW", user, Instant.now().plusSeconds(3600)));
 
         var result = userService.refresh(new RefreshDTO("abc"));
 
@@ -206,8 +189,7 @@ public class UserServiceTest {
         User user = new User();
         user.setUsername("old");
 
-        UserUpdateDTO dto = new UserUpdateDTO("newUser", null, null,
-                null, null, null, null);
+        UserUpdateDTO dto = new UserUpdateDTO("newUser", null, null, null, null, null, null);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(user);

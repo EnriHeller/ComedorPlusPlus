@@ -9,12 +9,7 @@ import org.springframework.validation.annotation.Validated;
 import java.util.List;
 
 @Validated
-public record ComboProductBatchCreateDTO(
-        @NonNull Long comboId,
-        @NotEmpty @Valid List<SingleComboProductDTO> products
-) {
-    public record SingleComboProductDTO(
-            @NonNull Long productId,
-            @Positive @NonNull Integer quantity
-    ) {}
+public record ComboProductBatchCreateDTO(@NonNull Long comboId, @NotEmpty @Valid List<SingleComboProductDTO> products) {
+    public record SingleComboProductDTO(@NonNull Long productId, @Positive @NonNull Integer quantity) {
+    }
 }

@@ -4,12 +4,8 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 import java.util.Optional;
 
-record ComboUpdateDTO(
-        Optional<String> name,
-        Optional<String> description,
-        Optional<@PositiveOrZero Double> price,
-        Optional<String> photo,
-        Optional<String> photoUrl
+record ComboUpdateDTO(Optional<String> name, Optional<String> description, Optional<@PositiveOrZero Double> price,
+        Optional<String> photo, Optional<String> photoUrl
 
 ) {
     public Combo applyTo(Combo combo) {

@@ -4,6 +4,7 @@ record ComboProductDTO(long comboId, long productId, String productName, Integer
 
 ) {
     public ComboProductDTO(ComboProduct comboProduct) {
-        this(comboProduct.getCombo().getId(), comboProduct.getProduct().getId(), comboProduct.getProduct().getName(), comboProduct.getQuantity());
+        this(comboProduct.getCombo().getId(), comboProduct.getProduct().getId(), comboProduct.getProduct().getName(),
+                comboProduct.getQuantity());
     }
 }

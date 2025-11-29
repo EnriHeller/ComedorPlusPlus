@@ -13,7 +13,7 @@ class CardPaymentStrategyTest {
     @Test
     void processPayment_setsApprovedWhenRandomBelowSuccessRate() {
         CardPaymentStrategy strategy = new CardPaymentStrategy();
-        ReflectionTestUtils.setField(strategy, "successRate", 1.0); 
+        ReflectionTestUtils.setField(strategy, "successRate", 1.0);
 
         Payment payment = new Payment(null, 100.0);
 

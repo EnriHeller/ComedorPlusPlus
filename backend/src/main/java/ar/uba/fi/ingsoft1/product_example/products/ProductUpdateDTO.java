@@ -3,15 +3,9 @@ package ar.uba.fi.ingsoft1.product_example.products;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.util.Optional;
 
-public record ProductUpdateDTO(
-        Optional<String> name,
-        Optional<@PositiveOrZero Integer> stock,
-        Optional<String> photo,
-        Optional<String> description,
-        Optional<@PositiveOrZero Double> price,
-        Optional<ProductType> type,
-        Optional<String> photoUrl
-) {
+public record ProductUpdateDTO(Optional<String> name, Optional<@PositiveOrZero Integer> stock, Optional<String> photo,
+        Optional<String> description, Optional<@PositiveOrZero Double> price, Optional<ProductType> type,
+        Optional<String> photoUrl) {
     public Product applyTo(Product product) {
         name.ifPresent(product::setName);
         stock.ifPresent(product::setStock);

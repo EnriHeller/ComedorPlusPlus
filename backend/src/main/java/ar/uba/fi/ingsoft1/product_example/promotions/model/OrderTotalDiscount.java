@@ -13,16 +13,14 @@ public class OrderTotalDiscount implements PromotionsStrategy {
         this.minAmount = Double.parseDouble(parts[0]);
         this.percentage = Double.parseDouble(parts[1]);
 
-        if (this.minAmount <= 0 ||  this.percentage <= 0 || this.percentage > 100) {
+        if (this.minAmount <= 0 || this.percentage <= 0 || this.percentage > 100) {
             throw new IllegalArgumentException("Invalid parameters");
         }
     }
 
     @Override
     public double apply(List<PricedItem> cartItems, PricedItem item) {
-        double total = cartItems.stream()
-                .mapToDouble(ci -> ci.getEntity().getPrice() * ci.getQuantity())
-                .sum();
+        double total = cartItems.stream().mapToDouble(ci -> ci.getEntity().getPrice() * ci.getQuantity()).sum();
 
         if (total < minAmount) {
             return item.getEntity().getPrice() * item.getQuantity();

@@ -57,7 +57,8 @@ public class CartServiceTest {
         cartComboItemRepository = mock(CartComboItemRepository.class);
         promotionService = mock(PromotionService.class);
         ingredientRepository = mock(IngredientRepository.class);
-        cartService = new CartService(cartRepository, userRepository, productRepository, comboRepository, cartProductItemRepository, cartComboItemRepository, promotionService, ingredientRepository);
+        cartService = new CartService(cartRepository, userRepository, productRepository, comboRepository,
+                cartProductItemRepository, cartComboItemRepository, promotionService, ingredientRepository);
     }
 
     @Test
@@ -85,13 +86,10 @@ public class CartServiceTest {
         saved.setProduct(product);
         saved.setQuantity(5);
 
-
         when(cartRepository.getReferenceById(1L)).thenReturn(cart);
         when(productRepository.getReferenceById(2L)).thenReturn(product);
 
-
-        when(cartProductItemRepository.save(any(CartProductItem.class)))
-                .thenReturn(saved);
+        when(cartProductItemRepository.save(any(CartProductItem.class))).thenReturn(saved);
 
         CartProductItemDTO response = cartService.createCartProductItem(dto);
 
@@ -135,10 +133,7 @@ public class CartServiceTest {
         when(userRepository.existsById(userId)).thenReturn(true);
         when(cartRepository.findAllByUserId(userId)).thenReturn(List.of());
 
-        ResponseStatusException ex = assertThrows(
-                ResponseStatusException.class,
-                () -> cartService.searchCarts(userId)
-        );
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartService.searchCarts(userId));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
         assertTrue(ex.getReason().contains("El usuario con id 5 no existe"));
@@ -146,8 +141,7 @@ public class CartServiceTest {
 
     @Test
     void searchCarts_ThrowsWhenUserIdNull() {
-        assertThrows(ResponseStatusException.class,
-                () -> cartService.searchCarts(null));
+        assertThrows(ResponseStatusException.class, () -> cartService.searchCarts(null));
     }
 
     @Test
@@ -209,7 +203,6 @@ public class CartServiceTest {
                 () -> cartService.searchCartProductItems(filters));
     }
 
-
     @Test
     void updateCartProductItem_UpdatesAndReturnsDTO() throws Exception {
         Product product = new Product();
@@ -226,10 +219,8 @@ public class CartServiceTest {
         item.setCart(cart);
 
         when(cartRepository.findById(1L)).thenReturn(Optional.of(cart));
-        when(cartProductItemRepository.findById(10L))
-                .thenReturn(Optional.of(item));
-        when(cartProductItemRepository.save(any()))
-                .thenReturn(item);
+        when(cartProductItemRepository.findById(10L)).thenReturn(Optional.of(item));
+        when(cartProductItemRepository.save(any())).thenReturn(item);
 
         var dto = new CartProductItemUpdateDTO(10L, 20L, Optional.of(20));
 
@@ -300,7 +291,7 @@ public class CartServiceTest {
 
         Cart cart = new Cart();
         cart.setId(1L);
-        
+
         CartComboItem item = new CartComboItem();
         item.setId(10L);
         item.setQuantity(1);
@@ -308,10 +299,8 @@ public class CartServiceTest {
         item.setCart(cart);
 
         when(cartRepository.findById(1L)).thenReturn(Optional.of(cart));
-        when(cartComboItemRepository.findById(10L))
-                .thenReturn(Optional.of(item));
-        when(cartComboItemRepository.save(any()))
-                .thenReturn(item);
+        when(cartComboItemRepository.findById(10L)).thenReturn(Optional.of(item));
+        when(cartComboItemRepository.save(any())).thenReturn(item);
 
         var dto = new CartComboItemUpdateDTO(10L, 20L, Optional.of(20));
 
@@ -372,4 +361,3 @@ public class CartServiceTest {
         );
     }
 }
-

@@ -67,18 +67,11 @@ class ComboProductService {
         var combo = comboRepository.getReferenceById(data.comboId());
 
         var comboProducts = data.products().stream()
-                .map(i -> new ComboProduct(
-                        new ComboProductPK(data.comboId(), i.productId()),
-                        combo,
-                        productRepository.getReferenceById(i.productId()),
-                        i.quantity()
-                ))
+                .map(i -> new ComboProduct(new ComboProductPK(data.comboId(), i.productId()), combo,
+                        productRepository.getReferenceById(i.productId()), i.quantity()))
                 .toList();
 
-        return comboProductRepository.saveAll(comboProducts)
-                .stream()
-                .map(ComboProductDTO::new)
-                .toList();
+        return comboProductRepository.saveAll(comboProducts).stream().map(ComboProductDTO::new).toList();
     }
 
 }

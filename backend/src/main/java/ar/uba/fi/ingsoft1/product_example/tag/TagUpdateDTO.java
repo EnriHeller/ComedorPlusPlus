@@ -4,9 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.util.Optional;
 
-public record TagUpdateDTO(
-        Optional<@NotBlank String> name
-) {
+public record TagUpdateDTO(Optional<@NotBlank String> name) {
     public Tag applyTo(Tag tag) {
         name.ifPresent(tag::setName);
         return tag;

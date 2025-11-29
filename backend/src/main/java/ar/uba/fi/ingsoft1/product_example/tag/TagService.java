@@ -20,9 +20,7 @@ public class TagService {
     }
 
     public List<TagDTO> getAllTags() {
-        return tagRepository.findAll().stream()
-                .map(TagDTO::new)
-                .toList();
+        return tagRepository.findAll().stream().map(TagDTO::new).toList();
     }
 
     public void deleteTag(Long id) throws ItemNotFoundException {

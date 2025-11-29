@@ -7,11 +7,7 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.validation.constraints.Positive;
 
 @Validated
-public record OrderProductBulkItemDTO(
-        @NonNull
-        @Positive(message = "La cantidad debe ser mayor a 0")
-        Integer quantity,
+public record OrderProductBulkItemDTO(@NonNull @Positive(message = "La cantidad debe ser mayor a 0") Integer quantity,
 
-        @NonNull
-        Long productId
-) { }
+        @NonNull Long productId) {
+}

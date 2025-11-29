@@ -77,15 +77,15 @@ public class Promotion {
             return null;
 
         switch (type) {
-            case DISCOUNT:
+            case DISCOUNT :
                 return new Discount(params);
-            case NXM:
+            case NXM :
                 return new NxM(params);
-            case GIFT:
+            case GIFT :
                 return new FreeItem(params);
-            case ORDER_TOTAL_DISCOUNT:
+            case ORDER_TOTAL_DISCOUNT :
                 return new OrderTotalDiscount(params);
-            default:
+            default :
                 throw new IllegalStateException("Unknown promotion type: " + type);
         }
     }

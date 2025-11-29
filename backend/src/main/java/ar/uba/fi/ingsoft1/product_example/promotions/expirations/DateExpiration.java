@@ -16,32 +16,27 @@ public class DateExpiration implements Expiration {
             OffsetDateTime odt = OffsetDateTime.parse(value);
             this.expDate = Date.from(odt.toInstant());
             return;
-        } catch (Exception ignore) {}
+        } catch (Exception ignore) {
+        }
 
         try {
-            DateTimeFormatter FLEXIBLE = new DateTimeFormatterBuilder()
-                    .appendPattern("yyyy-MM-dd HH:mm:ss")
-                    .optionalStart()
-                    .appendLiteral('.')
-                    .appendFraction(ChronoField.MILLI_OF_SECOND, 1, 3, false)
-                    .optionalEnd()
-                    .toFormatter();
+            DateTimeFormatter FLEXIBLE = new DateTimeFormatterBuilder().appendPattern("yyyy-MM-dd HH:mm:ss")
+                    .optionalStart().appendLiteral('.').appendFraction(ChronoField.MILLI_OF_SECOND, 1, 3, false)
+                    .optionalEnd().toFormatter();
 
             LocalDateTime ldt = LocalDateTime.parse(value, FLEXIBLE);
             this.expDate = Date.from(ldt.atZone(ZoneId.of("America/Argentina/Buenos_Aires")).toInstant());
             return;
-        } catch (Exception ignore) {}
+        } catch (Exception ignore) {
+        }
 
         throw new IllegalArgumentException("Invalid date format: " + value);
     }
 
-
-
-
     public boolean isExpired() {
-        if (expDate == null) return false;
+        if (expDate == null)
+            return false;
         return new Date().after(expDate);
     }
 
 }
-

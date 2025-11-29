@@ -57,13 +57,8 @@ class ComboIntegrationTest {
 
         comboService.createCombo(new ComboCreateDTO(name, description, price, null, null));
 
-        mockMvc.perform(get("/combos").contentType(MediaType.APPLICATION_JSON))
-                .andExpectAll(
-                        status().isOk(),
-                        jsonPath("$[0].id").isNumber(),
-                        jsonPath("$[0].name").value(name),
-                        jsonPath("$[0].price").value(price)
-                );
+        mockMvc.perform(get("/combos").contentType(MediaType.APPLICATION_JSON)).andExpectAll(status().isOk(),
+                jsonPath("$[0].id").isNumber(), jsonPath("$[0].name").value(name), jsonPath("$[0].price").value(price));
     }
 
     @Test
@@ -73,14 +68,10 @@ class ComboIntegrationTest {
         var price1 = 200.0;
         var price2 = 300.0;
 
-        var id = comboService.createCombo(
-                new ComboCreateDTO(name1, "Económico", price1, null, null)
-        ).id();
+        var id = comboService.createCombo(new ComboCreateDTO(name1, "Económico", price1, null, null)).id();
 
-        comboService.updateCombo(
-                id,
-                new ComboUpdateDTO(Optional.of(name2), Optional.empty(), Optional.of(price2), Optional.empty(), Optional.empty())
-        );
+        comboService.updateCombo(id, new ComboUpdateDTO(Optional.of(name2), Optional.empty(), Optional.of(price2),
+                Optional.empty(), Optional.empty()));
 
         var response = comboService.getComboById(id);
 
@@ -93,43 +84,33 @@ class ComboIntegrationTest {
     @WithMockUser(roles = "ADMIN")
     void createInvalidComboReturnsBadRequest() throws Exception {
         var invalidJson = """
-            {
-              "name": "",
-              "description": "Combo inválido",
-              "price": -50
-            }
-            """;
+                {
+                  "name": "",
+                  "description": "Combo inválido",
+                  "price": -50
+                }
+                """;
 
-        mockMvc.perform(post("/combos")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidJson))
+        mockMvc.perform(post("/combos").contentType(MediaType.APPLICATION_JSON).content(invalidJson))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     @WithMockUser
     void getComboByIdWorks() throws Exception {
-        var dto = comboService.createCombo(
-                new ComboCreateDTO("Combo Simple", "Desc", 100.0, null, null)
-        );
+        var dto = comboService.createCombo(new ComboCreateDTO("Combo Simple", "Desc", 100.0, null, null));
 
-        mockMvc.perform(get("/combos/" + dto.id())
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(dto.id()))
-                .andExpect(jsonPath("$.name").value("Combo Simple"))
+        mockMvc.perform(get("/combos/" + dto.id()).contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(dto.id())).andExpect(jsonPath("$.name").value("Combo Simple"))
                 .andExpect(jsonPath("$.price").value(100.0));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void deleteComboRemovesItFromDatabase() throws Exception {
-        var dto = comboService.createCombo(
-                new ComboCreateDTO("Combo a borrar", "Desc", 150.0, null, null)
-        );
+        var dto = comboService.createCombo(new ComboCreateDTO("Combo a borrar", "Desc", 150.0, null, null));
 
-        mockMvc.perform(delete("/combos/" + dto.id()))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/combos/" + dto.id())).andExpect(status().isNoContent());
 
         assertFalse(comboRepository.findById(dto.id()).isPresent());
     }
@@ -137,8 +118,7 @@ class ComboIntegrationTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void deleteNonExistentComboReturnsNotFound() throws Exception {
-        mockMvc.perform(delete("/combos/9999"))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/combos/9999")).andExpect(status().isNotFound());
     }
 
     @Test
@@ -148,17 +128,15 @@ class ComboIntegrationTest {
         comboService.createCombo(new ComboCreateDTO("Combo Test B", "desc", 200.0, null, null));
         comboService.createCombo(new ComboCreateDTO("Otro Combo", "desc", 300.0, null, null));
 
-        mockMvc.perform(get("/combos?name=Test"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
+        mockMvc.perform(get("/combos?name=Test")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].name").value(org.hamcrest.Matchers.containsString("Test")));
     }
 
     @Test
     void partialUpdateOnlyChangesGivenFields() throws Exception {
         var combo = comboService.createCombo(new ComboCreateDTO("Combo Original", "Desc", 100.0, null, null));
-        comboService.updateCombo(combo.id(),
-                new ComboUpdateDTO(Optional.empty(), Optional.of("Nuevo Desc"), Optional.empty(), Optional.empty(), Optional.empty()));
+        comboService.updateCombo(combo.id(), new ComboUpdateDTO(Optional.empty(), Optional.of("Nuevo Desc"),
+                Optional.empty(), Optional.empty(), Optional.empty()));
 
         var updated = comboService.getComboById(combo.id());
         assertEquals("Nuevo Desc", updated.orElseThrow().description());
@@ -168,8 +146,7 @@ class ComboIntegrationTest {
     @Test
     @WithMockUser
     void getComboByInvalidIdReturns404() throws Exception {
-        mockMvc.perform(get("/combos/9999"))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/combos/9999")).andExpect(status().isNotFound());
     }
 
     @Test
@@ -190,15 +167,9 @@ class ComboIntegrationTest {
 
         String json = new ObjectMapper().writeValueAsString(body);
 
-        mockMvc.perform(post("/combos")
-                        .with(csrf())
-                        .with(user("admin").roles("ADMIN"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
-                .andDo(print())
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value(name))
-                .andExpect(jsonPath("$.photo").value(photo))
+        mockMvc.perform(post("/combos").with(csrf()).with(user("admin").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content(json)).andDo(print()).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value(name)).andExpect(jsonPath("$.photo").value(photo))
                 .andExpect(jsonPath("$.photoUrl").value(photoUrl));
     }
 

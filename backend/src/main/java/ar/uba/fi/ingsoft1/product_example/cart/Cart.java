@@ -39,7 +39,6 @@ public class Cart {
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<CartComboItem> comboItems = new HashSet<>();
 
-
     public Cart(User user) {
         this.user = user;
         this.productItems = new HashSet<>();
@@ -47,8 +46,7 @@ public class Cart {
     }
 
     public Double getTotalPrice(List<Promotion> activePromotions) {
-        List<PricedItem> allItems = Stream.concat(productItems.stream(), comboItems.stream())
-                .toList();
+        List<PricedItem> allItems = Stream.concat(productItems.stream(), comboItems.stream()).toList();
 
         List<PricedItem> promoItems = new ArrayList<>(allItems);
 
@@ -66,17 +64,13 @@ public class Cart {
     }
 
     public int countProducts(Long productId) {
-        return Stream.concat(productItems.stream(), comboItems.stream())
-                .mapToInt(item -> item.countProducts(productId))
+        return Stream.concat(productItems.stream(), comboItems.stream()).mapToInt(item -> item.countProducts(productId))
                 .sum();
     }
 
     public int countIngredients(Long ingredientId) {
         return Stream.concat(productItems.stream(), comboItems.stream())
-                .mapToInt(item -> item.countIngredients(ingredientId))
-                .sum();
+                .mapToInt(item -> item.countIngredients(ingredientId)).sum();
     }
 
-
 }
-

@@ -32,25 +32,21 @@ class UserService implements UserDetailsService {
     private final RefreshTokenService refreshTokenService;
     private final EmailService emailService;
     private final EmailVerificationTokenRepository verificationTokenRepository;
-    
+
     @Value("${app.frontend.base-url}")
     private String frontendBaseUrl;
 
     @Autowired
-    UserService(JwtService jwtService,
-                PasswordEncoder passwordEncoder,
-                UserRepository userRepository,
-                RefreshTokenService refreshTokenService,
-                EmailService emailService,  
-                EmailVerificationTokenRepository verificationTokenRepository) { 
+    UserService(JwtService jwtService, PasswordEncoder passwordEncoder, UserRepository userRepository,
+            RefreshTokenService refreshTokenService, EmailService emailService,
+            EmailVerificationTokenRepository verificationTokenRepository) {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.refreshTokenService = refreshTokenService;
-        this.emailService = emailService; 
-        this.verificationTokenRepository = verificationTokenRepository; 
+        this.emailService = emailService;
+        this.verificationTokenRepository = verificationTokenRepository;
     }
-
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -64,7 +60,7 @@ class UserService implements UserDetailsService {
         if (userRepository.findByEmail(data.email()).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya está registrado");
         }
-        
+
         var user = data.asUser(passwordEncoder::encode);
         user.setActive(false);
         userRepository.save(user);
@@ -74,11 +70,9 @@ class UserService implements UserDetailsService {
 
         String verificationLink = frontendBaseUrl + "/verify?token=" + token.getToken();
         String subject = "Verificá tu cuenta - Comedor++";
-        String message = "¡Gracias por registrarte en Comedor++!\n\n" +
-                "Para activar tu cuenta, hacé clic en el siguiente enlace:\n" +
-                verificationLink + "\n\n" +
-                "Este enlace expira en 24 horas.\n\n" +
-                "Si no te registraste, ignorá este mensaje.";
+        String message = "¡Gracias por registrarte en Comedor++!\n\n"
+                + "Para activar tu cuenta, hacé clic en el siguiente enlace:\n" + verificationLink + "\n\n"
+                + "Este enlace expira en 24 horas.\n\n" + "Si no te registraste, ignorá este mensaje.";
 
         emailService.sendEmail(data.email(), subject, message);
 
@@ -109,7 +103,8 @@ class UserService implements UserDetailsService {
     }
 
     private TokenDTO generateTokens(User user) {
-        String accessToken = jwtService.createToken(new JwtUserDetails(user.getUsername(), user.getRole(), user.getId()));
+        String accessToken = jwtService
+                .createToken(new JwtUserDetails(user.getUsername(), user.getRole(), user.getId()));
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
     }
@@ -124,13 +119,20 @@ class UserService implements UserDetailsService {
 
     public Optional<User> updateUser(Long id, UserUpdateDTO data) {
         return userRepository.findById(id).map(user -> {
-            if (data.username() != null) user.setUsername(data.username());
-            if (data.surname() != null) user.setSurname(data.surname());
-            if (data.email() != null) user.setEmail(data.email());
-            if (data.age() != null) user.setAge(data.age());
-            if (data.address() != null) user.setAddress(data.address());
-            if (data.gender() != null) user.setGender(data.gender());
-            if (data.photo() != null) user.setPhoto(data.photo());
+            if (data.username() != null)
+                user.setUsername(data.username());
+            if (data.surname() != null)
+                user.setSurname(data.surname());
+            if (data.email() != null)
+                user.setEmail(data.email());
+            if (data.age() != null)
+                user.setAge(data.age());
+            if (data.address() != null)
+                user.setAddress(data.address());
+            if (data.gender() != null)
+                user.setGender(data.gender());
+            if (data.photo() != null)
+                user.setPhoto(data.photo());
             return userRepository.save(user);
         });
     }

@@ -75,10 +75,8 @@ class OrderComboServiceTest {
         when(comboRepository.getReferenceById(anyLong())).thenReturn(combo);
         when(orderComboRepository.save(any())).thenReturn(oc);
 
-        List<OrderComboBulkItemDTO> items = List.of(
-                new OrderComboBulkItemDTO(1, 100L),
-                new OrderComboBulkItemDTO(3, 200L)
-        );
+        List<OrderComboBulkItemDTO> items = List.of(new OrderComboBulkItemDTO(1, 100L),
+                new OrderComboBulkItemDTO(3, 200L));
 
         var result = service.createBulk(999L, items);
 
@@ -101,8 +99,7 @@ class OrderComboServiceTest {
         oc.setCombo(combo);
         oc.setQuantity(3);
 
-        when(orderComboRepository.findByOrder_Id(5L))
-                .thenReturn(List.of(oc));
+        when(orderComboRepository.findByOrder_Id(5L)).thenReturn(List.of(oc));
 
         var result = service.getByOrderId(5L);
 
@@ -125,8 +122,7 @@ class OrderComboServiceTest {
         oc.setCombo(combo);
         oc.setQuantity(3);
 
-        when(orderComboRepository.findByOrder_Name("test"))
-                .thenReturn(List.of(oc)); // <-- acá estaba el error
+        when(orderComboRepository.findByOrder_Name("test")).thenReturn(List.of(oc)); // <-- acá estaba el error
 
         var result = service.getByOrderName("test");
 
@@ -149,8 +145,7 @@ class OrderComboServiceTest {
         oc.setCombo(combo);
         oc.setQuantity(5);
 
-        when(orderComboRepository.findById(any()))
-                .thenReturn(Optional.of(oc));
+        when(orderComboRepository.findById(any())).thenReturn(Optional.of(oc));
 
         var result = service.getByIds(1L, 2L);
 

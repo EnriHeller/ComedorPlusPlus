@@ -34,37 +34,32 @@ class ComboProductServiceTest {
         service = new ComboProductService(comboProductRepository, productRepository, comboRepository);
     }
 
-@Test
-void createComboProduct_savesAndReturnsDTO() {
-    Combo combo = new Combo();
-    combo.setId(10L);
+    @Test
+    void createComboProduct_savesAndReturnsDTO() {
+        Combo combo = new Combo();
+        combo.setId(10L);
 
-    Product product = new Product();
-    product.setId(20L);
+        Product product = new Product();
+        product.setId(20L);
 
-    ComboProduct cp = new ComboProduct();
-    ComboProductPK pk = new ComboProductPK(10L, 20L);
-    cp.setId(pk);
-    cp.setCombo(combo);
-    cp.setProduct(product);
+        ComboProduct cp = new ComboProduct();
+        ComboProductPK pk = new ComboProductPK(10L, 20L);
+        cp.setId(pk);
+        cp.setCombo(combo);
+        cp.setProduct(product);
 
-    ComboProductCreateDTO dto = new ComboProductCreateDTO(
-            5,
-            10L,
-            20L
-    );
+        ComboProductCreateDTO dto = new ComboProductCreateDTO(5, 10L, 20L);
 
-    when(comboRepository.getReferenceById(10L)).thenReturn(combo);
-    when(productRepository.getReferenceById(20L)).thenReturn(product);
+        when(comboRepository.getReferenceById(10L)).thenReturn(combo);
+        when(productRepository.getReferenceById(20L)).thenReturn(product);
 
-    when(comboProductRepository.save(any())).thenReturn(cp);
+        when(comboProductRepository.save(any())).thenReturn(cp);
 
-    var result = service.createComboProduct(dto);
+        var result = service.createComboProduct(dto);
 
-    assertNotNull(result);
-    verify(comboProductRepository).save(any(ComboProduct.class));
-}
-
+        assertNotNull(result);
+        verify(comboProductRepository).save(any(ComboProduct.class));
+    }
 
     @Test
     void getComboProductsByComboId_returnsList() {
@@ -81,8 +76,7 @@ void createComboProduct_savesAndReturnsDTO() {
         cp.setProduct(product);
         cp.setQuantity(5);
 
-        when(comboProductRepository.findByCombo_Id(1L))
-                .thenReturn(List.of(cp));
+        when(comboProductRepository.findByCombo_Id(1L)).thenReturn(List.of(cp));
 
         var result = service.getComboProductsByComboId(1L);
 
@@ -104,8 +98,7 @@ void createComboProduct_savesAndReturnsDTO() {
         cp.setCombo(combo);
         cp.setProduct(product);
 
-        when(comboProductRepository.findById(any()))
-                .thenReturn(Optional.of(cp));
+        when(comboProductRepository.findById(any())).thenReturn(Optional.of(cp));
 
         var result = service.getComboProductByIds(1L, 2L);
 
@@ -174,8 +167,7 @@ void createComboProduct_savesAndReturnsDTO() {
         ComboProductSearchDTO search = mock(ComboProductSearchDTO.class);
         when(search.name()).thenReturn(Optional.of("test"));
 
-        when(comboProductRepository.findByCombo_name("test"))
-                .thenReturn(List.of(cp));
+        when(comboProductRepository.findByCombo_name("test")).thenReturn(List.of(cp));
 
         var result = service.getComboProductsByComboName(search);
 
@@ -215,12 +207,7 @@ void createComboProduct_savesAndReturnsDTO() {
         SingleComboProductDTO item = new SingleComboProductDTO(20L, 3);
         ComboProductBatchCreateDTO dto = new ComboProductBatchCreateDTO(10L, List.of(item));
 
-        ComboProduct cp = new ComboProduct(
-                new ComboProductPK(10L, 20L),
-                combo,
-                product,
-                3
-        );
+        ComboProduct cp = new ComboProduct(new ComboProductPK(10L, 20L), combo, product, 3);
 
         when(comboRepository.getReferenceById(10L)).thenReturn(combo);
         when(productRepository.getReferenceById(20L)).thenReturn(product);

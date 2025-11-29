@@ -22,20 +22,23 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(EmailController.class)
-@TestPropertySource(properties = {
-        "app.frontend.base-url=http://test-url"
-})
+@TestPropertySource(properties = {"app.frontend.base-url=http://test-url"})
 @Import({SecurityConfig.class, JwtService.class})
 class EmailControllerTest {
 
     @Autowired
     MockMvc mvc;
 
-    @MockitoBean EmailService emailService;
-    @MockitoBean PasswordTokenRepository tokenRepository;
-    @MockitoBean UserRepository userRepository;
-    @MockitoBean PasswordEncoder passwordEncoder;
-    @MockitoBean EmailVerificationTokenRepository verificationTokenRepository;
+    @MockitoBean
+    EmailService emailService;
+    @MockitoBean
+    PasswordTokenRepository tokenRepository;
+    @MockitoBean
+    UserRepository userRepository;
+    @MockitoBean
+    PasswordEncoder passwordEncoder;
+    @MockitoBean
+    EmailVerificationTokenRepository verificationTokenRepository;
 
     // --- HELPERS ---
     private PasswordResetToken makeValidToken(String email) {
@@ -55,32 +58,21 @@ class EmailControllerTest {
         User user = new User();
         user.setEmail("test@mail.com");
 
-        Mockito.when(userRepository.findByEmail("test@mail.com"))
-                .thenReturn(Optional.of(user));
+        Mockito.when(userRepository.findByEmail("test@mail.com")).thenReturn(Optional.of(user));
 
-        mvc.perform(post("/email/forgot-password")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"test@mail.com\"}"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("recibirá un correo")));
+        mvc.perform(post("/email/forgot-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"test@mail.com\"}")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("recibirá un correo")));
 
-        Mockito.verify(emailService).sendEmail(
-                eq("test@mail.com"),
-                anyString(),
-                contains("/reset-password?token=")
-        );
+        Mockito.verify(emailService).sendEmail(eq("test@mail.com"), anyString(), contains("/reset-password?token="));
     }
 
     @Test
     void forgotPassword_doesNothingIfUserDoesNotExist() throws Exception {
-        Mockito.when(userRepository.findByEmail("none@mail.com"))
-                .thenReturn(Optional.empty());
+        Mockito.when(userRepository.findByEmail("none@mail.com")).thenReturn(Optional.empty());
 
-        mvc.perform(post("/email/forgot-password")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"none@mail.com\"}"))
-                .andExpect(status().isOk());
+        mvc.perform(post("/email/forgot-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"none@mail.com\"}")).andExpect(status().isOk());
 
         Mockito.verify(emailService, Mockito.never()).sendEmail(any(), any(), any());
     }
@@ -93,18 +85,13 @@ class EmailControllerTest {
         user.setEmail("user@mail.com");
 
         Mockito.when(tokenRepository.find("abc123")).thenReturn(token);
-        Mockito.when(userRepository.findByEmail("user@mail.com"))
-                .thenReturn(Optional.of(user));
+        Mockito.when(userRepository.findByEmail("user@mail.com")).thenReturn(Optional.of(user));
         Mockito.when(passwordEncoder.encode("newPass")).thenReturn("encoded");
 
-        mvc.perform(post("/email/reset-password")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        mvc.perform(post("/email/reset-password").contentType(MediaType.APPLICATION_JSON).content("""
                     {"token":"abc123","newPassword":"newPass"}
-                """))
-                .andExpect(status().isOk())
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("user@mail.com")));
+                """)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("user@mail.com")));
 
         Mockito.verify(userRepository).save(argThat(u -> u.getPassword().equals("encoded")));
         Mockito.verify(tokenRepository).remove("abc123");
@@ -114,12 +101,9 @@ class EmailControllerTest {
     void resetPassword_failsIfTokenInvalid() throws Exception {
         Mockito.when(tokenRepository.find("badtoken")).thenReturn(null);
 
-        mvc.perform(post("/email/reset-password")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        mvc.perform(post("/email/reset-password").contentType(MediaType.APPLICATION_JSON).content("""
                     {"token":"badtoken","newPassword":"x"}
-                """))
-                .andExpect(status().isBadRequest());
+                """)).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -128,34 +112,27 @@ class EmailControllerTest {
 
         Mockito.when(tokenRepository.find("tkn")).thenReturn(token);
 
-        mvc.perform(post("/email/validate-token")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"token\":\"tkn\"}"))
-                .andExpect(status().isOk())
-                .andExpect(content().string("Token válido"));
+        mvc.perform(
+                post("/email/validate-token").contentType(MediaType.APPLICATION_JSON).content("{\"token\":\"tkn\"}"))
+                .andExpect(status().isOk()).andExpect(content().string("Token válido"));
     }
 
     @Test
     void validateToken_badForInvalidToken() throws Exception {
         Mockito.when(tokenRepository.find("bad")).thenReturn(null);
 
-        mvc.perform(post("/email/validate-token")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"token\":\"bad\"}"))
+        mvc.perform(
+                post("/email/validate-token").contentType(MediaType.APPLICATION_JSON).content("{\"token\":\"bad\"}"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void sendVerificationEmail_userNotExists() throws Exception {
-        Mockito.when(userRepository.findByEmail("x@mail.com"))
-                .thenReturn(Optional.empty());
+        Mockito.when(userRepository.findByEmail("x@mail.com")).thenReturn(Optional.empty());
 
-        mvc.perform(post("/email/send-verification")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"x@mail.com\"}"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("Si el email existe")));
+        mvc.perform(post("/email/send-verification").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"x@mail.com\"}")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Si el email existe")));
     }
 
     @Test
@@ -164,15 +141,11 @@ class EmailControllerTest {
         u.setEmail("x@mail.com");
         u.setActive(true);
 
-        Mockito.when(userRepository.findByEmail("x@mail.com"))
-                .thenReturn(Optional.of(u));
+        Mockito.when(userRepository.findByEmail("x@mail.com")).thenReturn(Optional.of(u));
 
-        mvc.perform(post("/email/send-verification")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"x@mail.com\"}"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("ya está verificada")));
+        mvc.perform(post("/email/send-verification").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"x@mail.com\"}")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("ya está verificada")));
     }
 
     @Test
@@ -181,24 +154,15 @@ class EmailControllerTest {
         u.setEmail("x@mail.com");
         u.setActive(false);
 
-        Mockito.when(userRepository.findByEmail("x@mail.com"))
-                .thenReturn(Optional.of(u));
+        Mockito.when(userRepository.findByEmail("x@mail.com")).thenReturn(Optional.of(u));
 
-        Mockito.when(verificationTokenRepository.findByEmail("x@mail.com"))
-                .thenReturn(Optional.empty());
+        Mockito.when(verificationTokenRepository.findByEmail("x@mail.com")).thenReturn(Optional.empty());
 
-        mvc.perform(post("/email/send-verification")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"x@mail.com\"}"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("Si el email existe")));
+        mvc.perform(post("/email/send-verification").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"x@mail.com\"}")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Si el email existe")));
 
-        Mockito.verify(emailService).sendEmail(
-                eq("x@mail.com"),
-                anyString(),
-                contains("/verify?token=")
-        );
+        Mockito.verify(emailService).sendEmail(eq("x@mail.com"), anyString(), contains("/verify?token="));
     }
 
     @Test
@@ -208,16 +172,11 @@ class EmailControllerTest {
         user.setEmail("y@mail.com");
         user.setActive(false);
 
-        Mockito.when(verificationTokenRepository.findById("tkn"))
-                .thenReturn(Optional.of(t));
-        Mockito.when(userRepository.findByEmail("y@mail.com"))
-                .thenReturn(Optional.of(user));
+        Mockito.when(verificationTokenRepository.findById("tkn")).thenReturn(Optional.of(t));
+        Mockito.when(userRepository.findByEmail("y@mail.com")).thenReturn(Optional.of(user));
 
-        mvc.perform(get("/email/verify")
-                .param("token","tkn"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("Email verificado")));
+        mvc.perform(get("/email/verify").param("token", "tkn")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Email verificado")));
 
         Mockito.verify(userRepository).save(argThat(u -> u.isActive()));
         Mockito.verify(verificationTokenRepository).delete(t);
@@ -225,23 +184,18 @@ class EmailControllerTest {
 
     @Test
     void verifyEmail_invalidToken() throws Exception {
-        Mockito.when(verificationTokenRepository.findById("bad"))
-                .thenReturn(Optional.empty());
+        Mockito.when(verificationTokenRepository.findById("bad")).thenReturn(Optional.empty());
 
-        mvc.perform(get("/email/verify").param("token","bad"))
-                .andExpect(status().isBadRequest());
+        mvc.perform(get("/email/verify").param("token", "bad")).andExpect(status().isBadRequest());
     }
 
     @Test
     void verifyEmail_userNotFound() throws Exception {
         EmailVerificationToken t = makeValidVerifyToken("ghost@mail.com");
 
-        Mockito.when(verificationTokenRepository.findById("tkn"))
-                .thenReturn(Optional.of(t));
-        Mockito.when(userRepository.findByEmail("ghost@mail.com"))
-                .thenReturn(Optional.empty());
+        Mockito.when(verificationTokenRepository.findById("tkn")).thenReturn(Optional.of(t));
+        Mockito.when(userRepository.findByEmail("ghost@mail.com")).thenReturn(Optional.empty());
 
-        mvc.perform(get("/email/verify").param("token","tkn"))
-                .andExpect(status().isNotFound());
+        mvc.perform(get("/email/verify").param("token", "tkn")).andExpect(status().isNotFound());
     }
 }

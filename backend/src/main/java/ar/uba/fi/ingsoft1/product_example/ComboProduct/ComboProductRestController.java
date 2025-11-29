@@ -55,9 +55,7 @@ class ComboProductRestController {
 
     @PostMapping("/batch")
     @ResponseStatus(HttpStatus.CREATED)
-    public List<ComboProductDTO> createBatch(
-            @Valid @RequestBody ComboProductBatchCreateDTO data
-    ) {
+    public List<ComboProductDTO> createBatch(@Valid @RequestBody ComboProductBatchCreateDTO data) {
         return comboProductService.createBatch(data);
     }
 

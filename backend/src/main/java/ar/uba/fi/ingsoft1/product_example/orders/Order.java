@@ -89,4 +89,3 @@ public class Order {
         this.state.toCompleted(this);
     }
 }
-

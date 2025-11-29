@@ -26,8 +26,7 @@ class ProductService {
                 .filter(p -> filter.minPrice() == null || p.getPrice() >= filter.minPrice())
                 .filter(p -> filter.maxPrice() == null || p.getPrice() <= filter.maxPrice())
                 .filter(p -> filter.name() == null || p.getName().toLowerCase().contains(filter.name().toLowerCase()))
-                .sorted((p1, p2) -> applySorting(p1, p2, filter.sort()))
-                .map(ProductDTO::new).toList();
+                .sorted((p1, p2) -> applySorting(p1, p2, filter.sort())).map(ProductDTO::new).toList();
     }
 
     public Optional<ProductDTO> getProductById(long id) {
@@ -55,7 +54,8 @@ class ProductService {
     }
 
     private int applySorting(Product p1, Product p2, String sort) {
-        if (sort == null) return 0;
+        if (sort == null)
+            return 0;
 
         return switch (sort) {
             case "price_asc" -> Double.compare(p1.getPrice(), p2.getPrice());
@@ -67,22 +67,17 @@ class ProductService {
     }
 
     public Optional<ProductDTO> addTagProduct(Long productId, Long tagId) {
-        return productRepository.findById(productId).flatMap(product ->
-                tagRepository.findById(tagId).map(tag -> {
-                    product.addTag(tag);
-                    return new ProductDTO(productRepository.save(product));
-                })
-        );
+        return productRepository.findById(productId).flatMap(product -> tagRepository.findById(tagId).map(tag -> {
+            product.addTag(tag);
+            return new ProductDTO(productRepository.save(product));
+        }));
     }
 
     public Optional<ProductDTO> removeTagProduct(Long productId, Long tagId) {
-        return productRepository.findById(productId).flatMap(product ->
-                tagRepository.findById(tagId).map(tag -> {
-                    product.removeTag(tag);
-                    return new ProductDTO(productRepository.save(product));
-                })
-        );
+        return productRepository.findById(productId).flatMap(product -> tagRepository.findById(tagId).map(tag -> {
+            product.removeTag(tag);
+            return new ProductDTO(productRepository.save(product));
+        }));
     }
-
 
 }

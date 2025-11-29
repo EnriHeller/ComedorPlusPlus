@@ -20,7 +20,6 @@ public class PaymentRestController {
 
     private final PaymentService paymentService;
 
-
     @PostMapping
     public ResponseEntity<?> createPayment(@Valid @RequestBody PaymentCreateDTO data) {
 
@@ -29,9 +28,7 @@ public class PaymentRestController {
 
             // Si el pago fue rechazado, devolvemos 402
             if (result.status() == PaymentStatus.REJECTED) {
-                return ResponseEntity
-                        .status(402)
-                        .body(result);
+                return ResponseEntity.status(402).body(result);
             }
 
             // Si el pago quedo fue aceptado (OK o PROCESSING), creado correctamente
@@ -54,18 +51,13 @@ public class PaymentRestController {
 
     @GetMapping("/{id}")
     public ResponseEntity<PaymentDTO> getPaymentById(@PathVariable Long id) {
-        return paymentService.getPaymentById(id)
-                .map(ResponseEntity::ok)
+        return paymentService.getPaymentById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @PostMapping("/{id}/confirm")
-    public ResponseEntity<PaymentDTO> confirmPayment(
-            @PathVariable Long id,
-            @RequestParam boolean approved
-    ) {
+    public ResponseEntity<PaymentDTO> confirmPayment(@PathVariable Long id, @RequestParam boolean approved) {
         Optional<PaymentDTO> payment = paymentService.confirmPayment(id, approved);
-        return payment.map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+        return payment.map(ResponseEntity::ok).orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 }

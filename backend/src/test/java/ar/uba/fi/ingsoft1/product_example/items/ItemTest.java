@@ -36,7 +36,8 @@ class ItemTest {
         }
 
         @Override
-        public ItemDTO toDTOWithPromotions(Map<Long, List<PromotionSummaryDTO>> directPromos, List<PromotionItems> tagPromos) {
+        public ItemDTO toDTOWithPromotions(Map<Long, List<PromotionSummaryDTO>> directPromos,
+                List<PromotionItems> tagPromos) {
             return null;
         }
     }
@@ -61,14 +62,7 @@ class ItemTest {
         tag.setId(10L);
         item.getTags().add(tag);
 
-        ItemSearchDTO filter = new ItemSearchDTO(
-                "ham",
-                100.0,
-                600.0,
-                null,
-                ItemType.PRODUCT,
-                List.of(10L)
-        );
+        ItemSearchDTO filter = new ItemSearchDTO("ham", 100.0, 600.0, null, ItemType.PRODUCT, List.of(10L));
 
         assertTrue(item.matchesFilter(filter));
     }
@@ -77,14 +71,7 @@ class ItemTest {
     void matchesFilter_priceTooLow_returnsFalse() {
         TestItem item = new TestItem(1L, "Hamburguesa", 500.0, ItemType.PRODUCT);
 
-        ItemSearchDTO filter = new ItemSearchDTO(
-                null,
-                600.0,
-                null,
-                null,
-                null,
-                List.of()
-        );
+        ItemSearchDTO filter = new ItemSearchDTO(null, 600.0, null, null, null, List.of());
 
         assertFalse(item.matchesFilter(filter));
     }
@@ -97,14 +84,7 @@ class ItemTest {
         tag.setId(1L);
         item.getTags().add(tag);
 
-        ItemSearchDTO filter = new ItemSearchDTO(
-                null,
-                null,
-                null,
-                null,
-                null,
-                List.of(999L)
-        );
+        ItemSearchDTO filter = new ItemSearchDTO(null, null, null, null, null, List.of(999L));
 
         assertFalse(item.matchesFilter(filter));
     }
@@ -143,9 +123,7 @@ class ItemTest {
 
         PromotionSummaryDTO directPromo = new PromotionSummaryDTO("DirectPromo", false);
 
-        Map<Long, List<PromotionSummaryDTO>> directMap = Map.of(
-                1L, List.of(directPromo)
-        );
+        Map<Long, List<PromotionSummaryDTO>> directMap = Map.of(1L, List.of(directPromo));
 
         List<PromotionSummaryDTO> result = item.collectPromotions(directMap, List.of(pi));
 

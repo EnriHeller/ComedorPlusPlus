@@ -143,8 +143,7 @@ class OrderServiceTest {
         Set<ConstraintViolation<OrderCreateDTO>> violations = validator.validate(dto);
 
         assertThat(violations).isNotEmpty();
-        assertThat(violations.iterator().next().getMessage())
-                .contains("must be greater than or equal to 0");
+        assertThat(violations.iterator().next().getMessage()).contains("must be greater than or equal to 0");
         verifyNoInteractions(orderRepository);
     }
 
@@ -216,11 +215,14 @@ class OrderServiceTest {
         verify(orderRepository).deleteById(1L);
     }
 
-
     @Test
     void getReadyOrders_whenUserIdIsNull_returnsAllReadyOrders() {
-        Order o1 = new Order(); o1.setUserId(1L); o1.setStatus(OrderStatus.READY);
-        Order o2 = new Order(); o2.setUserId(2L); o2.setStatus(OrderStatus.READY);
+        Order o1 = new Order();
+        o1.setUserId(1L);
+        o1.setStatus(OrderStatus.READY);
+        Order o2 = new Order();
+        o2.setUserId(2L);
+        o2.setStatus(OrderStatus.READY);
 
         when(orderRepository.findByStatus(OrderStatus.READY)).thenReturn(List.of(o1, o2));
 
@@ -231,8 +233,12 @@ class OrderServiceTest {
 
     @Test
     void getReadyOrders_filtersByUserId() {
-        Order o1 = new Order(); o1.setUserId(10L); o1.setStatus(OrderStatus.READY);
-        Order o2 = new Order(); o2.setUserId(20L); o2.setStatus(OrderStatus.READY);
+        Order o1 = new Order();
+        o1.setUserId(10L);
+        o1.setStatus(OrderStatus.READY);
+        Order o2 = new Order();
+        o2.setUserId(20L);
+        o2.setStatus(OrderStatus.READY);
 
         when(orderRepository.findByStatus(OrderStatus.READY)).thenReturn(List.of(o1, o2));
 
@@ -245,7 +251,7 @@ class OrderServiceTest {
     void payOrder_shouldCallDomainMethodAndSave() throws Exception {
         Order realOrder = new Order();
         realOrder.setId(5L);
-        realOrder.setState(new PendingState()); 
+        realOrder.setState(new PendingState());
         Order order = org.mockito.Mockito.spy(realOrder);
         when(orderRepository.findById(5L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
@@ -262,11 +268,11 @@ class OrderServiceTest {
         assertThrows(ItemNotFoundException.class, () -> orderService.payOrder(10L));
     }
 
-        @Test
+    @Test
     void cancelOrder_shouldCallDomainMethodAndSave() throws Exception {
         Order realOrder = new Order();
         realOrder.setId(7L);
-        realOrder.setState(new PendingState()); 
+        realOrder.setState(new PendingState());
         Order order = org.mockito.Mockito.spy(realOrder);
         when(orderRepository.findById(7L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
@@ -288,7 +294,7 @@ class OrderServiceTest {
     void markOrderReady_shouldCallDomainMethodAndSave() throws Exception {
         Order realOrder = new Order();
         realOrder.setId(8L);
-        realOrder.setState(new ProcessingState()); 
+        realOrder.setState(new ProcessingState());
         Order order = org.mockito.Mockito.spy(realOrder);
         when(orderRepository.findById(8L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
@@ -310,7 +316,7 @@ class OrderServiceTest {
     void completeOrder_shouldCallDomainMethodAndSave() throws Exception {
         Order realOrder = new Order();
         realOrder.setId(9L);
-        realOrder.setState(new ReadyState()); 
+        realOrder.setState(new ReadyState());
         Order order = org.mockito.Mockito.spy(realOrder);
         when(orderRepository.findById(9L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
@@ -355,10 +361,8 @@ class OrderServiceTest {
 
         when(orderRepository.findById(11L)).thenReturn(Optional.of(order));
 
-        assertThrows(NotValidStateTransitionException.class,
-            () -> orderService.payOrder(11L));
+        assertThrows(NotValidStateTransitionException.class, () -> orderService.payOrder(11L));
     }
-
 
     @Test
     void readyOrder_shouldFailIfAlreadyReady() {
@@ -369,8 +373,7 @@ class OrderServiceTest {
 
         when(orderRepository.findById(12L)).thenReturn(Optional.of(order));
 
-        assertThrows(NotValidStateTransitionException.class,
-            () -> orderService.markOrderReady(12L));
+        assertThrows(NotValidStateTransitionException.class, () -> orderService.markOrderReady(12L));
     }
 
     @Test
@@ -382,8 +385,7 @@ class OrderServiceTest {
 
         when(orderRepository.findById(13L)).thenReturn(Optional.of(order));
 
-        assertThrows(NotValidStateTransitionException.class,
-            () -> orderService.completeOrder(13L));
+        assertThrows(NotValidStateTransitionException.class, () -> orderService.completeOrder(13L));
     }
 
     @Test
@@ -395,8 +397,7 @@ class OrderServiceTest {
 
         when(orderRepository.findById(14L)).thenReturn(Optional.of(order));
 
-        assertThrows(NotValidStateTransitionException.class,
-            () -> orderService.cancelOrder(14L));
+        assertThrows(NotValidStateTransitionException.class, () -> orderService.cancelOrder(14L));
     }
 
     @Test
@@ -408,16 +409,10 @@ class OrderServiceTest {
 
         when(orderRepository.findById(15L)).thenReturn(Optional.of(order));
 
-        assertAll(
-            () -> assertThrows(NotValidStateTransitionException.class,
-                    () -> orderService.payOrder(15L)),
-            () -> assertThrows(NotValidStateTransitionException.class,
-                    () -> orderService.markOrderReady(15L)),
-            () -> assertThrows(NotValidStateTransitionException.class,
-                    () -> orderService.completeOrder(15L)),
-            () -> assertThrows(NotValidStateTransitionException.class,
-                    () -> orderService.cancelOrder(15L))
-        );
+        assertAll(() -> assertThrows(NotValidStateTransitionException.class, () -> orderService.payOrder(15L)),
+                () -> assertThrows(NotValidStateTransitionException.class, () -> orderService.markOrderReady(15L)),
+                () -> assertThrows(NotValidStateTransitionException.class, () -> orderService.completeOrder(15L)),
+                () -> assertThrows(NotValidStateTransitionException.class, () -> orderService.cancelOrder(15L)));
     }
 
     @Test
@@ -429,16 +424,10 @@ class OrderServiceTest {
 
         when(orderRepository.findById(16L)).thenReturn(Optional.of(order));
 
-        assertAll(
-            () -> assertThrows(NotValidStateTransitionException.class,
-                    () -> orderService.payOrder(16L)),
-            () -> assertThrows(NotValidStateTransitionException.class,
-                    () -> orderService.markOrderReady(16L)),
-            () -> assertThrows(NotValidStateTransitionException.class,
-                    () -> orderService.completeOrder(16L)),
-            () -> assertThrows(NotValidStateTransitionException.class,
-                    () -> orderService.cancelOrder(16L))
-        );
+        assertAll(() -> assertThrows(NotValidStateTransitionException.class, () -> orderService.payOrder(16L)),
+                () -> assertThrows(NotValidStateTransitionException.class, () -> orderService.markOrderReady(16L)),
+                () -> assertThrows(NotValidStateTransitionException.class, () -> orderService.completeOrder(16L)),
+                () -> assertThrows(NotValidStateTransitionException.class, () -> orderService.cancelOrder(16L)));
     }
 
     @Test
