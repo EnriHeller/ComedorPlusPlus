@@ -85,6 +85,8 @@ public class Promotion {
                 return new FreeItem(params);
             case ORDER_TOTAL_DISCOUNT :
                 return new OrderTotalDiscount(params);
+            case FIUBADISCOUNT :
+                return new FiubaDiscount(params);
             default :
                 throw new IllegalStateException("Unknown promotion type: " + type);
         }

@@ -45,6 +45,10 @@ public class CartComboItem implements PricedItem {
         return combo;
     }
 
+    public Cart getCart() {
+        return cart;
+    }
+
     @Override
     public int countProducts(Long productId) {
         int total = 0;

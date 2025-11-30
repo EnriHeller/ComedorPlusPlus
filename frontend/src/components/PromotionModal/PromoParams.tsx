@@ -43,7 +43,6 @@ export const PromoParams = ({ promoType, params, setParams, setIsValid }: PromoP
         }));
         setItems(mappedItems);
       } catch {
-        // intentionally empty
       }
     };
 
@@ -188,6 +187,37 @@ export const PromoParams = ({ promoType, params, setParams, setIsValid }: PromoP
       );
     }
 
+      case PromoType.FIUBADISCOUNT: {
+          const numericPerc = Number(params.percentage);
+
+          const errorPerc = params.percentage !== "" && (isNaN(numericPerc) || numericPerc <= 0 || numericPerc > 100);
+
+          if (setIsValid) setIsValid(!errorPerc);
+
+          return (
+              <Stack gap={2}>
+                  <TextField
+                      label="Porcentaje de descuento (%)"
+                      value={params.percentage || ""}
+                      onChange={(e) => {
+                          const val = e.target.value;
+                          if (/^\d*$/.test(val)) setParams({ ...params, percentage: val });
+                      }}
+                      error={errorPerc}
+                      helperText={
+                          errorPerc
+                              ? numericPerc <= 0
+                                  ? "El descuento no puede ser negativo"
+                                  : numericPerc > 100
+                                      ? "El descuento no puede ser mayor a 100%"
+                                      : "Valor inválido"
+                              : ""
+                      }
+                      sx={textFieldStyles}
+                  />
+              </Stack>
+          );
+      }
     default:
       return null;
   }

@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.pricedItem;
 
+import ar.uba.fi.ingsoft1.product_example.cart.Cart;
 import ar.uba.fi.ingsoft1.product_example.items.Item;
 import ar.uba.fi.ingsoft1.product_example.items.ItemDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionSummaryDTO;
@@ -71,6 +72,10 @@ class PricedItemTest {
         @Override
         public int countProducts(Long id) {
             return 0;
+        }
+
+        public Cart getCart() {
+            return null;
         }
     }
 
