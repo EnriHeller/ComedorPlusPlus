@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.pricedItem;
 
+import ar.uba.fi.ingsoft1.product_example.cart.Cart;
 import ar.uba.fi.ingsoft1.product_example.combo.Combo;
 import ar.uba.fi.ingsoft1.product_example.pricedEntity.PricedEntity;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.Promotion;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 public interface PricedItem {
+    Cart getCart();
     Long getId();
     PricedEntity getEntity();
     Integer getQuantity();
@@ -41,7 +43,7 @@ public interface PricedItem {
             if (promo.isExpired())
                 return false;
 
-            if (promo.getType() == PromotionType.ORDER_TOTAL_DISCOUNT)
+            if (promo.getType() == PromotionType.ORDER_TOTAL_DISCOUNT || promo.getType() == PromotionType.FIUBADISCOUNT)
                 return true;
 
             return promo.getItems().stream().anyMatch(pi -> {

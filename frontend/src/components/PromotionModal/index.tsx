@@ -92,7 +92,7 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
       return `${params.N},${params.M}`;
     }
 
-    if (promoType === PromoType.DISCOUNT) {
+    if (promoType === PromoType.DISCOUNT || promoType === PromoType.FIUBADISCOUNT) {
       return `${params.percentage}%`;
     }
 
@@ -109,13 +109,10 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
 
   const defineExpiration = () => {
     if (expType === ExpType.DATE) {
-      // expirationValue es un string en formato "yyyy-MM-dd"
       return new Date(expirationValue).toISOString();
     } else if (expType === ExpType.DAY) {
-      // expirationValue es un string como "MONDAY", "TUESDAY", etc.
       return expirationValue;
     } else if (expType === ExpType.HOUR) {
-      // expirationValue es un objeto con { start: "HH:mm", end: "HH:mm" }
       return `${expirationValue.start},${expirationValue.end}`;
     }
     return "";
@@ -126,8 +123,8 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
       return [{ itemId: Number(params.B.itemId), itemType: params.B.itemType }];
     }
 
-    if (promoType === PromoType.ORDER_TOTAL_DISCOUNT) {
-      return []; // <-- este tipo NO tiene items
+    if (promoType === PromoType.ORDER_TOTAL_DISCOUNT || promoType == PromoType.FIUBADISCOUNT) {
+      return [];
     }
 
     return targets.map((t) => ({
@@ -137,7 +134,6 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
   };
 
   const handleOnClick = async () => {
-    // Validar campos requeridos
     const isValid = validateRequiredFields(fields);
 
     if (!isValid) {
@@ -158,8 +154,8 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
       expirationType: expType,
       expirationValue: defineExpiration(),
       items: defineItems(),
-      photoUrl: "", // Puede ser vacío o un nombre por defecto
-      photo: image || "", // image ya es base64 comprimido
+      photoUrl: "",
+      photo: image || "",
     };
 
     try {
@@ -182,7 +178,6 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
   }, [promoType]);
 
   useEffect(() => {
-    // Resetear expirationValue según el tipo de expiración
     if (expType === ExpType.DATE) {
       setExpirationValue("");
     } else if (expType === ExpType.DAY) {
@@ -192,11 +187,9 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
     }
   }, [expType]);
 
-  // Activate validation immediately when opening in CREATE mode
   useEffect(() => {
     if (open && isCreate) {
       setFormTouched(true);
-      // Trigger initial validation to show red borders
       setTimeout(() => validateRequiredFields(fields), 0);
     }
   }, [open, isCreate]);
@@ -230,7 +223,9 @@ export const PromotionModal = ({ setOpenModal, open, isCreate, showSnackbar, onS
               { value: PromoType.DISCOUNT, label: "Descuento" },
               { value: PromoType.GIFT, label: "Ítem de regalo" },
               { value: PromoType.NXM, label: "Llevando X pagas Y" },
-              { value: PromoType.ORDER_TOTAL_DISCOUNT, label: "Descuento por monto total" }, // <--- NUEVO
+              { value: PromoType.ORDER_TOTAL_DISCOUNT, label: "Descuento por monto total" },
+              { value: PromoType.FIUBADISCOUNT, label: "Descuento por mail FIUBA" },
+
             ]}
             label={"Tipo de promoción"}
           />

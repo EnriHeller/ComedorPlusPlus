@@ -39,6 +39,10 @@ public class CartProductItem implements PricedItem {
         this.quantity = quantity;
     }
 
+    public Cart getCart() {
+        return cart;
+    }
+
     public PricedEntity getEntity() {
         return product;
     }

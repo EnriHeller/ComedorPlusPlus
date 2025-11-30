@@ -21,8 +21,8 @@ export enum PromoType {
     DISCOUNT = "DISCOUNT",
     GIFT = "GIFT",
     NXM = "NXM",
-    ORDER_TOTAL_DISCOUNT = "ORDER_TOTAL_DISCOUNT"
-
+    ORDER_TOTAL_DISCOUNT = "ORDER_TOTAL_DISCOUNT",
+    FIUBADISCOUNT = "FIUBADISCOUNT"
 }
 
 export enum ExpType {
