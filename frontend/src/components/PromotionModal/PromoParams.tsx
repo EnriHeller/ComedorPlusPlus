@@ -42,7 +42,8 @@ export const PromoParams = ({ promoType, params, setParams, setIsValid }: PromoP
           itemType: i.itemType === "PRODUCT" ? ItemType.PRODUCT : ItemType.COMBO,
         }));
         setItems(mappedItems);
-      } catch {
+      } catch (e) {
+          console.log(e)
       }
     };
 
